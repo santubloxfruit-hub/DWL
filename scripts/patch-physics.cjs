@@ -13,7 +13,7 @@ const patches = [
   ["for(let it=0;it<8;it++){\n    // restricciones de distancia y longitud mínima", "for(let it=0;it<10;it++){\n    // restricciones de distancia y longitud mínima"],
   ["if(it<4){\n      const shMid=", "if(it<5){\n      const shMid="],
   ["for(let it=0;it<4;it++){\n    for(const c of D.L){", "for(let it=0;it<6;it++){\n    for(const c of D.L){"],
-  ["for(const q of D.P){const y=gr(q.p[0],q.p[2])+q.r;if(q.p[1]<y)q.p[1]=y}\n  }\n  D.grounded=anyGround;", "for(const q of D.P){const y=gr(q.p[0],q.p[2])+q.r;if(q.p[1]<y)q.p[1]=y}\n    for(const [ia,ib,rad] of DOLL_BONES){const a=D.P[ia],b=D.P[ib],mx=(a.p[0]+b.p[0])*.5,mz=(a.p[2]+b.p[2])*.5,gy=gr(mx,mz)+rad,my=(a.p[1]+b.p[1])*.5;if(my<gy){const lift=(gy-my)*.5;a.p[1]+=lift;b.p[1]+=lift}}\n  }\n  D.grounded=anyGround;"]]
+  ["for(const q of D.P){const y=gr(q.p[0],q.p[2])+q.r;if(q.p[1]<y)q.p[1]=y}\n  }\n  D.grounded=anyGround;", "for(const q of D.P){const y=gr(q.p[0],q.p[2])+q.r;if(q.p[1]<y)q.p[1]=y}\n    for(const [ia,ib,rad] of DOLL_BONES){const a=D.P[ia],b=D.P[ib],mx=(a.p[0]+b.p[0])*.5,mz=(a.p[2]+b.p[2])*.5,gy=gr(mx,mz)+rad,my=(a.p[1]+b.p[1])*.5;if(my<gy){const lift=(gy-my)*.5;a.p[1]+=lift;b.p[1]+=lift}}\n  }\n  D.grounded=anyGround;"]
 ];
 for (const [before, after] of patches) {
   const count = html.split(before).length - 1;
