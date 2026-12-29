@@ -6,7 +6,9 @@ export function PWAInstallButton() {
   const {isInstallable, isInstalled, isIOS, install} = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
-  if (isInstalled) {
+  // Solo donde de verdad se puede instalar: navegadores que lo ofrecen, o Safari en iOS (con guía).
+  // El EXE (Electron) nunca lo ofrece, así que ahí no aparece.
+  if (isInstalled || (!isInstallable && !isIOS)) {
     return null;
   }
 
@@ -25,7 +27,7 @@ export function PWAInstallButton() {
         onClick={handleClick}
         className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-[#0b0f17]/88 hover:bg-[#c81c1a] text-white px-3 py-1.5 text-xs font-bold tracking-wider uppercase shadow-lg backdrop-blur-sm transition-colors cursor-pointer">
         <Download className="w-3.5 h-3.5" />
-        Instalar Windows
+        Instalar app
       </button>
 
       {showGuide && (
@@ -43,36 +45,13 @@ export function PWAInstallButton() {
               <X className="w-4 h-4" />
             </button>
             <h3 className="text-lg font-extrabold tracking-wide uppercase">
-              Instalar Ruta libre en {isIOS ? 'iPhone / iPad' : 'Windows'}
+              Instalar en iPhone / iPad
             </h3>
-            {isIOS ? (
-              <p className="mt-3 text-sm leading-relaxed text-white/80">
-                1. Pulsa el botón <strong>Compartir</strong> en Safari.
-                <br />
-                2. Baja y pulsa <strong>Añadir a pantalla de inicio</strong>.
-              </p>
-            ) : (
-              <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-white/80">
-                <p>
-                  <strong>Microsoft Edge o Chrome (recomendado):</strong>
-                </p>
-                <p>
-                  1. Abre el enlace de la app en Edge o Chrome.
-                  <br />
-                  2. Pulsa el icono de <strong>Instalar app</strong> en la
-                  barra de direcciones (o menú <strong>⋯ → Aplicaciones → Instalar Ruta libre</strong>).
-                  <br />
-                  3. Se abrirá en su propia ventana de Windows con acceso
-                  directo en el escritorio y modo sin conexión.
-                </p>
-                <p className="pt-2 text-xs text-white/60">
-                  Si prefieres un archivo <strong>.exe</strong> instalable, el
-                  proyecto incluye la carpeta <code>electron/</code> y la guía{' '}
-                  <code>WINDOWS_EXE.md</code> para compilarlo con Electron en tu
-                  PC Windows.
-                </p>
-              </div>
-            )}
+            <p className="mt-3 text-sm leading-relaxed text-white/80">
+              1. Pulsa el botón <strong>Compartir</strong> en Safari.
+              <br />
+              2. Baja y pulsa <strong>Añadir a pantalla de inicio</strong>.
+            </p>
             <button
               type="button"
               onClick={() => setShowGuide(false)}
@@ -91,7 +70,7 @@ export function OfflineIndicator() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-600/90 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm">
+    <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-600/90 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm">
       <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
       Sin conexión — usando caché local
     </div>

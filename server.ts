@@ -8,7 +8,10 @@ import {WebSocket, WebSocketServer} from 'ws';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
-const isProd = process.env.NODE_ENV === 'production';
+const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
+const MAX_MESSAGE_BYTES = 4096;
+const MAX_MESSAGES_PER_SECOND = 60; // el juego envía unos 18
+const MAX_PLAYERS_PER_ROOM = 24;
 
 interface PlayerState {
   id: string;
@@ -65,12 +68,19 @@ const rooms = new Map<string, Map<string, PlayerState>>();
 const clients = new Map<WebSocket, ClientMeta>();
 let nextId = 1;
 
-function clamp(n: number, min: number, max: number, fallback = 0): number {
-  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+// Los mensajes llegan de fuera: nunca convertir valores (Number()/String() sobre un
+// objeto hostil lanza una excepción), solo aceptar números y textos de verdad.
+function clamp(n: unknown, min: number, max: number, fallback = 0): number {
+  return typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+
+// Un rumbo es circular: se normaliza a [-PI, PI] en vez de recortarlo.
+function wrapAngle(n: unknown, fallback = 0): number {
+  return typeof n === 'number' && Number.isFinite(n) ? Math.atan2(Math.sin(n), Math.cos(n)) : fallback;
 }
 
 function cleanRoom(raw: unknown): string {
-  const s = String(raw ?? 'LIBRE')
+  const s = (typeof raw === 'string' ? raw : 'LIBRE')
     .toUpperCase()
     .replace(/[^A-Z0-9_-]/g, '')
     .slice(0, 12);
@@ -78,7 +88,7 @@ function cleanRoom(raw: unknown): string {
 }
 
 function cleanName(raw: unknown, id: string): string {
-  const s = String(raw ?? '')
+  const s = (typeof raw === 'string' ? raw : '')
     .trim()
     .replace(/[<>&"'`]/g, '')
     .slice(0, 16);
@@ -144,11 +154,10 @@ async function startServer() {
   });
 
   app.get('/api/online/rooms', (_req, res) => {
-    const list = Array.from(rooms.entries()).map(([room, map]) => ({
-      room,
-      count: map.size,
-    }));
-    res.json({rooms: list, totalPlayers: clients.size});
+    // Solo totales: el nombre de la sala es lo único que la hace privada.
+    let players = 0;
+    for (const room of rooms.values()) players += room.size;
+    res.json({rooms: rooms.size, totalPlayers: players});
   });
 
   if (!isProd) {
@@ -241,7 +250,7 @@ export class ErrorOverlay extends HTMLElement {}
   }
 
   const server = http.createServer(app);
-  const wss = new WebSocketServer({noServer: true});
+  const wss = new WebSocketServer({noServer: true, maxPayload: MAX_MESSAGE_BYTES});
 
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', () => {
@@ -273,7 +282,17 @@ export class ErrorOverlay extends HTMLElement {}
       meta.isAlive = true;
     });
 
+    let windowStart = 0;
+    let windowCount = 0;
+
     ws.on('message', (data) => {
+      const now = Date.now();
+      if (now - windowStart >= 1000) {
+        windowStart = now;
+        windowCount = 0;
+      }
+      if (++windowCount > MAX_MESSAGES_PER_SECOND) return;
+
       let msg: Record<string, unknown>;
       try {
         msg = JSON.parse(String(data));
@@ -290,7 +309,13 @@ export class ErrorOverlay extends HTMLElement {}
       if (msg.type === 'join') {
         const nextRoom = cleanRoom(msg.room);
         const name = cleanName(msg.name, id);
-        const bikeIdx = Math.round(clamp(Number(msg.bikeIdx), 0, 4, 0));
+        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 4, 0));
+
+        const target = rooms.get(nextRoom);
+        if (target && !target.has(id) && target.size >= MAX_PLAYERS_PER_ROOM) {
+          sendJson(ws, {type: 'full', room: nextRoom, max: MAX_PLAYERS_PER_ROOM});
+          return;
+        }
 
         if (currentRoom && currentRoom !== nextRoom) {
           const prev = rooms.get(currentRoom);
@@ -310,30 +335,30 @@ export class ErrorOverlay extends HTMLElement {}
           room: nextRoom,
           color,
           bikeIdx,
-          x: clamp(Number(msg.x), -2500, 2500, 0),
-          y: clamp(Number(msg.y), -50, 500, 0),
-          z: clamp(Number(msg.z), -2500, 2500, 0),
-          h: clamp(Number(msg.h), -10, 10, 0),
-          lean: clamp(Number(msg.lean), -1.4, 1.4, 0),
-          wh: clamp(Number(msg.wh), -0.5, 1.4, 0),
-          v: clamp(Number(msg.v), 0, 150, 0),
-          gear: Math.round(clamp(Number(msg.gear), 1, 6, 1)),
-          rpm: clamp(Number(msg.rpm), 0, 18000, 1400),
-          steer: clamp(Number(msg.steer), -0.8, 0.8, 0),
-          sus0: clamp(Number(msg.sus0), -0.15, 0.15, 0),
-          sus1: clamp(Number(msg.sus1), -0.15, 0.15, 0),
+          x: clamp(msg.x, -2500, 2500, 0),
+          y: clamp(msg.y, -50, 500, 0),
+          z: clamp(msg.z, -2500, 2500, 0),
+          h: wrapAngle(msg.h, 0),
+          lean: clamp(msg.lean, -1.4, 1.4, 0),
+          wh: clamp(msg.wh, -0.5, 1.4, 0),
+          v: clamp(msg.v, -5, 150, 0),
+          gear: Math.round(clamp(msg.gear, 1, 6, 1)),
+          rpm: clamp(msg.rpm, 0, 18000, 1400),
+          steer: clamp(msg.steer, -0.8, 0.8, 0),
+          sus0: clamp(msg.sus0, -0.15, 0.15, 0),
+          sus1: clamp(msg.sus1, -0.15, 0.15, 0),
           fall: Boolean(msg.fall),
           eng: msg.eng !== false,
           foot: Boolean(msg.foot),
-          fx: clamp(Number(msg.fx), -2500, 2500, clamp(Number(msg.x), -2500, 2500, 0)),
-          fz: clamp(Number(msg.fz), -2500, 2500, clamp(Number(msg.z), -2500, 2500, 0)),
-          fh: clamp(Number(msg.fh), -10, 10, clamp(Number(msg.h), -10, 10, 0)),
-          tuck: clamp(Number(msg.tuck), -0.5, 1.2, 0),
-          hang: clamp(Number(msg.hang), -1.2, 1.2, 0),
-          thr: clamp(Number(msg.thr), 0, 1, 0),
-          brk: clamp(Number(msg.brk), 0, 1, 0),
+          fx: clamp(msg.fx, -2500, 2500, clamp(msg.x, -2500, 2500, 0)),
+          fz: clamp(msg.fz, -2500, 2500, clamp(msg.z, -2500, 2500, 0)),
+          fh: wrapAngle(msg.fh, wrapAngle(msg.h, 0)),
+          tuck: clamp(msg.tuck, -0.5, 1.2, 0),
+          hang: clamp(msg.hang, -1.2, 1.2, 0),
+          thr: clamp(msg.thr, 0, 1, 0),
+          brk: clamp(msg.brk, 0, 1, 0),
           light: msg.light !== false,
-          revWalk: clamp(Number(msg.revWalk), 0, 1, 0),
+          revWalk: clamp(msg.revWalk, 0, 1, 0),
           updatedAt: Date.now(),
         };
         room.set(id, state);
@@ -349,31 +374,31 @@ export class ErrorOverlay extends HTMLElement {}
         const player = room?.get(id);
         if (!player) return;
 
-        player.x = clamp(Number(msg.x), -2500, 2500, player.x);
-        player.y = clamp(Number(msg.y), -50, 500, player.y);
-        player.z = clamp(Number(msg.z), -2500, 2500, player.z);
-        player.h = clamp(Number(msg.h), -10, 10, player.h);
-        player.lean = clamp(Number(msg.lean), -1.4, 1.4, player.lean);
-        player.wh = clamp(Number(msg.wh), -0.5, 1.4, player.wh);
-        player.v = clamp(Number(msg.v), 0, 150, player.v);
-        player.gear = Math.round(clamp(Number(msg.gear), 1, 6, player.gear));
-        player.rpm = clamp(Number(msg.rpm), 0, 18000, player.rpm);
-        player.bikeIdx = Math.round(clamp(Number(msg.bikeIdx), 0, 4, player.bikeIdx));
-        player.steer = clamp(Number(msg.steer), -0.8, 0.8, player.steer);
-        player.sus0 = clamp(Number(msg.sus0), -0.15, 0.15, player.sus0);
-        player.sus1 = clamp(Number(msg.sus1), -0.15, 0.15, player.sus1);
+        player.x = clamp(msg.x, -2500, 2500, player.x);
+        player.y = clamp(msg.y, -50, 500, player.y);
+        player.z = clamp(msg.z, -2500, 2500, player.z);
+        player.h = wrapAngle(msg.h, player.h);
+        player.lean = clamp(msg.lean, -1.4, 1.4, player.lean);
+        player.wh = clamp(msg.wh, -0.5, 1.4, player.wh);
+        player.v = clamp(msg.v, -5, 150, player.v);
+        player.gear = Math.round(clamp(msg.gear, 1, 6, player.gear));
+        player.rpm = clamp(msg.rpm, 0, 18000, player.rpm);
+        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 4, player.bikeIdx));
+        player.steer = clamp(msg.steer, -0.8, 0.8, player.steer);
+        player.sus0 = clamp(msg.sus0, -0.15, 0.15, player.sus0);
+        player.sus1 = clamp(msg.sus1, -0.15, 0.15, player.sus1);
         player.fall = Boolean(msg.fall);
         player.eng = msg.eng !== false;
         player.foot = Boolean(msg.foot);
-        player.fx = clamp(Number(msg.fx), -2500, 2500, player.x);
-        player.fz = clamp(Number(msg.fz), -2500, 2500, player.z);
-        player.fh = clamp(Number(msg.fh), -10, 10, player.h);
-        player.tuck = clamp(Number(msg.tuck), -0.5, 1.2, 0);
-        player.hang = clamp(Number(msg.hang), -1.2, 1.2, 0);
-        player.thr = clamp(Number(msg.thr), 0, 1, 0);
-        player.brk = clamp(Number(msg.brk), 0, 1, 0);
+        player.fx = clamp(msg.fx, -2500, 2500, player.x);
+        player.fz = clamp(msg.fz, -2500, 2500, player.z);
+        player.fh = wrapAngle(msg.fh, player.h);
+        player.tuck = clamp(msg.tuck, -0.5, 1.2, 0);
+        player.hang = clamp(msg.hang, -1.2, 1.2, 0);
+        player.thr = clamp(msg.thr, 0, 1, 0);
+        player.brk = clamp(msg.brk, 0, 1, 0);
         player.light = msg.light !== false;
-        player.revWalk = clamp(Number(msg.revWalk), 0, 1, 0);
+        player.revWalk = clamp(msg.revWalk, 0, 1, 0);
         player.updatedAt = Date.now();
 
         broadcastRoom(
