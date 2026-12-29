@@ -70,19 +70,8 @@ export default defineConfig(() => {
             '**/image_*.png',
           ],
           runtimeCaching: [
-            {
-              urlPattern: ({request}) => request.mode === 'navigate',
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'ruta-libre-pages',
-                networkTimeoutSeconds: 4,
-                expiration: {
-                  maxEntries: 5,
-                  maxAgeSeconds: 60 * 60 * 24,
-                },
-                cacheableResponse: {statuses: [0, 200]},
-              },
-            },
+            // El orden importa: el iframe del juego también es una petición "navigate".
+            // Primero red (siempre la última versión); la copia local solo se usa sin conexión.
             {
               urlPattern: /\/assets\/aistudio\/Ruta_libre_.*\.html/i,
               handler: 'NetworkFirst',
@@ -91,9 +80,22 @@ export default defineConfig(() => {
                 networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 2,
-                  maxAgeSeconds: 60 * 60 * 24,
+                  maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
-                cacheableResponse: {statuses: [0, 200]},
+                cacheableResponse: {statuses: [200]},
+              },
+            },
+            {
+              urlPattern: ({request}) => request.mode === 'navigate',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'ruta-libre-pages',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 5,
+                  maxAgeSeconds: 60 * 60 * 24 * 60,
+                },
+                cacheableResponse: {statuses: [200]},
               },
             },
             {

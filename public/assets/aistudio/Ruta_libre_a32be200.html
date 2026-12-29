@@ -4621,10 +4621,10 @@ function loop(t){
 
 // === MULTIJUGADOR ONLINE REAL (WebSocket /ws) ===
 const DEFAULT_REMOTE_WS='wss://ais-pre-piodiv6or3xttihon3lmq2-576009498324.us-west2.run.app/ws';
+// en el EXE la página la sirve Electron (sin multijugador): ahí se usa el servidor remoto; en web, el mismo que sirve el juego
+const IS_ELECTRON=/Electron\//.test(navigator.userAgent);
 function defaultWsUrl(){
-  if(location.protocol==='file:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'){
-    return location.port==='3000'?((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws'):DEFAULT_REMOTE_WS;
-  }
+  if(location.protocol==='file:'||IS_ELECTRON)return DEFAULT_REMOTE_WS;
   return (location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';
 }
 let _actSig='';
@@ -4668,7 +4668,7 @@ function updateActionBar(){
     }
   });
 }
-const MP={ws:null,on:false,wantOn:false,selfId:null,room:'LIBRE',name:'Piloto',serverUrl:defaultWsUrl(),lastSend:0,retryT:null,failCount:0,peers:new Map()};
+const MP={ws:null,on:false,wantOn:false,selfId:null,room:'LIBRE',name:'Piloto',serverUrl:defaultWsUrl(),lastSend:0,retryT:null,failCount:0,note:'',peers:new Map()};
 try{MP.name=localStorage.getItem('rl_mp_name')||'Piloto '+Math.floor(100+Math.random()*899);MP.room=localStorage.getItem('rl_mp_room')||'LIBRE';const sv=localStorage.getItem('rl_mp_server');if(sv)MP.serverUrl=sv}catch{}
 const _mpNameEl=$('mpName'),_mpRoomEl=$('mpRoom'),_mpServerEl=$('mpServer'),_mpBtn=$('onlineBtn'),_mpMenuBtn=$('btnOnline'),_mpClose=$('onlineClose'),_mpPanel=$('onlinePanel'),_mpGo=$('onlineGo'),_mpStatus=$('onlineStatus'),_mpTxt=$('onlineTxt');
 if(_mpNameEl)_mpNameEl.value=MP.name;if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=MP.serverUrl;
@@ -4773,17 +4773,17 @@ function updateMpUI(){
   if(_mpBtn){_mpBtn.classList.toggle('on',MP.on);_mpBtn.classList.toggle('err',MP.wantOn&&!MP.on)}
   if(_mpMenuBtn){_mpMenuBtn.classList.toggle('on',MP.on);_mpMenuBtn.classList.toggle('err',MP.wantOn&&!MP.on)}
   if(_mpTxt)_mpTxt.textContent=MP.on?('ONLINE · '+n):'ONLINE';
-  if(_mpGo){_mpGo.textContent=MP.wantOn&&MP.on?'Desconectar':(menuOpen?'Conectar y jugar':'Conectar');_mpGo.classList.toggle('leave',MP.wantOn&&MP.on)}
-  if(_mpStatus)_mpStatus.textContent=MP.on?('Conectado en sala '+MP.room+' ('+n+' pilotos)'):MP.wantOn?(MP.failCount>=2?'Sin conexión al servidor':'Conectando…'):'Desconectado (modo solo)';
+  if(_mpGo){_mpGo.textContent=MP.on?'Desconectar':MP.wantOn?'Cancelar':(menuOpen?'Conectar y jugar':'Conectar');_mpGo.classList.toggle('leave',MP.wantOn)}
+  if(_mpStatus)_mpStatus.textContent=MP.on?('Conectado en sala '+MP.room+' ('+n+' pilotos)'):MP.wantOn?(MP.failCount?'Sin conexión al servidor. Reintentando…':'Conectando…'):(MP.note||'Desconectado (modo solo)');
 }
 function mpDisconnect(){
-  MP.wantOn=false;MP.on=false;clearTimeout(MP.retryT);
+  MP.wantOn=false;MP.on=false;MP.failCount=0;MP.note='';clearTimeout(MP.retryT);
   if(MP.ws){try{MP.ws.close()}catch{}MP.ws=null}
   clearPeers();updateMpUI();
 }
 function mpConnect(autoLaunch){
   if(typeof WebSocket==='undefined')return;
-  clearTimeout(MP.retryT);
+  clearTimeout(MP.retryT);MP.on=false;MP.note='';
   if(MP.ws){try{MP.ws.close()}catch{}MP.ws=null}
   MP.name=((_mpNameEl?.value||MP.name).trim()||'Piloto').slice(0,16);
   MP.room=((_mpRoomEl?.value||MP.room).toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,12))||'LIBRE';
@@ -4792,26 +4792,32 @@ function mpConnect(autoLaunch){
   if(sv&&!sv.endsWith('/ws'))sv=sv.replace(/\/+$/,'')+'/ws';
   MP.serverUrl=sv;
   if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=sv;
-  try{localStorage.setItem('rl_mp_name',MP.name);localStorage.setItem('rl_mp_room',MP.room);localStorage.setItem('rl_mp_server',sv)}catch{}
+  try{localStorage.setItem('rl_mp_name',MP.name);localStorage.setItem('rl_mp_room',MP.room);if(sv===defaultWsUrl())localStorage.removeItem('rl_mp_server');else localStorage.setItem('rl_mp_server',sv)}catch{}
   MP.wantOn=true;updateMpUI();
   let ws;
-  try{ws=new WebSocket(sv)}catch{MP.on=false;MP.failCount++;updateMpUI();return}
+  try{ws=new WebSocket(sv)}catch{MP.wantOn=false;MP.note='Dirección de servidor no válida';updateMpUI();return}
   MP.ws=ws;
+  // los eventos de un socket ya sustituido se ignoran: no deben tocar la conexión nueva
+  const stale=()=>MP.ws!==ws;
   ws.onopen=()=>{
-    MP.failCount=0;
+    if(stale())return;
     ws.send(JSON.stringify({type:'join',room:MP.room,name:MP.name,bikeIdx,x,y:root.position.y,z,h:wrapH(h),lean,wh,v,gear,rpm,steer:bike?.userData?.steer?.rotation?.y||0,sus0:sus[0],sus1:sus[1],fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,foot:state==='foot',fx:state==='foot'?footX:x,fz:state==='foot'?footZ:z,fh:wrapH(state==='foot'?footH:h)}));
     if(autoLaunch&&menuOpen)startGame();
   };
   ws.onmessage=ev=>{
+    if(stale())return;
     let m;try{m=JSON.parse(ev.data)}catch{return}
-    if(m.type==='init'){MP.on=true;MP.selfId=m.selfId;MP.room=m.room;clearPeers();(m.players||[]).forEach(addOrUpdatePeer);updateMpUI()}
+    if(m.type==='init'){MP.on=true;MP.failCount=0;MP.selfId=m.selfId;MP.room=m.room;clearPeers();(m.players||[]).forEach(addOrUpdatePeer);updateMpUI()}
     else if(m.type==='player:joined'&&m.player&&m.player.id!==MP.selfId){addOrUpdatePeer(m.player)}
     else if(m.type==='player:state'&&m.id!==MP.selfId){addOrUpdatePeer(m)}
     else if(m.type==='player:left'){removePeer(m.id)}
+    else if(m.type==='full'){mpDisconnect();MP.note='Sala '+m.room+' llena (máx. '+m.max+')';updateMpUI()}
   };
   ws.onclose=()=>{
-    MP.on=false;MP.ws=null;MP.failCount++;updateMpUI();
-    if(MP.wantOn&&MP.failCount<4)MP.retryT=setTimeout(()=>mpConnect(false),3000);
+    if(stale())return;
+    MP.on=false;MP.ws=null;MP.failCount++;clearPeers();updateMpUI();
+    // reintenta siempre, cada vez más espaciado (3 s → 30 s)
+    if(MP.wantOn)MP.retryT=setTimeout(()=>mpConnect(autoLaunch),Math.min(30000,3000*2**Math.min(MP.failCount-1,4)));
   };
   ws.onerror=()=>{try{ws.close()}catch{}};
 }
@@ -4867,7 +4873,7 @@ const openMpPanel=()=>{if(!_mpPanel)return;_mpPanel.classList.toggle('in-menu',m
 if(_mpBtn)_mpBtn.onclick=openMpPanel;
 if(_mpMenuBtn)_mpMenuBtn.onclick=()=>{if(!_mpPanel)return;_mpPanel.classList.add('in-menu');_mpPanel.hidden=!_mpPanel.hidden;updateMpUI()};
 if(_mpClose)_mpClose.onclick=()=>{if(_mpPanel)_mpPanel.hidden=true};
-if(_mpGo)_mpGo.onclick=()=>{if(MP.wantOn&&MP.on)mpDisconnect();else{MP.failCount=0;mpConnect(menuOpen)}};
+if(_mpGo)_mpGo.onclick=()=>{if(MP.wantOn)mpDisconnect();else{MP.failCount=0;mpConnect(menuOpen)}};
 setTimeout(()=>{if((location.protocol==='http:'||location.protocol==='https:')&&location.port==='3000')mpConnect(false)},1200);
 
 requestAnimationFrame(loop);

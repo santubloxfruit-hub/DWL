@@ -16,34 +16,31 @@ export default function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    // Remove legacy caches / stale SW registrations that previously pinned old HTML builds
-    if ('serviceWorker' in navigator) {
+    if (!('serviceWorker' in navigator) || !('caches' in window)) return;
+
+    if (import.meta.env.DEV) {
       navigator.serviceWorker
         .getRegistrations()
-        .then((regs) => {
-          regs.forEach((reg) => {
-            if (import.meta.env.DEV) {
-              reg.unregister().catch(() => {});
-            } else {
-              reg.update().catch(() => {});
-            }
-          });
-        })
+        .then((regs) => regs.forEach((reg) => reg.unregister()))
         .catch(() => {});
+      return;
     }
-    if ('caches' in window) {
-      caches
-        .keys()
-        .then((keys) => {
-          keys.forEach((k) => {
-            if (k.startsWith('workbox-precache')) {
-              caches.delete(k).catch(() => {});
-            }
-          });
-        })
-        .catch(() => {});
-    }
-  }, []);
+
+    // La primera visita carga antes de que el service worker tome el control, así que
+    // sus páginas no quedan guardadas. Se guardan aquí para poder jugar sin conexión.
+    navigator.serviceWorker.ready
+      .then(async () => {
+        const pages: [string, string][] = [
+          ['ruta-libre-pages', '/'],
+          ['ruta-libre-game-html', gameUrl],
+        ];
+        for (const [name, url] of pages) {
+          const cache = await caches.open(name);
+          if (!(await cache.match(url))) await cache.add(url);
+        }
+      })
+      .catch(() => {});
+  }, [gameUrl]);
 
   return (
     <main className="relative w-full h-full overflow-hidden bg-[#070a11] flex flex-col">
