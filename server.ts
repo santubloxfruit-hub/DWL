@@ -309,7 +309,7 @@ export class ErrorOverlay extends HTMLElement {}
       if (msg.type === 'join') {
         const nextRoom = cleanRoom(msg.room);
         const name = cleanName(msg.name, id);
-        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 4, 0));
+        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 5, 0));
 
         const target = rooms.get(nextRoom);
         if (target && !target.has(id) && target.size >= MAX_PLAYERS_PER_ROOM) {
@@ -335,9 +335,9 @@ export class ErrorOverlay extends HTMLElement {}
           room: nextRoom,
           color,
           bikeIdx,
-          x: clamp(msg.x, -2500, 2500, 0),
+          x: clamp(msg.x, -2700, 2700, 0),
           y: clamp(msg.y, -50, 500, 0),
-          z: clamp(msg.z, -2500, 2500, 0),
+          z: clamp(msg.z, -2700, 2700, 0),
           h: wrapAngle(msg.h, 0),
           lean: clamp(msg.lean, -1.4, 1.4, 0),
           wh: clamp(msg.wh, -0.5, 1.4, 0),
@@ -350,8 +350,8 @@ export class ErrorOverlay extends HTMLElement {}
           fall: Boolean(msg.fall),
           eng: msg.eng !== false,
           foot: Boolean(msg.foot),
-          fx: clamp(msg.fx, -2500, 2500, clamp(msg.x, -2500, 2500, 0)),
-          fz: clamp(msg.fz, -2500, 2500, clamp(msg.z, -2500, 2500, 0)),
+          fx: clamp(msg.fx, -2700, 2700, clamp(msg.x, -2700, 2700, 0)),
+          fz: clamp(msg.fz, -2700, 2700, clamp(msg.z, -2700, 2700, 0)),
           fh: wrapAngle(msg.fh, wrapAngle(msg.h, 0)),
           tuck: clamp(msg.tuck, -0.5, 1.2, 0),
           hang: clamp(msg.hang, -1.2, 1.2, 0),
@@ -374,24 +374,24 @@ export class ErrorOverlay extends HTMLElement {}
         const player = room?.get(id);
         if (!player) return;
 
-        player.x = clamp(msg.x, -2500, 2500, player.x);
+        player.x = clamp(msg.x, -2700, 2700, player.x);
         player.y = clamp(msg.y, -50, 500, player.y);
-        player.z = clamp(msg.z, -2500, 2500, player.z);
+        player.z = clamp(msg.z, -2700, 2700, player.z);
         player.h = wrapAngle(msg.h, player.h);
         player.lean = clamp(msg.lean, -1.4, 1.4, player.lean);
         player.wh = clamp(msg.wh, -0.5, 1.4, player.wh);
         player.v = clamp(msg.v, -5, 150, player.v);
         player.gear = Math.round(clamp(msg.gear, 1, 6, player.gear));
         player.rpm = clamp(msg.rpm, 0, 18000, player.rpm);
-        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 4, player.bikeIdx));
+        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 5, player.bikeIdx));
         player.steer = clamp(msg.steer, -0.8, 0.8, player.steer);
         player.sus0 = clamp(msg.sus0, -0.15, 0.15, player.sus0);
         player.sus1 = clamp(msg.sus1, -0.15, 0.15, player.sus1);
         player.fall = Boolean(msg.fall);
         player.eng = msg.eng !== false;
         player.foot = Boolean(msg.foot);
-        player.fx = clamp(msg.fx, -2500, 2500, player.x);
-        player.fz = clamp(msg.fz, -2500, 2500, player.z);
+        player.fx = clamp(msg.fx, -2700, 2700, player.x);
+        player.fz = clamp(msg.fz, -2700, 2700, player.z);
         player.fh = wrapAngle(msg.fh, player.h);
         player.tuck = clamp(msg.tuck, -0.5, 1.2, 0);
         player.hang = clamp(msg.hang, -1.2, 1.2, 0);

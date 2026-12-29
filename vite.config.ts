@@ -29,7 +29,7 @@ export default defineConfig(() => {
           name: 'Ruta libre',
           short_name: 'RutaLibre',
           description:
-            'Simulador 3D de motos de mundo abierto, sin puntajes. Cinco motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y dos frenos.',
+            'Simulador 3D de motos de mundo abierto, sin puntajes. Seis motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y dos frenos.',
           theme_color: '#070a11',
           background_color: '#070a11',
           display: 'standalone',
@@ -63,7 +63,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           navigateFallback: null,
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,mp3}'],
+          globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,mp3,bin}'],
           runtimeCaching: [
             // El orden importa: el iframe del juego también es una petición "navigate".
             // Primero red (siempre la última versión); la copia local solo se usa sin conexión.

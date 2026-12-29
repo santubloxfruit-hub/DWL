@@ -1,6 +1,6 @@
 {
   "name": "Priority Dev",
-  "description": "Simulador 3D de motos de mundo abierto, sin puntajes. Cinco motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y dos frenos.",
+  "description": "Simulador 3D de motos de mundo abierto, sin puntajes. Seis motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y dos frenos.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
