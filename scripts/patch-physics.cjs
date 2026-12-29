@@ -67,12 +67,10 @@ const patches = [
     "if(paused||menuOpen||garageOpen)return;\n  if(k==='i'&&!e.repeat&&v<.5){engineOn=!engineOn;thr=0;msg=engineOn?'MOTOR ENCENDIDO':'MOTOR APAGADO';if(!engineOn)rpm=0;else rpm=1400;}\n  press(k,1);"],
   ['motor: evitar rpm cero al apagar y permitir ralentí al encender',
     'const n=rpm/spec.red,kD=spec.kDrop||1.25,torque=',
-    'if(!engineOn)rpm+=(0-rpm)*Math.min(1,d*18);else if(rpm<900)rpm=900;\nconst n=rpm/spec.red,kD=spec.kDrop||1.25,torque=']
-
+    'if(!engineOn)rpm+=(0-rpm)*Math.min(1,d*18);else if(rpm<900)rpm=900;\nconst n=rpm/spec.red,kD=spec.kDrop||1.25,torque='],
   ['motor: rpm con ignición apagada',
     'rpm+=((stall?0:clutch?1300+thr*(spec.red-1300):Math.max(wr,1300+(v<8?thr*4200:0)))-rpm)*Math.min(1,d*12);',
-    'rpm+=((!engineOn?0:stall?0:clutch?1300+thr*(spec.red-1300):Math.max(wr,1300+(v<8?thr*4200:0)))-rpm)*Math.min(1,d*12);']
-
+    'rpm+=((!engineOn?0:stall?0:clutch?1300+thr*(spec.red-1300):Math.max(wr,1300+(v<8?thr*4200:0)))-rpm)*Math.min(1,d*12);'],
   ['a pie: estado y datos',
     "wasOffRoad=false,away=false,engineOn=true,state='ride',doll",
     "wasOffRoad=false,away=false,engineOn=true,walkX=0,walkZ=0,walkH=0,walkSpeed=0,state='ride',doll"],
