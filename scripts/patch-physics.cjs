@@ -11,7 +11,7 @@ const patches = [
   ["const slow=clamp((v-1.8)/4.5,0,1),dmax=.62/(1+v*v/75),yaw=(slow*G*Math.tan(lean)/Math.max(v,2.6)+(1-slow)*v*Math.tan(inp*dmax)/L)*(wh>.1?.35:1);", "const slow=clamp((v-2.8)/5.2,0,1),dmax=.56/(1+v*v/82),yaw=clamp((slow*G*Math.tan(lean)/Math.max(v,4.2)+(1-slow)*v*Math.tan(inp*dmax)/L)*(wh>.1?.35:1),-1.85,1.85);"],
   ["const damp=(goal>sus[i]?14.5:22.5)*(i?1.08:1.0);", "const damp=(goal>sus[i]?16.5:25.5)*(i?1.10:1.0);"],
   ["for(let it=0;it<8;it++){", "for(let it=0;it<10;it++){"],
-  ["if(it<4){\n      const shMid=", "if(it<5){\n      const shMid="],
+  ["if(it<4){", "if(it<5){"],
   ["for(let it=0;it<4;it++){\n    for(const c of D.L){", "for(let it=0;it<6;it++){\n    for(const c of D.L){"],
   ["for(const q of D.P){const y=gr(q.p[0],q.p[2])+q.r;if(q.p[1]<y)q.p[1]=y}\n  }\n  D.grounded=anyGround;", "for(const q of D.P){const y=gr(q.p[0],q.p[2])+q.r;if(q.p[1]<y)q.p[1]=y}\n    for(const [ia,ib,rad] of DOLL_BONES){const a=D.P[ia],b=D.P[ib],mx=(a.p[0]+b.p[0])*.5,mz=(a.p[2]+b.p[2])*.5,gy=gr(mx,mz)+rad,my=(a.p[1]+b.p[1])*.5;if(my<gy){const lift=(gy-my)*.5;a.p[1]+=lift;b.p[1]+=lift}}\n  }\n  D.grounded=anyGround;"]
 ];
