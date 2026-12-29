@@ -1,0 +1,13 @@
+{
+  "name": "dwl-online-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public WebSocket multiplayer server for Drive With Lag",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
