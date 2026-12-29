@@ -12,7 +12,7 @@ button,select{font:inherit;color:var(--txt);cursor:pointer;outline:none}
 button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2px #ff4040}
 
 /* HUD velocímetro */
-#g{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(336px,48vmin);height:min(186px,26.5vmin);transition:opacity .28s ease;z-index:8;pointer-events:none;filter:drop-shadow(0 8px 24px rgba(0,0,0,.65))}
+#g{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(200px,34vmin);height:auto;aspect-ratio:40/19;transition:opacity .28s ease;z-index:8;pointer-events:none}
 #g.dim{opacity:.42}
 
 /* Marca superior derecha PRIORITY DEV */
@@ -164,7 +164,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .menu-side dl{margin:4px 0 0;display:grid;grid-template-columns:1fr auto;gap:7px 12px;font:500 13px/1.2 system-ui,sans-serif;color:#b8c4d4}.menu-side dd{margin:0;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.menu-content{grid-template-columns:1fr}.menu-side{display:none}}
 /* minimapa */
-#map{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:clamp(110px,24vmin,176px);height:clamp(110px,24vmin,176px);z-index:8;pointer-events:none;border-radius:50%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+#map{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:clamp(84px,18vmin,128px);height:clamp(84px,18vmin,128px);z-index:8;pointer-events:none;opacity:.85}
 /* viaje rápido */
 .travel{display:grid;grid-template-columns:1fr 1fr;gap:6px}.travel .ui-btn{padding:8px 10px;font-size:12px}
 .p-sub{font:700 11px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
@@ -177,14 +177,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #tWh{--r:calc(env(safe-area-inset-right,0px) + 20px);--b:calc(44px + clamp(62px,19vmin,92px))}#tCam{--r:calc(env(safe-area-inset-right,0px) + 34px + clamp(44px,12vmin,58px));--b:calc(44px + clamp(62px,19vmin,92px))}#tSafe{--r:calc(env(safe-area-inset-right,0px) + 48px + 2*clamp(44px,12vmin,58px));--b:calc(44px + clamp(62px,19vmin,92px))}
 #tPause{right:calc(env(safe-area-inset-right,0px) + 16px);top:calc(env(safe-area-inset-top,0px) + 46px);bottom:auto}
 .touch canvas{touch-action:none}
-.touch #g{right:auto;left:50%;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(230px,44vmin);height:min(127px,24.3vmin)}
+.touch #g{right:auto;left:50%;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(150px,36vmin)}
 .touch #map{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}
 .touch .act-btn kbd{display:none}.touch #actionBar{max-width:34vw}
 /* pantallas bajas (móvil apaisado): el menú entero debe caber */
 @media(max-height:600px){.dwl-logo{zoom:.72}.menu-content{gap:10px;padding-top:10px;padding-bottom:10px}.menu-nav{gap:6px}.skew-btn{padding-top:7px;padding-bottom:7px}.menu-foot{display:none}}
 @media(max-height:400px){.dwl-logo{zoom:.5}.menu-nav{gap:4px}.skew-btn{padding-top:5px;padding-bottom:5px}}
 </style></head><body>
-<canvas id="g" width="672" height="372" aria-label="Velocímetro digital TFT" hidden></canvas>
+<canvas id="g" width="400" height="190" aria-label="Velocímetro digital TFT" hidden></canvas>
 
 <button id="onlineBtn" type="button" title="Multijugador online" hidden><span id="onlineDot"></span><span id="onlineTxt">ONLINE</span></button>
 <div id="actionBar" hidden></div>
@@ -621,7 +621,11 @@ const routes=[
   [[P[8],V(120,18,270),V(-110,15,260),P[11]],false],
   [[P[13],V(-810,60,300),V(-930,66,150),V(-965,68,-10),V(-860,55,-150),V(-740,38,-220),P[15]],false],
   // Ruta 5: enlaza la vía principal con la ciudad (es su avenida este-oeste) y vuelve a la vía principal por el norte
-  [[V(-6.1,-.45,-199.9),V(30,.6,-200),V(78,3.33,-200),V(162.5,3.33,-200),V(218,3.33,-200),V(245,3.33,-200),V(285,5,-225),V(305,10,-300),V(303,13,-400),V(298.8,18.9,-519.4)],false]
+  [[V(-6.1,-.45,-199.9),V(30,.6,-200),V(78,3.33,-200),V(162.5,3.33,-200),V(218,3.33,-200),V(245,3.33,-200),V(285,5,-225),V(305,10,-300),V(303,13,-400),V(298.8,18.9,-519.4)],false],
+  // Ampliación: costa este, anillo norte y valle suroeste
+  [[P[4],V(760,56,-500),V(980,62,-600),V(1170,56,-430),V(1240,44,-100),V(1190,34,230),V(1060,26,540),V(830,20,760),V(540,16,850),V(350,12,760),P[9]],false],
+  [[P[16],V(-680,24,-640),V(-860,32,-820),V(-760,36,-1040),V(-400,32,-1160),V(20,28,-1110),V(330,28,-1000),V(440,28,-760),P[3]],false],
+  [[P[12],V(-590,44,680),V(-800,42,850),V(-790,34,1080),V(-480,24,1190),V(-120,16,1130),V(-30,10,880),P[10]],false]
 ];
 new Set(routes.flatMap(r=>r[0])).forEach(p=>p.set(p.x*1.6,p.y*1.2,p.z*1.6));
 function nearestOnArr(p,b){let bd=1e9,by=p.y,bx=p.x,bz=p.z,bi=0;for(let j=1;j<b.length;j++){const u=b[j-1],v=b[j],dx=v.x-u.x,dz=v.z-u.z,t=clamp(((p.x-u.x)*dx+(p.z-u.z)*dz)/(dx*dx+dz*dz||1),0,1),qx=u.x+dx*t,qz=u.z+dz*t,d=Math.hypot(p.x-qx,p.z-qz);if(d<bd){bd=d;by=u.y+(v.y-u.y)*t;bx=qx;bz=qz;bi=j}}return{d:bd,y:by,x:bx,z:bz,i:bi}}
@@ -637,7 +641,7 @@ const raw=routes.map(([p,c])=>{const cv=new T.CatmullRomCurve3(p,c,'centripetal'
 function smoothRoads(ls){ls.forEach((a,id)=>{for(let it=0;it<16;it++){const y=a.map(p=>p.y);for(let i=1;i<a.length-1;i++)a[i].y=.25*y[i-1]+.5*y[i]+.25*y[i+1];if(!id){const m=.25*y[a.length-1]+.5*y[0]+.25*y[1];a[0].y=m;a[a.length-1].y=m}}});return ls}
 const hash=new Map(),lines=conformRoads(smoothRoads(raw)).map((a,id)=>{a.forEach((q,i)=>{if(i){const s={a:a[i-1],b:q,id,i},k=Math.floor(q.x/90)+','+Math.floor(q.z/90);(hash.get(k)||hash.set(k,[]).get(k)).push(s)}});return a});
 // nodos de cruce reales (extremos de calles secundarias unidos a la vía principal)
-const JUNCTION_LABELS=['VALLE ESTE','PUERTO SUR','CIUDAD CENTRO','SIERRA OESTE','MIRADOR SUR','CRUCE VALLE','MIRADOR ALTO','CAMINO NORTE','CIUDAD','CIUDAD NORTE'];
+const JUNCTION_LABELS=['VALLE ESTE','PUERTO SUR','CIUDAD CENTRO','SIERRA OESTE','MIRADOR SUR','CRUCE VALLE','MIRADOR ALTO','CAMINO NORTE','CIUDAD','CIUDAD NORTE','COSTA ESTE','COSTA SUR','ANILLO NORTE','PUERTO NORTE','VALLE OESTE','VALLE SUR'];
 const junctions=[];lines.slice(1).forEach((l,k)=>{[0,l.length-1].forEach((idx,ei)=>{const pt=l[idx],nx=l[ei?Math.max(0,idx-2):Math.min(l.length-1,idx+2)]||pt;const nr=nearestOnArr(pt,lines[0]);const mainA=lines[0];const mn=mainA[(nr.i+1)%mainA.length],mb=mainA[(nr.i-1+mainA.length)%mainA.length];junctions.push({x:pt.x,y:nr.y,z:pt.z,bx:nx.x-pt.x,bz:nx.z-pt.z,mx:mn.x-mb.x,mz:mn.z-mb.z,id:k+1,end:ei,label:JUNCTION_LABELS[(k*2+ei)%JUNCTION_LABELS.length]})})});
 const nearJunction=(x,z)=>{let m=999,hit=null;for(const j of junctions){const d=Math.hypot(x-j.x,z-j.z);if(d<m){m=d;hit=j}}return{d:m,j:hit}};
 // plataformas planas horneadas en land() para ciudad, gasolineras y mirador
@@ -654,23 +658,23 @@ FLAT_PADS.forEach(fp=>{const nr=nearestOnArr({x:fp.x,z:fp.z},lines[fp.name==='mi
 const inCity=(x,z)=>Math.abs(x-FLAT_PADS[0].x)<=FLAT_PADS[0].rx&&Math.abs(z-FLAT_PADS[0].z)<=FLAT_PADS[0].rz;
 function near(x,z){let best={d:999,y:0};const i=Math.floor(x/90),j=Math.floor(z/90);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const s of hash.get((i+u)+','+(j+v))||[]){const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,t=clamp(((x-s.a.x)*dx+(z-s.a.z)*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-s.a.x-dx*t,z-s.a.z-dz*t);if(d<best.d)best={d,y:s.a.y+(s.b.y-s.a.y)*t,s}}return best}
 const river=(X,Z,x=X/1.6,z=Z/1.6)=>Math.abs(z-(470+(x-240)*.15))<45&&x>-20&&x<400;
-// --- Erosión hidráulica real por gotas (256x256) + mapa de altura/flujo/sedimento ---
+// --- Erosión hidráulica real por gotas (384x384) + mapa de altura/flujo/sedimento ---
 const hash2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
 const vnoise=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,ux=fx*fx*(3-2*fx),uz=fz*fz*(3-2*fz);return(hash2(ix,iz)*(1-ux)+hash2(ix+1,iz)*ux)*(1-uz)+(hash2(ix,iz+1)*(1-ux)+hash2(ix+1,iz+1)*ux)*uz};
 const fbm2=(x,z)=>{let s=0,a=.5,f=1;for(let i=0;i<4;i++){s+=a*vnoise(x*f,z*f);f*=2.03;a*=.5}return s};
 const ridged=(x,z)=>{let s=0,a=.5,f=1;for(let i=0;i<3;i++){const n=1-Math.abs(vnoise(x*f,z*f)*2-1);s+=a*n*n;f*=2.08;a*=.5}return s};
-const hillsBase=(x,z)=>{const r=Math.hypot(x,z),t=clamp((r-1050)/520,0,1),fall=1-t*t*(3-2*t);const raw=16+19*Math.sin(x*.0048)*Math.cos(z*.0056)+6*Math.sin(x*.015+z*.011)+18*(ridged(x*.0016+3.1,z*.0016-2.4)-.30)+8*(fbm2(x*.006,z*.006)-.5);return 10*(1-fall)+raw*fall;};
-const ER_N=256,ER_SPAN=3600,ER_HALF=1800,ER_CELL=ER_SPAN/(ER_N-1);
+const hillsBase=(x,z)=>{const r=Math.hypot(x,z),t=clamp((r-1950)/520,0,1),fall=1-t*t*(3-2*t);const raw=16+19*Math.sin(x*.0048)*Math.cos(z*.0056)+6*Math.sin(x*.015+z*.011)+18*(ridged(x*.0016+3.1,z*.0016-2.4)-.30)+8*(fbm2(x*.006,z*.006)-.5);return 10*(1-fall)+raw*fall;};
+const ER_N=384,ER_SPAN=5400,ER_HALF=2700,ER_CELL=ER_SPAN/(ER_N-1);
 const erBase=new Float32Array(ER_N*ER_N),erH=new Float32Array(ER_N*ER_N),erFlow=new Float32Array(ER_N*ER_N),erSed=new Float32Array(ER_N*ER_N);
 for(let j=0;j<ER_N;j++)for(let i=0;i<ER_N;i++){
   const x=-ER_HALF+i*ER_CELL,z=-ER_HALF+j*ER_CELL,h=hillsBase(x,z);
   erBase[j*ER_N+i]=h;erH[j*ER_N+i]=h;
 }
-// simulación de 28,000 gotas de lluvia con inercia, capacidad de carga, erosión y depósito
+// simulación de 45,000 gotas de lluvia con inercia, capacidad de carga, erosión y depósito
 {
   let es=731;const ernd=()=>(es=es*16807%2147483647)/2147483647;
   const inertia=.12,minSlope=.012,capF=6.5,erodeK=.32,depK=.26,evapK=.025,grav=4.0,maxSteps=38;
-  for(let drop=0;drop<28000;drop++){
+  for(let drop=0;drop<45000;drop++){
     let px=1+ernd()*(ER_N-3),pz=1+ernd()*(ER_N-3),dx=0,dz=0,vel=1,water=1,sed=0;
     for(let st=0;st<maxSteps;st++){
       const ix=px|0,iz=pz|0;if(ix<1||iz<1||ix>=ER_N-2||iz>=ER_N-2)break;
@@ -738,8 +742,8 @@ function land(x,z){
   return h;
 }
 const ground=(x,z)=>{const n=nearBlend(x,z),roadY=n.y+.03;if(n.d<=6.35)return roadY;const l=land(x,z);if(n.d>=8.8)return l;const t=clamp((n.d-6.35)/2.45,0,1),s=t*t*(3-2*t);return river(x,z)&&n.d<7.6?roadY:roadY*(1-s)+l*s};
-// empaquetado RGBA 1024x1024 (RG=altura 16-bit, B=flujo erosión, A=sedimento aluvial) para máxima precisión en bordes de vía
-const HT_N=1024,H_MIN=-30,H_RANGE=580,htBytes=new Uint8Array(HT_N*HT_N*4);
+// empaquetado RGBA 1536x1536 (RG=altura 16-bit, B=flujo erosión, A=sedimento aluvial) para máxima precisión en bordes de vía
+const HT_N=1536,H_MIN=-30,H_RANGE=580,htBytes=new Uint8Array(HT_N*HT_N*4);
 for(let j=0;j<HT_N;j++)for(let i=0;i<HT_N;i++){
   const x=-ER_HALF+i/(HT_N-1)*ER_SPAN,z=-ER_HALF+j/(HT_N-1)*ER_SPAN;
   const h=land(x,z),q16=Math.round(clamp((h-H_MIN)/H_RANGE,0,1)*65535);
@@ -787,8 +791,8 @@ function makeClipMat(step,halfSpan,hasOuterMorph){
       varying vec3 vCW;varying vec2 vCEro;varying vec3 vCN;
       float decH16(vec2 rg){return ${H_MIN.toFixed(1)}+(rg.r*65280.+rg.g*255.)/65535.*${H_RANGE.toFixed(1)};}
       vec3 sampHT(vec2 wxz){
-        vec2 p=clamp((wxz+1800.)/3600.,0.,1.)*1023.;
-        vec2 f=fract(p),b=(floor(p)+.5)/1024.;float o=1./1024.;
+        vec2 p=clamp((wxz+2700.)/5400.,0.,1.)*1535.;
+        vec2 f=fract(p),b=(floor(p)+.5)/1536.;float o=1./1536.;
         vec4 t00=texture2D(uHT,b),t10=texture2D(uHT,b+vec2(o,0.)),t01=texture2D(uHT,b+vec2(0.,o)),t11=texture2D(uHT,b+vec2(o,o));
         float h=mix(mix(decH16(t00.rg),decH16(t10.rg),f.x),mix(decH16(t01.rg),decH16(t11.rg),f.x),f.y);
         vec2 fl=mix(mix(t00.ba,t10.ba,f.x),mix(t01.ba,t11.ba,f.x),f.y);
@@ -1496,9 +1500,9 @@ const tuft=weldGeo(paintBones(mergeGeos(tuftParts),.72,.4));
 const tufts=spots(3600,7,13,.55,.85);
 // Vegetación adicional optimizada (misma riqueza junto a la vía, menos carga global)
 const vSpots=(n,min,max,sc0,sc1)=>{const l=[];let guard=0;while(l.length<n&&guard++<n*8){const a=lines[grnd()*lines.length|0],i=grnd()*a.length|0,q=side(a,i,(grnd()<.5?-1:1)*(min+grnd()*grnd()*max));if(near(q.x,q.z).d<min-.5||river(q.x,q.z)||inFlatPad(q.x,q.z,6))continue;l.push([q.x,land(q.x,q.z),q.z,grnd()*6.28,sc0+grnd()*sc1])}return l};
-const extraPine=vSpots(850,18,220,.75,1.25);
-const extraShrub=vSpots(850,8.5,48,.45,1.15);
-const ferns=vSpots(1400,7.5,24,.65,1.1);
+const extraPine=vSpots(2600,18,220,.75,1.25);
+const extraShrub=vSpots(1900,8.5,48,.45,1.15);
+const ferns=vSpots(2600,7.5,24,.65,1.1);
 const pineTint=(c,t)=>{const k=((t[0]*13.7+t[2]*7.3)%1+1)%1;c.setHSL(.30+k*.08,.24+k*.18,.70+k*.24)};
 const oakTint=(c,t)=>{const k=((t[0]*5.1+t[2]*11.9)%1+1)%1;c.setHSL(.22+k*.12,.26+k*.16,.72+k*.22)};
 const rockTint=(c,t)=>{const k=((t[0]*3.7+t[2]*6.3)%1+1)%1;c.setHSL(.08+k*.04,.06+k*.08,.68+k*.26)};
@@ -3516,7 +3520,7 @@ lv+=sideS*clamp(vn*.45,.25,2.4);sv[0]-=clamp(vn*.9,.15,2.2);camShake=Math.max(ca
 lastImp={type:blunt?'bump':'slide',kind:c.c.kind,vBefore:v0,vAfter:vNew,vn,vt,angleDeg:ang,crashed:false,t:c.t};
 rem*=1-c.t;if(Math.hypot(bvx,bvz)*d*rem<1e-4)break}
 if(impCrashed)return;
-const gy=ground(x,z);if(Math.abs(x)>1750||Math.abs(z)>1750||(n0.d>6.6&&gy-ground(oldX,oldZ)>2.2+v*d)||gy<-8){x=oldX;z=oldZ;v=0;crash=crash||1.5}else if(!hitAny&&v>0)km+=v*d/1000;
+const gy=ground(x,z);if(Math.max(Math.abs(x),Math.abs(z))>ER_HALF-60||(n0.d>6.6&&gy-ground(oldX,oldZ)>2.2+v*d)||gy<-8){x=oldX;z=oldZ;v=0;crash=crash||1.5}else if(!hitAny&&v>0)km+=v*d/1000;
 if(crash){crash=0;startFall(d);return}
 else if(n0.d<=5&&wh===0&&Math.abs(lean)<.2&&v>3&&frame%45===0)safe=[x,z,h];
 camShake*=Math.exp(-7*d);scrapeT=Math.max(0,scrapeT-d);
@@ -3862,31 +3866,23 @@ R.domElement.addEventListener('pointermove',e=>{
   else{camRig.lookYaw=clamp(camRig.lookYaw-mx,-2.27,2.27);camRig.lookPitch=clamp(camRig.lookPitch-my,-1.2,1.16)}
 });
 // --- minimapa: el trazado se dibuja una vez y luego solo se rota y desplaza ---
-const MAP_S=.25,MAP_H=1800,mapBase=document.createElement('canvas');mapBase.width=mapBase.height=MAP_H*2*MAP_S;
+const MAP_S=.25,MAP_H=2700,mapBase=document.createElement('canvas');mapBase.width=mapBase.height=MAP_H*2*MAP_S;
 {
   const g=mapBase.getContext('2d');g.scale(MAP_S,MAP_S);g.translate(MAP_H,MAP_H);g.lineJoin=g.lineCap='round';
-  g.strokeStyle='#2563a8';g.lineWidth=110;g.beginPath();g.moveTo(-30,690);g.lineTo(640,790);g.stroke();
-  const c=FLAT_PADS[0];g.fillStyle='#3a4252';g.fillRect(c.x-c.rx,c.z-c.rz,c.rx*2,c.rz*2);
-  g.strokeStyle='#aeb7c4';g.lineWidth=16;g.beginPath();g.moveTo(c.x,c.z-c.rz);g.lineTo(c.x,c.z+c.rz);g.stroke();
+  const c=FLAT_PADS[0];g.strokeStyle='#fff';g.lineWidth=16;g.beginPath();g.moveTo(c.x,c.z-c.rz);g.lineTo(c.x,c.z+c.rz);g.stroke();
   const road=(a,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();a.forEach((p,i)=>i?g.lineTo(p.x,p.z):g.moveTo(p.x,p.z));g.stroke()};
-  lines.forEach(a=>road(a,'#0a0e16',34));lines.slice(1).forEach(a=>road(a,'#c3ccd8',18));road(lines[0],'#ffffff',22);
+  lines.forEach(a=>road(a,'rgba(0,0,0,.55)',24));lines.forEach(a=>road(a,'#fff',16));
 }
-const mapCtx=$('map').getContext('2d'),MAP_POI=[['C','#38bdf8'],['G','#f59e0b'],['G','#f59e0b'],['M','#22c55e']].map((k,i)=>[...k,FLAT_PADS[i]]);
+const mapCtx=$('map').getContext('2d');
+// estilo GTA: solo el trazado que hay por delante, sin fondo ni iconos, desvanecido en los bordes
+const mapFade=mapCtx.createRadialGradient(150,190,30,150,190,185);mapFade.addColorStop(0,'#000');mapFade.addColorStop(.6,'rgba(0,0,0,.85)');mapFade.addColorStop(1,'transparent');
 function drawMap(){
   if($('map').hidden)return;
-  const g=mapCtx,W=300,R0=146,Z=.42,foot=state==='foot',px=foot?footX:x,pz=foot?footZ:z,a=foot?footH:h,cs=Math.cos(a),sn=Math.sin(a);
-  // mundo → pantalla con el rumbo hacia arriba
-  const at=(wx,wz,lim)=>{const dx=(wx-px)*Z,dz=(wz-pz)*Z;let X=dx*cs-dz*sn,Y=dx*sn+dz*cs;const d=Math.hypot(X,Y);if(d>lim){X*=lim/d;Y*=lim/d}return[X,Y,d>lim]};
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);g.translate(W/2,W/2);
-  g.save();g.beginPath();g.arc(0,0,R0,0,PI*2);g.clip();g.fillStyle='rgba(10,20,18,.82)';g.fillRect(-W/2,-W/2,W,W);
-  g.save();g.rotate(a);g.scale(Z/MAP_S,Z/MAP_S);g.drawImage(mapBase,-(px+MAP_H)*MAP_S,-(pz+MAP_H)*MAP_S);g.restore();g.restore();
-  const dot=(wx,wz,r,col,txt)=>{const [X,Y,out]=at(wx,wz,R0-16);g.globalAlpha=out?.7:1;g.fillStyle=col;g.beginPath();g.arc(X,Y,r,0,PI*2);g.fill();g.lineWidth=2.5;g.strokeStyle='#0a0e16';g.stroke();
-    if(txt){g.fillStyle='#0a0e16';g.font='900 17px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,X,Y+1)}g.globalAlpha=1};
-  MAP_POI.forEach(([t,col,p])=>dot(p.x,p.z,12,col,t));
-  if(foot)dot(x,z,8,'#ff3b30');
-  for(const pr of MP.peers.values())dot(pr.cur.x,pr.cur.z,9,pr.color||'#fff');
-  g.fillStyle='#ff3b30';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(0,-15);g.lineTo(10,11);g.lineTo(0,5);g.lineTo(-10,11);g.closePath();g.fill();g.stroke();
-  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;g.beginPath();g.arc(0,0,R0,0,PI*2);g.stroke();
+  const g=mapCtx,Z=.62,foot=state==='foot',px=foot?footX:x,pz=foot?footZ:z,a=foot?footH:h;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,300,300);
+  g.translate(150,235);g.rotate(a);g.scale(Z/MAP_S,Z/MAP_S);g.drawImage(mapBase,-(px+MAP_H)*MAP_S,-(pz+MAP_H)*MAP_S);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.fillStyle=mapFade;g.fillRect(0,0,300,300);g.globalCompositeOperation='source-over';
+  g.translate(150,235);g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.moveTo(0,-15);g.lineTo(10,11);g.lineTo(0,5);g.lineTo(-10,11);g.closePath();g.stroke();g.fill();
 }
 try{syncSettingsUI();}catch(e){console.error('syncSettingsUI:',e);}
 try{quality();}catch(e){console.error('quality:',e);}
@@ -3931,69 +3927,17 @@ function gauge(){
   const gearTxt=!engineOn?'OFF':(revWalk>.18&&v<-.1)?'R':(stall||neutral)?'N':gear;
   const modeTxt=!engineOn?'STOP':(spec.mode||'STD');
   updateLiveTFT(kmh,rpm,spec.red,gearTxt,modeTxt);updateActionBar();
-  const g=gc,W=672,H=372;g.clearRect(0,0,W,H);
-  // carcasa biselada TFT estilo MT-09
-  _rr(g,6,6,W-12,H-12,26);
-  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0e1522');bg.addColorStop(1,'#06090f');
-  g.fillStyle=bg;g.fill();g.lineWidth=4;g.strokeStyle='#2c3c55';g.stroke();
-  _rr(g,14,14,W-28,H-28,20);g.lineWidth=1.5;g.strokeStyle='rgba(56,189,248,.22)';g.stroke();
-  // barra tacómetro superior curva/segmentada (MT-09 rainbow TFT)
-  const segs=32,padX=36,barW=(W-padX*2-(segs-1)*5)/segs;
-  const active=Math.round(rN*segs);
-  const flash=rN>.94&&(performance.now()&128);
-  for(let i=0;i<segs;i++){
-    const sx=padX+i*(barW+5),f=i/(segs-1);
-    const rise=Math.sin(f*Math.PI*.72)*10;
-    const bh=28+Math.round(f*18),sy=58-bh*.45-rise*.6;
-    const on=i<active;
-    if(!on){g.fillStyle='rgba(148,163,184,.14)';}
-    else if(flash){g.fillStyle='#ff3b30';}
-    else if(f>.84){g.fillStyle='#ef4444';}
-    else if(f>.70){g.fillStyle='#f59e0b';}
-    else if(f>.52){g.fillStyle='#38bdf8';}
-    else{g.fillStyle='#22d3ee';}
-    g.beginPath();g.moveTo(sx+3,sy);g.lineTo(sx+barW+3,sy);g.lineTo(sx+barW-2,sy+bh);g.lineTo(sx-2,sy+bh);g.closePath();g.fill();
-  }
-  // marcas de RPM bajo la barra
-  g.fillStyle='#64748b';g.font='700 18px monospace';g.textAlign='center';g.textBaseline='top';
-  const maxK=Math.round(spec.red/1000);
-  for(let k=0;k<=maxK;k+=2){const px=padX+(k/maxK)*(W-padX*2);g.fillText(String(k),px,92)}
-  g.textAlign='right';g.fillStyle='#94a3b8';g.font='700 15px monospace';
-  g.fillText('x1000 RPM',W-36,94);
-  // línea divisoria sutil
-  g.fillStyle='rgba(148,163,184,.16)';g.fillRect(36,120,W-72,2);
-  // velocidad digital real gigante (centro-izq)
-  g.textAlign='right';g.textBaseline='alphabetic';
-  g.fillStyle='#f8fafc';g.font='italic 900 132px monospace';
-  g.fillText(String(kmh),380,256);
-  g.textAlign='left';g.fillStyle='#38bdf8';g.font='800 28px sans-serif';
-  g.fillText('km/h',392,250);
-  g.fillStyle='#94a3b8';g.font='700 20px monospace';
-  g.fillText(Math.round(rpm).toLocaleString('es-ES')+' rpm',392,208);
-  // indicador de marcha framed tipo MT-09 (derecha)
-  _rr(g,526,136,110,126,16);
-  const gBg=stall?'#16a34a':rN>.92?'#dc2626':'#0c4a6e';
-  g.fillStyle=gBg;g.fill();g.lineWidth=3;g.strokeStyle=stall?'#4ade80':rN>.92?'#fca5a5':'#38bdf8';g.stroke();
-  g.fillStyle='#e0f2fe';g.font='700 16px sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('GEAR',581,146);
-  g.fillStyle='#ffffff';g.font='900 76px monospace';g.textBaseline='middle';g.fillText(gearTxt,581,210);
-  // barra inferior de información: Modo, TCS, ODO, Ángulo de inclinación y avisos
-  g.fillStyle='rgba(15,23,42,.85)';_rr(g,36,282,W-72,58,12);g.fill();
-  g.lineWidth=1.5;g.strokeStyle='rgba(148,163,184,.2)';g.stroke();
-  // badge modo
-  _rr(g,48,292,102,38,8);g.fillStyle='#0284c7';g.fill();
-  g.fillStyle='#fff';g.font='800 18px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(modeTxt,99,311);
-  // estado central (WHEELIE / mensaje / TCS)
+  // HUD mínimo: velocidad, marcha y una línea fina de revoluciones; sin marco ni fondo
+  const g=gc,W=400,H=190,hot=rN>.92;g.clearRect(0,0,W,H);
+  g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=8;g.textBaseline='alphabetic';g.textAlign='right';
+  g.fillStyle='#fff';g.font='800 104px system-ui,sans-serif';g.fillText(String(kmh),272,120);
+  g.textAlign='left';g.fillStyle='rgba(255,255,255,.7)';g.font='600 24px system-ui,sans-serif';g.fillText('km/h',290,120);
+  g.fillStyle=hot?'#ff4d42':'#fff';g.font='800 46px system-ui,sans-serif';g.fillText(String(gearTxt),290,82);
+  g.fillStyle='rgba(255,255,255,.28)';g.fillRect(24,142,352,6);
+  g.fillStyle=hot?'#ff4d42':'#fff';g.fillRect(24,142,352*Math.min(rN,1),6);
   const alertTxt=(performance.now()<sayEnd?sayTxt:msg)||(wh>.06?'WHEELIE '+Math.round(wh*57.3)+'°':'');
-  if(alertTxt){
-    g.fillStyle=wh>.06?'#fbbf24':'#ff6b6b';g.font='800 21px monospace';g.textAlign='center';g.fillText(alertTxt,322,311,336);
-  }else{
-    g.fillStyle='#4ade80';g.font='700 18px monospace';g.textAlign='center';g.fillText('TCS ON',236,311);
-    const deg=Math.round(Math.abs(lean)*57.3),sideTxt=deg<2?'0°':(lean>0?'L ':'R ')+deg+'°';
-    g.fillStyle='#cbd5e1';g.fillText('LEAN '+sideTxt,374,311);
-  }
-  // odómetro real derecha
-  g.fillStyle='#e2e8f0';g.font='700 21px monospace';g.textAlign='right';
-  g.fillText(km.toFixed(1)+' km',W-54,311);
+  if(alertTxt){g.fillStyle='#ffd166';g.font='700 21px system-ui,sans-serif';g.textAlign='right';g.fillText(alertTxt,376,178,352)}
+  g.shadowBlur=0;
 }
 const _cp=V(0,0,0),_ct=V(0,0,0),_cr=V(0,0,0),_cq=new T.Quaternion(),_qf=new T.Quaternion(),_ce=new T.Euler(0,0,0,'YXZ');
 function pullBackCam(origin,desired){
