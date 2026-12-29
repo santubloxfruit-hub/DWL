@@ -8,18 +8,22 @@
     "start": "electron .",
     "dist:win": "electron-builder --win nsis portable"
   },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
   "devDependencies": {
     "electron": "^35.0.0",
     "electron-builder": "^26.0.0"
   },
   "build": {
     "appId": "com.rutalibre.sim",
-    "productName": "Ruta libre",
+    "productName": "Drive With Lag",
     "directories": {
       "output": "../release-win"
     },
     "files": [
       "main.cjs",
+      "multiplayer.cjs",
       "icon.ico",
       {
         "from": "../dist",
