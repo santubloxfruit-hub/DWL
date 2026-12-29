@@ -23,9 +23,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 /* Menú principal sobre la imagen de referencia */
 #menuOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;overflow:hidden;background:#070a11;transition:opacity .35s ease,transform .35s ease}
 #menuOverlay.closing{opacity:0;transform:scale(1.015);pointer-events:none}
-.menu-bg{position:absolute;inset:0;background:url('/assets/aistudio/menu_riders_road.jpg') 62% 52%/cover no-repeat;transform:scale(1.01)}
+.menu-bg{position:absolute;inset:0;pointer-events:none;background:url('/assets/aistudio/menu_riders_road.jpg') 62% 52%/cover no-repeat;transform:scale(1.01)}
 /* Cobertura degradada izquierda para eliminar texto/botones integrados en la imagen y mantener intactos pilotos, carretera, bosque y montaña */
-.menu-scrim{position:absolute;inset:0;background:
+.menu-scrim{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(90deg,rgba(5,7,11,.97) 0%,rgba(6,8,13,.94) 24%,rgba(7,9,15,.82) 34%,rgba(8,10,16,.28) 46%,rgba(8,10,16,.04) 64%,rgba(5,7,12,.14) 100%),
   radial-gradient(ellipse 360px 120px at 95% 4%,rgba(5,7,12,.86) 0%,rgba(5,7,12,.52) 55%,rgba(5,7,12,0) 100%),
   linear-gradient(180deg,rgba(4,6,10,.36) 0%,rgba(4,6,10,0) 20%,rgba(4,6,10,0) 80%,rgba(4,6,10,.45) 100%)}
@@ -44,7 +44,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
   filter:drop-shadow(0 0 18px rgba(235,28,24,.55))}
 .menu-nav{display:flex;flex-direction:column;gap:11px;width:min(312px,82vw);margin-top:6px}
 .skew-btn{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:13px 22px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(12,14,19,.86) 0%,rgba(16,18,24,.62) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f3f6fb;font:800 italic 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.09em;text-transform:uppercase;transform:skewX(-12deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.48),0 8px 22px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
-.skew-btn>*{transform:skewX(12deg)}
+.skew-btn{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.skew-btn>*{transform:skewX(12deg);pointer-events:none}
 .skew-btn svg{width:19px;height:19px;flex:0 0 19px;opacity:.92}
 .skew-btn:hover{transform:skewX(-12deg) translateX(7px);border-color:rgba(245,65,65,.88);background:linear-gradient(90deg,rgba(78,12,14,.9) 0%,rgba(22,12,15,.72) 100%);box-shadow:inset 0 1px 0 rgba(255,140,140,.28),0 0 18px rgba(225,29,29,.42),0 10px 24px rgba(0,0,0,.55)}
 .skew-btn:active{transform:skewX(-12deg) translateX(4px) scale(.985)}
@@ -128,7 +128,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #onlineBtn.on #onlineDot,#btnOnline.on .menu-online-dot{background:#22c55e;color:#22c55e}
 #onlineBtn.err #onlineDot,#btnOnline.err .menu-online-dot{background:#ef4444;color:#ef4444}
 #btnOnline .menu-online-dot{margin-left:auto;transform:skewX(12deg)}
-#onlinePanel{position:fixed;left:16px;top:54px;z-index:48;width:274px;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.96);color:#eef2f7;font:500 12px/1.4 system-ui,sans-serif;backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(0,0,0,.68)}
+#onlinePanel{position:fixed;left:16px;top:54px;z-index:48;pointer-events:auto;width:274px;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.96);color:#eef2f7;font:500 12px/1.4 system-ui,sans-serif;backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(0,0,0,.68)}
 #onlinePanel.in-menu{left:min(410px,50vw);top:50%;transform:translate(-50%,-50%)}
 @media(min-width:900px){#onlinePanel.in-menu{left:clamp(390px,42vw,520px);transform:translateY(-50%)}}
 #onlinePanel[hidden]{display:none}
@@ -136,7 +136,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #onlineClose:hover{color:#fff}
 #actionBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(94vw,680px);pointer-events:auto}
 #actionBar[hidden]{display:none}
-.act-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(9,13,22,.82);color:#eef2f7;font:700 11px/1 system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.38);user-select:none}
+.act-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(9,13,22,.82);color:#eef2f7;font:700 11px/1 system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.38);user-select:none}
 .act-btn:hover{background:rgba(200,28,26,.88);border-color:rgba(255,255,255,.35)}
 .act-btn.on{border-color:#4ade80;color:#bbf7d0}
 .act-btn.off{border-color:#f87171;color:#fecaca}
@@ -381,9 +381,9 @@ const skyMat=new T.ShaderMaterial({
     vec3 optRay=exp(-rayBeta*airMass*.36);
     vec3 zenithCol=vec3(.0014,.0032,.0115);
     vec3 horizRay=vec3(.011,.021,.046);
-    vec3 col=mix(horizRay,zenithCol,pow(zenith,.42))*(.86+.14*rayPhase);
+    vec3 col=mix(horizRay,zenithCol,pow(max(zenith,1e-4),.42))*(.86+.14*rayPhase);
     // banda nocturna profunda y dispersión lunar contenida en el horizonte
-    float az=pow(max(dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(sd.x,0.,sd.z))),0.),2.8);
+    float az=pow(max(dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(sd.x,0.,sd.z))),1e-4),2.8);
     float hBand=exp(-max(d.y,0.)*7.2);
     vec3 moonH=mix(vec3(.010,.019,.042),vec3(.036,.058,.105),az*.62+.12);
     col=mix(col,moonH,hBand*.86);
@@ -406,7 +406,7 @@ const skyMat=new T.ShaderMaterial({
       vec2 cuv=d.xz/(d.y+.2)*1.5+vec2(uTime*.004,-uTime*.0028);
       float c1=fbm(cuv*1.05);float c2=fbm(cuv*2.5+vec2(4.2,1.9));
       float cl=smoothstep(.54,.84,c1*.72+c2*.28)*smoothstep(.02,.20,d.y);
-      float moonLit=pow(mu,2.8)*.86+.14;
+      float moonLit=pow(max(mu,1e-4),2.8)*.86+.14;
       vec3 cCol=mix(vec3(.006,.011,.022),vec3(.055,.082,.135),clamp(.14+c2*.20+moonLit*.46,0.,1.));
       col=mix(col,cCol,cl*.42);
     }
@@ -436,7 +436,7 @@ const panoMat=new T.ShaderMaterial({
     float mu=max(dot(d,normalize(uSun)),0.);
     // mezcla tonal sutil hacia la niebla del horizonte y borde lunar
     vec3 baseCol=mix(col*vec3(0.58,0.68,0.88),uHaze,smoothstep(0.42,0.04,vUv.y)*0.72);
-    baseCol+=vec3(0.06,0.10,0.18)*pow(mu,4.)*smoothstep(0.25,0.58,vUv.y)*0.45;
+    baseCol+=vec3(0.06,0.10,0.18)*pow(max(mu,1e-4),4.)*smoothstep(0.25,0.58,vUv.y)*0.45;
     // base opaca continua para ocultar el borde exterior del mapa sin grietas
     float baseSolid=1.-smoothstep(0.04,0.22,vUv.y);
     gl_FragColor=vec4(mix(baseCol,uHaze,baseSolid*0.58),max(a,baseSolid));
@@ -484,7 +484,7 @@ const moonMat=new T.ShaderMaterial({
       float z=sqrt(max(0.,1.-r2));
       // sombreado tridimensional tipo esfera + terminador lunar suave
       float shade=smoothstep(-.25,.85,dot(vec3(d*.92,z),normalize(vec3(.28,.16,1.))));
-      float limb=pow(z,.28);
+      float limb=pow(max(z,1e-4),.28);
       vec3 col=surf*vec3(1.55,1.72,1.98)*(0.38+0.78*shade)*limb;
       gl_FragColor=vec4(col,smoothstep(1.,.94,sqrt(r2)));
     }`
@@ -518,7 +518,7 @@ function addFresnelRim(mat,hex=0x8cc6ff,power=3.0,strength=.34,sunHex=0xffd9a0){
     sh.fragmentShader='uniform vec3 uRimSky,uRimSun,uSunDirR;uniform float uRimPow,uRimStr;\n'+sh.fragmentShader;
     sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`
       vec3 _fN=normalize(normal);vec3 _fV=normalize(vViewPosition);
-      float _fR=pow(1.0-max(dot(_fN,_fV),0.0),uRimPow);
+      float _fR=pow(max(1.0-max(dot(_fN,_fV),0.0),1e-4),uRimPow);
       vec3 _fS=normalize((viewMatrix*vec4(uSunDirR,0.0)).xyz);
       float _fL=clamp(dot(_fN,_fS)*0.5+0.5,0.0,1.0);
       gl_FragColor.rgb+=mix(uRimSky,uRimSun,_fL*0.68)*(_fR*uRimStr);
@@ -772,13 +772,13 @@ function makeClipMat(step,halfSpan,hasOuterMorph){
     sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`
       // sutil luz de borde lunar + dispersión atmosférica aérea (Rayleigh + Mie) en el horizonte
       vec3 _tV=normalize(vViewPosition);
-      float _tR=pow(1.-max(dot(normalize(normal),_tV),0.),4.);
+      float _tR=pow(max(1.-max(dot(normalize(normal),_tV),0.),1e-4),4.);
       gl_FragColor.rgb+=vec3(.14,.24,.40)*(_tR*.08*smoothstep(.08,.65,1.-vCN.y));
       vec3 _vw=vCW-cameraPosition;float _vd=length(_vw);vec3 _vdir=_vw/max(_vd,1.);
       float _muA=max(dot(_vdir,normalize(uSunDirC)),0.);
       float _hFade=exp(-max(vCW.y-6.,0.)*.020);
-      float _scat=1.-exp(-pow(_vd*.00068,1.35));
-      vec3 _rayH=mix(vec3(.036,.068,.125),vec3(.11,.19,.32),pow(_muA,3.2)*.68+.06);
+      float _scat=1.-exp(-pow(max(_vd*.00068,1e-4),1.35));
+      vec3 _rayH=mix(vec3(.036,.068,.125),vec3(.11,.19,.32),pow(max(_muA,1e-4),3.2)*.68+.06);
       gl_FragColor.rgb=mix(gl_FragColor.rgb,_rayH,clamp(_scat*(.54+.42*_hFade),0.,.92));
       #include <dithering_fragment>
     `);
@@ -805,16 +805,16 @@ const waterMat=new T.ShaderMaterial({
   void main(){
     float e=.65;float h0=wave(vWp.xz),hx=wave(vWp.xz+vec2(e,0.)),hz=wave(vWp.xz+vec2(0.,e));
     vec3 N=normalize(vec3((h0-hx)*1.35,1.,(h0-hz)*1.35));
-    vec3 V=normalize(uCam-vWp);float fr=pow(1.-max(dot(N,V),0.),4.2);
+    vec3 V=normalize(uCam-vWp);float fr=pow(max(1.-max(dot(N,V),0.),1e-4),4.2);
     vec3 deep=vec3(.008,.024,.048),shallow=vec3(.018,.048,.078);
     float bank=smoothstep(0.,.14,min(vUv.y,1.-vUv.y));
     vec3 base=mix(shallow,deep,bank);
     vec3 skyR=mix(vec3(.08,.14,.24),vec3(.02,.06,.16),clamp(reflect(-V,N).y,0.,1.));
     vec3 col=mix(base,skyR,clamp(.26+fr*.74,0.,.92));
-    vec3 H=normalize(uSun+V);float sp=pow(max(dot(N,H),0.),130.)*3.2+pow(max(dot(N,H),0.),22.)*.26;
+    vec3 H=normalize(uSun+V);float _nh=max(dot(N,H),1e-4);float sp=pow(_nh,130.)*3.2+pow(_nh,22.)*.26;
     col+=vec3(.68,.84,1.)*sp;
     float foam=(1.-bank)*smoothstep(.45,.72,wave(vWp.xz*1.8+uTime*.1));col=mix(col,vec3(.28,.38,.52),foam*.42);
-    float d=length(uCam-vWp);float f=1.-exp(-pow(d*fogDensity,2.));col=mix(col,fogColor,clamp(f,0.,1.));
+    float d=length(uCam-vWp);float f=1.-exp(-((d*fogDensity)*(d*fogDensity)));col=mix(col,fogColor,clamp(f,0.,1.));
     gl_FragColor=vec4(col,.94);
   }`
 });
@@ -3556,6 +3556,7 @@ document.addEventListener('mousemove',e=>{if(paused||away||menuOpen||garageOpen|
   if(cam===0){camRig.orbYaw=(camRig.orbYaw||0)-mx*camRig.sens;camRig.orbPitch=clamp((camRig.orbPitch||0)+my*camRig.sens,-.45,1.1)}
   else{camRig.lookYaw=clamp(camRig.lookYaw-mx*camRig.sens,-2.27,2.27);camRig.lookPitch=clamp(camRig.lookPitch-my*camRig.sens,-1.2,1.16)}});
 let menuOpen=true,returnToMenu=true,previewIdx=0,garDrag=null;
+const _showMenu=on=>{const el=$('menuOverlay');if(!el)return;el.hidden=!on;if(on)el.classList.remove('closing');};
 const syncHudVis=()=>{
   const subOpen=menuOpen||garageOpen||!$('settingsPanel').hidden||!$('creditsPanel').hidden||!$('exitOverlay').hidden;
   $('g').hidden=subOpen;
@@ -3563,7 +3564,7 @@ const syncHudVis=()=>{
   const ob=$('onlineBtn');if(ob)ob.hidden=subOpen;
   const ab=$('actionBar');if(ab)ab.hidden=subOpen||paused;
   const op=$('onlinePanel');if(op)op.classList.toggle('in-menu',menuOpen);
-  if(typeof poolLightA!=='undefined'&&garageOpen){poolLightA.color.setHex(0xeef5ff);poolLightA.intensity=2.4;poolLightA.distance=14;poolLightA.position.set(root.position.x+2.8,root.position.y+2.6,root.position.z+2.8);poolLightB.color.setHex(0xff3830);poolLightB.intensity=1.4;poolLightB.distance=10;poolLightB.position.set(root.position.x-2.6,root.position.y+1.8,root.position.z-2.2);}
+  try{if(typeof poolLightA!=='undefined'&&typeof poolLightB!=='undefined'){if(garageOpen){poolLightA.color.setHex(0xeef5ff);poolLightA.intensity=1.25;poolLightA.distance=14;poolLightA.position.set(root.position.x+2.8,root.position.y+2.6,root.position.z+2.8);poolLightB.color.setHex(0xff3830);poolLightB.intensity=.75;poolLightB.distance=10;poolLightB.position.set(root.position.x-2.6,root.position.y+1.8,root.position.z-2.2);}else if(typeof updatePooledLights==='function'){updatePooledLights();}}}catch(e){console.error('light err:',e);}
 };
 const label=()=>{
   $('cam').textContent='Cámara: '+['tercera persona','primera persona','casco'][cam];
@@ -3586,8 +3587,8 @@ const openMenu=()=>{
 };
 const startGame=()=>{
   menuOpen=false;garageOpen=false;paused=false;
-  $('menuOverlay').classList.add('closing');
-  setTimeout(()=>{if(!menuOpen)$('menuOverlay').hidden=true},280);
+  const _mo=$('menuOverlay');_mo.classList.add('closing');_mo.hidden=true;
+  camRig.init=false;
   $('m').hidden=true;$('garagePanel').hidden=true;$('settingsPanel').hidden=true;$('creditsPanel').hidden=true;$('exitOverlay').hidden=true;
   const _op0=$('onlinePanel');if(_op0)_op0.hidden=true;
   if(au)au.c.resume();
@@ -3611,7 +3612,7 @@ const openSettings=(fromMenu)=>{
 };
 const closeSettings=()=>{
   $('settingsPanel').hidden=true;
-  if(returnToMenu){$('menuOverlay').hidden=false}else{$('m').hidden=false}
+  if(returnToMenu){_showMenu(true)}else{$('m').hidden=false}
   syncHudVis();
 };
 const openGarage=(fromMenu)=>{
@@ -3627,7 +3628,7 @@ const closeGarage=(rideNow)=>{
   // restaurar la moto confirmada si el usuario solo previsualizó otra sin confirmar
   if(bikeIdx!==selectedBikeIdx)pick(selectedBikeIdx);
   if(rideNow){startGame();return}
-  if(returnToMenu){menuOpen=true;$('menuOverlay').hidden=false;paused=true}
+  if(returnToMenu){menuOpen=true;_showMenu(true);paused=true}
   else{menuOpen=false;$('m').hidden=false;paused=true}
   syncHudVis();updateCameraFov();
 };
@@ -3659,8 +3660,8 @@ onkeydown=e=>{
   if(k==='escape'){
     if(e.repeat)return;
     if(!$('settingsPanel').hidden){closeSettings();return}
-    if(!$('creditsPanel').hidden){$('creditsPanel').hidden=true;$('menuOverlay').hidden=!menuOpen;syncHudVis();return}
-    if(!$('exitOverlay').hidden){$('exitOverlay').hidden=true;$('menuOverlay').hidden=false;syncHudVis();return}
+    if(!$('creditsPanel').hidden){$('creditsPanel').hidden=true;_showMenu(menuOpen);syncHudVis();return}
+    if(!$('exitOverlay').hidden){$('exitOverlay').hidden=true;_showMenu(true);syncHudVis();return}
     if(!$('onlinePanel').hidden){$('onlinePanel').hidden=true;return}
     if(garageOpen){closeGarage(false);return}
     if(menuOpen){startGame();return}
@@ -3683,8 +3684,8 @@ $('btnBikes').onclick=()=>openGarage(true);
 $('btnSettings').onclick=()=>openSettings(true);
 $('btnCredits').onclick=()=>{$('menuOverlay').hidden=true;$('creditsPanel').hidden=false;syncHudVis()};
 $('btnExit').onclick=()=>{$('menuOverlay').hidden=true;$('exitOverlay').hidden=false;syncHudVis()};
-$('exitReturn').onclick=()=>{$('exitOverlay').hidden=true;$('menuOverlay').hidden=false;syncHudVis()};
-$('credClose').onclick=$('credOk').onclick=()=>{$('creditsPanel').hidden=true;$('menuOverlay').hidden=!menuOpen;syncHudVis()};
+$('exitReturn').onclick=()=>{$('exitOverlay').hidden=true;_showMenu(true);syncHudVis()};
+$('credClose').onclick=$('credOk').onclick=()=>{$('creditsPanel').hidden=true;_showMenu(menuOpen);syncHudVis()};
 $('pauseBikes').onclick=()=>openGarage(false);
 $('pauseSettings').onclick=()=>openSettings(false);
 $('pauseMenu').onclick=openMenu;
@@ -3958,9 +3959,10 @@ const baseStiff=(spec.fair?195:162)*Math.sqrt(190/spec.kg);
 });
 // Física vertical real: permite saltar en crestas, rampas naturales y montañas!
 const gNow=ground(x,z)+.065*(1-Math.cos(lean));
-const rawSurfVy=(gNow-prevGy)/Math.max(d,.004);
+if(!Number.isFinite(bikeY)||!Number.isFinite(prevGy)){bikeY=prevGy=gNow;bikeVy=surfVy=0;airborne=false;}
+const rawSurfVy=d>1e-4?(gNow-prevGy)/Math.max(d,.004):0;
 const prevSV=surfVy;
-surfVy+=(clamp(rawSurfVy,-35,35)-surfVy)*Math.min(1,d*14);
+surfVy+=(clamp(Number.isFinite(rawSurfVy)?rawSurfVy:0,-35,35)-surfVy)*Math.min(1,d*14);
 prevGy=gNow;
 if(!airborne){
   const dropAway=gNow<bikeY-0.08&&v>10;
@@ -4067,7 +4069,7 @@ const pDust=mkGPUParticles(240,`
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp((9.+age*32.)*uPx*9./max(-mv.z,1.),2.,48.);
     gl_Position=projectionMatrix*mv;
   }`,`
-  varying float vA,vS;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=pow(smoothstep(1.,0.,d),1.7)*vA;vec3 c=mix(vec3(.50,.42,.32),vec3(.74,.70,.62),vS);gl_FragColor=vec4(c,a);}`,T.NormalBlending);
+  varying float vA,vS;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=pow(max(smoothstep(1.,0.,d),1e-4),1.7)*vA;vec3 c=mix(vec3(.50,.42,.32),vec3(.74,.70,.62),vS);gl_FragColor=vec4(c,a);}`,T.NormalBlending);
 const pScrape=mkGPUParticles(42,`
   attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx;uniform vec3 uOrigin,uDir,uVel;varying float vA;
   void main(){
@@ -4077,7 +4079,7 @@ const pScrape=mkGPUParticles(42,`
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp((2.6+aSeed*2.2)*uPx*9./max(-mv.z,1.),1.,7.5);
     gl_Position=projectionMatrix*mv;
   }`,`
-  varying float vA;void main(){if(vA<.03)discard;float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,0.),2.6)*vA;gl_FragColor=vec4(vec3(4.2,2.4,.65)*a,a);}`);
+  varying float vA;void main(){if(vA<.03)discard;float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,1e-4),2.6)*vA;gl_FragColor=vec4(vec3(4.2,2.4,.65)*a,a);}`);
 const pMotes=mkGPUParticles(320,`
   attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPx;uniform vec3 uOrigin;varying float vA;
   void main(){
@@ -4089,7 +4091,7 @@ const pMotes=mkGPUParticles(320,`
     gl_PointSize=clamp((2.8+aSeed*3.2)*uPx*18./max(dist,1.),1.,10.);
     gl_Position=projectionMatrix*mv;
   }`,`
-  varying float vA;void main(){if(vA<.01)discard;float d=length(gl_PointCoord-.5)*2.;float a=pow(smoothstep(1.,0.,d),1.8)*vA;gl_FragColor=vec4(vec3(1.1,.94,.66)*a,a);}`);
+  varying float vA;void main(){if(vA<.01)discard;float d=length(gl_PointCoord-.5)*2.;float a=pow(max(smoothstep(1.,0.,d),1e-4),1.8)*vA;gl_FragColor=vec4(vec3(1.1,.94,.66)*a,a);}`);
 // posprocesado: SSAO 12-tap, niebla volumétrica Rayleigh/Mie, bloom HDR, motion blur radial, FXAA y ACES
 const quad=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1),qm=new T.Mesh(new T.PlaneGeometry(2,2));quad.add(qm);
 const sh=(f,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;'+f,depthTest:false,depthWrite:false});
@@ -4103,7 +4105,7 @@ void main(){
   for(int i=0;i<6;i++){
     float fi=float(i);float a=fi*2.39996+j;float s=r*(fi+1.)/6.;
     vec2 d=vec2(cos(a)/asp,sin(a))*s;
-    float e=z-2./(1./L(u+d)+1./L(u-d));
+    float e=z-2./(1./max(L(u+d),.05)+1./max(L(u-d),.05));
     o+=smoothstep(.015,.16,e)*(1.-smoothstep(.35,1.25,e));
   }
   float ao=clamp(1.-o*.155*(1.-smoothstep(100.,190.,z)),.32,1.);
@@ -4137,43 +4139,45 @@ void main(){
     float shaft=.72+.28*sin(p.x*.026+p.z*.019+uTime*.08)*cos(p.y*.04);
     float dens=hDens*nearRamp*mistZone*shaft*(1.-uInTun*.82);
     float ext=exp(-dens*dt);
-    vec3 sCol=mix(vec3(.032,.058,.115),vec3(.20,.32,.52),clamp(.12+mie*.24+pow(mu,6.)*.40,0.,1.));
+    vec3 sCol=mix(vec3(.032,.058,.115),vec3(.20,.32,.52),clamp(.12+mie*.24+pow(max(mu,1e-4),6.)*.40,0.,1.));
     acc+=tr*sCol*(1.-ext);
     tr*=ext;
   }
   // Screen-space subtle lunar god ray bloom toward moon direction
-  float rays=pow(mu,14.)*(0.055+0.025*sin(atan(ndc.y,ndc.x)*9.+uTime*.25))*(1.-uInTun);
+  float _muS=max(mu,1e-4);float _ang=atan(ndc.y,abs(ndc.x)<1e-4?1e-4:ndc.x);
+  float rays=pow(_muS,14.)*(0.055+0.025*sin(_ang*9.+uTime*.25))*(1.-uInTun);
   acc+=vec3(.22,.36,.64)*rays*smoothstep(180.,680.,maxZ);
-  gl_FragColor=vec4(acc,1.-tr);
+  gl_FragColor=vec4(clamp(acc*.5,0.,1.),clamp(1.-tr,0.,1.));
 }`,{D:U(),uCamPos:V3(),uCamR:V3(),uCamU:V3(),uCamF:V3(),uSun:{value:SUN_DIR.clone()},asp:{value:1},fy:{value:1},zN:{value:.05},zF:{value:3800},uTime:{value:0},uInTun:{value:0}});
-const blur=sh('uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);float ws=0.;for(int i=-3;i<=3;i++){float w=4.-abs(float(i));c+=max(texture2D(t,u+d*float(i)*1.35).rgb-th,0.)*w;ws+=w;}gl_FragColor=vec4(c/ws,1.);}',{t:U(),d:V2(),th:{value:0}});
+const blur=sh('uniform sampler2D t;uniform vec2 d;uniform float th,s;void main(){vec3 acc=vec3(0.);float ws=0.;for(int i=-4;i<=4;i++){float fi=float(i);float w=exp(-fi*fi*.14);vec3 col=clamp(texture2D(t,clamp(u+d*fi,.001,.999)).rgb,0.,12.);if(th>0.){float l=dot(col,vec3(.2126,.7152,.0722));float knee=.45;float soft=clamp((l-th+knee)/(2.*knee),0.,1.);float contrib=max(l-th,0.)+soft*soft*knee*.5;col*=contrib/max(l,1e-4);col*=s;}acc+=col*w;ws+=w;}gl_FragColor=vec4(clamp(acc/ws,0.,1.),1.);}',{t:U(),d:V2(),th:{value:0},s:{value:.25}});
 const out=sh(`uniform sampler2D t,A,B,V;uniform vec2 px;uniform float ao,bl,vis,uMB,uTurn,uExp,uFogStr;
-vec3 aces(vec3 x){x*=uExp;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 aces(vec3 x){x=max(x,vec3(0.))*max(uExp,.1);return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 fetchHDR(vec2 c){
-  vec3 col=texture2D(t,clamp(c,.001,.999)).rgb;
-  vec4 vf=texture2D(V,clamp(c,.001,.999));
-  col=col*(1.-vf.a*uFogStr)+vf.rgb*uFogStr;
-  return col;
+  vec3 col=clamp(texture2D(t,clamp(c,.001,.999)).rgb,0.,16.);
+  vec4 vf=clamp(texture2D(V,clamp(c,.001,.999)),0.,1.);
+  vec3 fogRGB=vf.rgb*2.;
+  col=col*(1.-vf.a*uFogStr)+fogRGB*uFogStr;
+  return clamp(col,0.,16.);
 }
 void main(){
   vec2 centered=u-.5;float distC=length(centered);
   float mbMask=smoothstep(.20,.62,distC);
-  vec2 blurDir=centered*(uMB*.028*mbMask)+vec2(uTurn*.009*mbMask,0.);
+  vec2 blurDir=centered*(uMB*.024*mbMask)+vec2(uTurn*.008*mbMask,0.);
   vec3 hdr=fetchHDR(u);
   if(uMB>.02||abs(uTurn)>.05){
     vec3 acc=hdr*2.0;float wSum=2.0;
     for(int i=1;i<=5;i++){float f=float(i)/5.;float w=1.-f*.45;acc+=fetchHDR(u-blurDir*f)*w;wSum+=w;}
     hdr=acc/wSum;
   }
-  float k=0.;for(int i=0;i<4;i++)k+=texture2D(A,u+px*1.8*vec2(i<2?-1:1,mod(float(i),2.)<1.?-1:1)).r*.25;
-  hdr*=mix(1.,k,ao);
-  hdr+=texture2D(B,u).rgb*bl;
-  vec3 tm=aces(hdr);float lum=dot(tm,vec3(.2126,.7152,.0722));tm=max(vec3(0.),mix(vec3(lum),tm,1.16));tm=pow(tm,vec3(.96));vec3 c=pow(clamp(tm,0.,1.),vec3(.4545));
-  c*=1.-smoothstep(.52,.98,length((u-.5)*vec2(1.05,1.2)))*.20;
+  float k=0.;for(int i=0;i<4;i++)k+=texture2D(A,clamp(u+px*1.8*vec2(i<2?-1:1,mod(float(i),2.)<1.?-1:1),.001,.999)).r*.25;
+  hdr*=mix(1.,clamp(k,.3,1.),ao);
+  hdr+=clamp(texture2D(B,clamp(u,.001,.999)).rgb,0.,1.)*(bl*4.);
+  vec3 tm=aces(hdr);float lum=dot(tm,vec3(.2126,.7152,.0722));tm=clamp(mix(vec3(lum),tm,1.12),0.,1.);tm=pow(max(tm,vec3(1e-6)),vec3(.96));vec3 c=pow(max(clamp(tm,0.,1.),vec3(1e-6)),vec3(.4545));
+  c*=1.-smoothstep(.54,.98,length((u-.5)*vec2(1.05,1.2)))*.18;
   c*=1.-vis*smoothstep(.55,.85,length((u-.5)*vec2(1.,1.25)));
-  gl_FragColor=vec4(c,1.);
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`,{t:U(),A:U(),B:U(),V:U(),px:V2(),ao:{value:0},bl:{value:0},vis:{value:0},uMB:{value:0},uTurn:{value:0},uExp:{value:0.96},uFogStr:{value:0}});
-const RT=o=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,...o}),scn=RT(),aor=RT({depthBuffer:false}),vlr=RT({depthBuffer:false}),b1=RT({depthBuffer:false}),b2=RT({depthBuffer:false});scn.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
+const RT=o=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,...o}),RT8=o=>new T.WebGLRenderTarget(4,4,{type:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,depthBuffer:false,...o}),scn=RT(),aor=RT8(),vlr=RT8(),b1=RT8(),b2=RT8();scn.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
 // Configuración real persistida en localStorage
 const DEF_CFG={fpFov:76,tex:2,dist:980,shad:2,fx:2,veg:2,light:2,lod:2,sens:1.0};
 const cfg=Object.assign({},DEF_CFG,(()=>{try{return JSON.parse(localStorage.getItem('dwl_cfg')||'{}')}catch{return{}}})());
@@ -4209,8 +4213,8 @@ function quality(){
   const k=2;
   aor.setSize(Math.max(4,w/k|0),Math.max(4,hh/k|0));
   vlr.setSize(Math.max(4,w/4|0),Math.max(4,hh/4|0));
-  b1.setSize(Math.max(4,w/4|0),Math.max(4,hh/4|0));
-  b2.setSize(Math.max(4,w/4|0),Math.max(4,hh/4|0));
+  b1.setSize(Math.max(4,w/2|0),Math.max(4,hh/2|0));
+  b2.setSize(Math.max(4,w/2|0),Math.max(4,hh/2|0));
   out.uniforms.px.value.set(1/w,1/hh);
   CHUNK_LOAD=cfg.dist;CHUNK_UNLOAD=cfg.dist+180;
   sun.castShadow=cfg.shad>0;
@@ -4237,7 +4241,11 @@ $('setLod').onchange=e=>{cfg.lod=+e.target.value;saveCfg();syncSettingsUI()};
 $('setReset').onclick=()=>{Object.assign(cfg,DEF_CFG);camRig.sens=.0024*cfg.sens;saveCfg();syncSettingsUI();quality();label()};
 onresize=quality;$('ql').onchange=e=>{q=+e.target.value;cfg.fx=cfg.tex=cfg.light=q;cfg.shad=q===0?0:q+1;saveCfg();syncSettingsUI();quality()};
 window._dwlReady=true;
-syncSettingsUI();quality();label();syncHudVis();updateGarageUI();
+try{syncSettingsUI();}catch(e){console.error('syncSettingsUI:',e);}
+try{quality();}catch(e){console.error('quality:',e);}
+try{label();}catch(e){console.error('label:',e);}
+try{syncHudVis();}catch(e){console.error('syncHudVis:',e);}
+try{updateGarageUI();}catch(e){console.error('updateGarageUI:',e);}
 const draw=(mat,to)=>{qm.material=mat;R.setRenderTarget(to);R.render(quad,oc)};
 const _cF=V(0,0,-1),_cR=V(1,0,0),_cU=V(0,1,0);
 function render(nowSec=0){
@@ -4252,16 +4260,19 @@ function render(nowSec=0){
     draw(volm,vlr);
   }
   if(q>=1){
-    const bu=blur.uniforms;bu.t.value=scn.texture;bu.d.value.set(1.85/b1.width,0);bu.th.value=q===2?1.35:1.65;draw(blur,b1);
-    bu.t.value=b1.texture;bu.d.value.set(0,1.6/b1.height);bu.th.value=0;draw(blur,b2);
+    const bu=blur.uniforms;bu.s.value=.25;
+    bu.t.value=scn.texture;bu.d.value.set(1./b1.width,0);bu.th.value=q===2?1.55:1.85;draw(blur,b1);
+    bu.t.value=b1.texture;bu.d.value.set(0,1./b1.height);bu.th.value=0;draw(blur,b2);
+    bu.t.value=b2.texture;bu.d.value.set(1.5/b1.width,0);bu.th.value=0;draw(blur,b1);
+    bu.t.value=b1.texture;bu.d.value.set(0,1.5/b1.height);bu.th.value=0;draw(blur,b2);
   }
   const u=out.uniforms;
   u.t.value=scn.texture;u.A.value=aor.texture;u.B.value=b2.texture;u.V.value=vlr.texture;
-  u.ao.value=q===2?1.0:q===1?.78:0;
-  u.bl.value=q===2?.36:q===1?.24:0;
+  u.ao.value=q===2?.95:q===1?.72:0;
+  u.bl.value=q===2?.22:q===1?.14:0;
   u.uFogStr.value=q===2?.46:q===1?.30:0;
-  u.uMB.value=!paused&&q>0&&state==='ride'?clamp((v-14)/58,0,1):0;
-  u.uTurn.value=!paused&&q>0?clamp(turnBlur,-1,1):0;
+  u.uMB.value=!paused&&q>0&&state==='ride'&&Number.isFinite(v)?clamp((v-14)/58,0,1):0;
+  u.uTurn.value=!paused&&q>0&&Number.isFinite(turnBlur)?clamp(turnBlur,-1,1):0;
   u.vis.value=cam===2&&!paused?.9:0;draw(out,null);
 }
 // velocímetro digital TFT estilo Yamaha MT-09 + sincronización real con tablero 3D de la moto
@@ -4596,8 +4607,9 @@ function loop(t){
     if(run&&flamePop>.90&&au.pop)au.pop(clamp(flamePop*CM.popG,.09,.30));
     if(run&&rpm>spec.red*.97&&thr>.5)au.g.gain.setValueAtTime(Math.sin(now*(spec.s1000?115:92))>0?.095:.010,now); // corte rápido del limitador
   }
+  if(!Number.isFinite(C.position.x)||!Number.isFinite(C.position.y)||!Number.isFinite(C.position.z)){place(safe);camRig.init=false;updateCam(t,0.016);}
   mpTick(nowSec,d);
-  render(nowSec);gauge();requestAnimationFrame(loop)
+  try{render(nowSec);}catch(e){console.error('render err:',e);R.setRenderTarget(null);}gauge();requestAnimationFrame(loop)
 }
 
 // === MULTIJUGADOR ONLINE REAL (WebSocket /ws) ===
