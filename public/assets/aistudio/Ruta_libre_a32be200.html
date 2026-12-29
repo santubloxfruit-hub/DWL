@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Drive With Lag</title>
-<meta name="claude:search" content="Drive With Lag — Simulador 3D nocturno de motos de mundo abierto con cinco motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y físicas realistas.">
+<meta name="claude:search" content="Drive With Lag — Simulador 3D nocturno de motos de mundo abierto con seis motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y físicas realistas.">
 <style>
 :root{color-scheme:dark;--accent:#e11d1d;--accent-glow:rgba(225,29,29,.55);--panel:rgba(8,11,17,.80);--panel-strong:rgba(7,9,14,.92);--line:rgba(255,255,255,.16);--line-red:rgba(235,45,45,.62);--txt:#eef2f7;--muted:#9fb0c4}
 *{box-sizing:border-box}
@@ -252,7 +252,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-foot">Mundo abierto nocturno · 5 motocicletas · Físicas dinámicas reales</p>
+    <p class="menu-foot">Mundo abierto nocturno · 6 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
 
@@ -390,6 +390,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
     </div>
     <div class="cred-block">
       <h3>Tecnología</h3>
+      <p>Modelos 3D «2025 Yamaha MT-09 SP V4» y «2023 Honda CRF1100L Africa Twin» de VTX_car (Sketchfab), licencia CC BY-NC-SA 4.0, modificados: piezas separadas y polígonos reducidos. Uso no comercial.</p>
       <p>Renderizado PBR WebGL en tiempo real con Three.js, sombras suaves PCF, oclusión ambiental, mapeo de tonos ACES, cielo HDRI de Poly Haven (CC0), niebla volumétrica, mundo por chunks y mapas reales integrados.</p>
     </div>
     <div class="modal-foot">
@@ -590,7 +591,9 @@ function addFresnelRim(mat,hex=0x8cc6ff,power=3.0,strength=.34,sunHex=0xffd9a0){
   };
   mat.needsUpdate=true;return mat;
 }
-const std=(c,m=0,r=.8,ex={})=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),metalness:m,roughness:r,envMap,envMapIntensity:m?1.1:.42,...ex});
+// microrugosidad compartida: rompe el brillo uniforme de metales, plásticos y hormigón sin mapa propio
+let _microR=null;const microR=()=>_microR||(_microR=mkTex(256,256,(c,w,h)=>{c.fillStyle='#e6e6e6';c.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const v=196+(i*37%60);c.fillStyle='rgba('+v+','+v+','+v+',.5)';c.fillRect(i*73%w,i*151%h,1+i%3,1+i%2)}for(let i=0;i<70;i++){c.strokeStyle=i%2?'rgba(255,255,255,.35)':'rgba(150,150,150,.3)';c.lineWidth=1;c.beginPath();c.moveTo(i*97%w,i*61%h);c.lineTo((i*97%w)+40-i%80,(i*61%h)+12-i%24);c.stroke()}}));
+const std=(c,m=0,r=.8,ex={})=>new T.MeshStandardMaterial({roughnessMap:microR(),color:new T.Color(c).convertSRGBToLinear(),metalness:m,roughness:r,envMap,envMapIntensity:m?1.1:.42,...ex});
 const mesh=(g,m,p=S,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 // generador procedural de mapas PBR (albedo sRGB + normal Sobel + roughness lineal)
@@ -1880,13 +1883,17 @@ function hitTunArch3D(px,py,pz,rad){const list=tunRoofHash.get(Math.floor(px/20)
 // Fichas reales verificadas: MT-07 (68 Nm, ~212 km/h), MT-09 (93 Nm, ~238 km/h), Z900 (99 Nm, ~249 km/h), Superbike 1000 (~294 km/h), BMW S1000RR 2009 (112-114 Nm, 193 hp, ~301 km/h)
 const BIKES=[
   {n:'Naked Roja 700',pk:.65,w:.92,c:'#b80a0f',cyl:2,kg:184,nm:68,red:10000,fd:2.86,cd:.90,kDrop:1.30,cg:.62,mode:'CP2'},
-  {n:'Triple 900',pk:.64,w:1,c:'#22252b',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
+  {n:'MT-09 SP',model:'mt09_sp',flame:[.22,.50,.84],dash:[1.03,-.475,.1,.05],peg:[.20,.40,.20],pk:.64,w:1,c:'#d2570f',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
     // datos de Yamaha MT-09: primaria 79/47, final 45/16, batalla 1430 mm
     gr:[2.571,1.947,1.619,1.381,1.19,1.037],prim:1.681,fd:2.813,tr:.318,L:1.43,H:.60,lean:.89,
     tq:[[1300,52],[3000,74],[4000,80],[5000,85],[6000,90],[7000,93],[8000,90],[9000,87],[10000,83.6],[10500,78]]},
   {n:'Cuatro 950',pk:.70,w:1.12,c:'#3f8f2a',cyl:4,kg:212,nm:99,red:11000,fd:2.76,cd:.84,kDrop:1.25,cg:.69,mode:'SPORT'},
   {n:'Carenada 1000',pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
-  {n:'RTW T1000RR',mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1}
+  {n:'RTW T1000RR',mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1},
+  // Honda CRF1100L: trail alta y pesada; adv = postura erguida y menos inclinación
+  {n:'Africa Twin 1100',model:'africa_twin',adv:1,flame:[.21,.80,.90],dash:[1.165,-.545,.13,.08],peg:[.21,.40,.08],pk:.67,w:1.06,c:'#c4141c',cyl:2,kg:231,nm:112,red:8200,mode:'TOUR',cd:1.05,cg:.76,
+    gr:[2.866,1.888,1.48,1.23,1.064,.972],prim:1.717,fd:2.625,tr:.335,L:1.575,H:.68,lean:.75,
+    tq:[[1300,68],[2500,92],[4000,104],[5500,112],[6500,104],[7500,95.5],[8200,84]]}
 ];
 const black=std('#14151a',.2,.55),dark=std('#34373d',.8,.45),chrome=std('#d5d8dc',1,.22),rubber=std('#0b0b0c',0,.95),gold=std('#c99a2e',1,.3),blue=std('#1558d6',.8,.3),red=std('#c41e1e',.2,.4),white=std('#e8e8e8',.1,.4),glass=std('#05070a',1,.05),lamp=new T.MeshBasicMaterial({color:new T.Color(3,3.3,3.6)});
 // Pantalla TFT digital viva compartida para todos los tableros 3D (muestra km/h reales, RPM y marcha!)
@@ -2106,7 +2113,7 @@ function addExhaustFlames(par,x,y,z,pitchX=-.22){
     if(anyS){sPool.g.attributes.position.needsUpdate=true;sPool.g.attributes.uv.needsUpdate=true;sPool.g.attributes.aCol.needsUpdate=true}
   }};
 }
-function build(b){if(b.mia)return buildMia();if(b===BIKES[0])return buildRoja();const g=new T.Group(),paint=addFresnelRim(std(b.c,.58,.24),0x9bc8ff,2.8,.36),steer=new T.Group();g.add(steer);
+function build(b){if(b.model)return buildModel(b);if(b.mia)return buildMia();if(b===BIKES[0])return buildRoja();const g=new T.Group(),paint=addFresnelRim(std(b.c,.58,.24),0x9bc8ff,2.8,.36),steer=new T.Group();g.add(steer);
 const wf=wheel(steer,-.72,true),wr=wheel(g,.7);
 [-.11,.11].forEach(x=>{tube(steer,[[x,.32,-.72],[x,.62,-.6]],.026,chrome);tube(steer,[[x,.6,-.61],[x,1.02,-.43]],.035,gold);mesh(new T.BoxGeometry(.04,.09,.07),gold,steer,x*.8,.4,-.6);
 tube(g,[[x,.32,.7],[x,.45,.2]],.035,dark);tube(g,[[x,.95,-.4],[x*1.4,.75,-.1],[x*1.3,.45,.15],[x,.5,.25]],.032,dark);tube(g,[[x,.62,.15],[x,.82,.45],[x*.7,.92,.72]],.022,paint);tube(g,[[x,.42,.2],[x*2,.36,.22]],.017,chrome)});
@@ -2146,9 +2153,9 @@ const shc=document.createElement('canvas');shc.width=shc.height=64;const sx=shc.
 mesh(new T.PlaneGeometry(1,2.4),new T.MeshBasicMaterial({map:new T.CanvasTexture(shc),transparent:true,depthWrite:false}),g,0,.02,0).rotation.x=-PI/2;
 g.userData={wf,wr,steer:rig(g,steer),flames:addExhaustFlames(g,.192,.465,.78,-.16)};g.scale.x=b.w;g.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});return g}
 // --- Reconstrucción 3D PBR de la Naked Roja 700 ---
-const PIV=V(0,.95,-.43),AXIS=V(0,Math.cos(.42),Math.sin(.42));
+const PIV0=V(0,.95,-.43),AXIS0=V(0,Math.cos(.42),Math.sin(.42));
 // eje de dirección inclinado: el manillar gira sobre la pipa, no sobre el centro de la moto
-function rig(g,content){const o=new T.Group(),st=new T.Group(),i=new T.Group(),hold=new T.Group();o.position.copy(PIV);o.rotation.x=.42;i.rotation.x=-.42;hold.position.copy(PIV).negate();g.add(o);o.add(st);st.add(i);i.add(hold);hold.add(content);return st}
+function rig(g,content,PIV=PIV0,A=.42){const o=new T.Group(),st=new T.Group(),i=new T.Group(),hold=new T.Group();o.position.copy(PIV);o.rotation.x=A;i.rotation.x=-A;hold.position.copy(PIV).negate();g.add(o);o.add(st);st.add(i);i.add(hold);hold.add(content);return st}
 // Naked retro original (diseño propio). Frente = -z; misma estructura que las demás motos: steer, low, swing, wf, wr
 function buildRoja(){
   const g=new T.Group(),front=new T.Group(),low=new T.Group(),swing=new T.Group(),wf=new T.Group(),wr=new T.Group(),shock=new T.Group();
@@ -2235,6 +2242,40 @@ function buildRoja(){
   g.userData={wf,wr,low,swing,shock,steer:rig(g,front),flames:addExhaustFlames(g,.215,.58,.82,-.3)};
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
 }
+// Motos en .bin propio: piezas ya separadas (g chasis, f dirección, l horquilla inferior, s basculante, wf/wr ruedas).
+// El grupo se devuelve al momento y las mallas aparecen cuando termina la descarga.
+const modelCache={};
+function loadModel(name){return modelCache[name]||(modelCache[name]=fetch('/assets/aistudio/'+name+'.bin').then(r=>{if(!r.ok)throw Error(name+' '+r.status);return r.arrayBuffer()}).then(buf=>{
+  const n=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),B=4+n;
+  const at=(C,o,c)=>new C(buf.slice(B+o,B+o+c*C.BYTES_PER_ELEMENT)),txs={};
+  const tex=(i,srgb)=>{const k=i+(srgb?'s':'l');if(txs[k])return txs[k];const [o,l]=H.images[i],t=txs[k]=new T.Texture(),im=new Image(),u=URL.createObjectURL(new Blob([new Uint8Array(buf,B+o,l)],{type:'image/webp'}));
+    t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,maxAniso);if(srgb)t.encoding=T.sRGBEncoding;im.onload=()=>{t.image=im;t.needsUpdate=true;URL.revokeObjectURL(u)};im.src=u;return t};
+  const mats=H.mats.map(m=>{const o={vertexColors:true,metalness:m.m,roughness:m.r,envMap,envMapIntensity:m.m>.4?1.15:.7,side:T.DoubleSide};
+    if(m.map!==undefined)o.map=tex(m.map,true);if(m.nor!==undefined)o.normalMap=tex(m.nor);
+    if(m.e){o.emissive=new T.Color(...m.e);if(m.emap!==undefined)o.emissiveMap=tex(m.emap,true)}
+    if(m.b){o.transparent=true;o.depthWrite=false;o.opacity=m.glass?Math.min(m.o??.5,.5):(m.o??1)}
+    return new T.MeshStandardMaterial(o)});
+  const meshes=H.meshes.map(e=>{const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(at(Int16Array,e.p,e.nv*3),v=>v/20000),3));
+    g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(at(Int8Array,e.n,e.nv*3),v=>v/127),3));
+    g.setAttribute('color',new T.BufferAttribute(Float32Array.from(at(Uint8Array,e.c,e.nv*3),v=>(v/255)**2.2),3));
+    if(e.u!==undefined)g.setAttribute('uv',new T.BufferAttribute(at(Float32Array,e.u,e.nv*2),2));
+    g.setIndex(new T.BufferAttribute(at(e.nv<65536?Uint16Array:Uint32Array,e.i,e.ni),1));g.computeBoundingSphere();return[e.k,g,mats[e.m]]});
+  return{H,meshes}}).catch(e=>{delete modelCache[name];console.warn('modelo no disponible:',e);throw e}))}
+// medidas de cada moto (las calcula el conversor a partir del modelo)
+const MODEL_DIM={
+  mt09_sp:{wf:[.2991,-.72],wr:[.3138,.71],rf:.2996,rr:.3134,piv:[.913,-.4031],ang:.4395,grip:[.37,1.053,-.247],arm:[.4221,.2355]},
+  africa_twin:{wf:[.3425,-.865],wr:[.3288,.71],rf:.3407,rr:.3306,piv:[.9988,-.4362],ang:.5,grip:[.369,1.143,-.235],arm:[.4553,.1476]}
+};
+function buildModel(b){
+  const D=MODEL_DIM[b.model],g=new T.Group(),f=new T.Group(),low=new T.Group(),swing=new T.Group(),wf=new T.Group(),wr=new T.Group(),sIn=new T.Group();
+  f.add(low);low.add(wf);wf.position.set(0,...D.wf);
+  g.add(swing);swing.position.set(0,...D.arm);swing.add(sIn);sIn.position.set(0,-D.arm[0],-D.arm[1]);sIn.add(wr);wr.position.set(0,...D.wr);
+  const dash=mesh(new T.PlaneGeometry(b.dash[2],b.dash[3]),_tftMat,b.adv?g:f,0,b.dash[0],b.dash[1]);dash.rotation.x=-.55;
+  const piv=V(0,...D.piv),to={g,f,l:low,s:sIn,wf,wr};
+  g.userData={wf,wr,low,swing,grip:D.grip,peg:b.peg,piv,axis:V(0,Math.cos(D.ang),Math.sin(D.ang)),tan:Math.tan(D.ang),arm:D.wr[1]-D.arm[1],rf:D.rf,rr:D.rr,adv:b.adv,steer:rig(g,f,piv,D.ang),flames:addExhaustFlames(g,...b.flame,-.2)};
+  g.userData.ready=loadModel(b.model).then(({meshes})=>{meshes.forEach(([k,geo,mt])=>{const o=new T.Mesh(geo,mt);o.castShadow=!mt.transparent;o.receiveShadow=true;to[k].add(o)})}).catch(()=>{});
+  return g}
 // MIA_DATA y MIA_MATS (modelo de la RTW T1000RR) están en moto_t1000rr.js
 let miaCache=null;
 function miaGeos(){if(miaCache)return miaCache;const bin=(s,C)=>new C(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),mats={},tl=new T.TextureLoader();
@@ -2472,6 +2513,9 @@ function ik(a,b,l1,l2,pole){const d=b.clone().sub(a),L=Math.min(d.length(),l1+l2
 // Animación continua MotoGP + acople al tanque en recta + acelerador, freno, embrague, cambios y dedos!
 const J=[];
 function pose(tuck,hang){
+  const PIV=bike.userData.piv||PIV0,AXIS=bike.userData.axis||AXIS0,adv=bike.userData.adv;
+  // trail: el piloto va erguido y deja caer la moto debajo de él, sin descolgarse
+  const lean0=hang;if(adv){hang*=.30;tuck=Math.min(tuck*.35,.25)}
   const ah=Math.abs(hang),k=clamp((ah-.05)/.72,0,1),ke=k*k*(3-2*k);
   const brk=clamp(pBrakeF,0,1),rbr=clamp(pBrakeR,0,1),thA=clamp(pThr,0,1),clA=clamp(pClutch,0,1);
   // En recta (tuck alto) el pecho se pega bajo sobre el depósito y la cabeza se esconde tras la cúpula.
@@ -2483,7 +2527,7 @@ function pose(tuck,hang){
   torso.rotation.order='YXZ';
   torso.rotation.x=Math.atan2(sh.z-hip.z,sh.y-hip.y);
   torso.rotation.y=hang*.15;
-  torso.rotation.z=hang*.36;
+  torso.rotation.z=adv?-lean0*.24:hang*.36;if(adv){sh.x=hip.x+Math.sin(lean0*.24)*.41}
   // Cabeza: en 1ª persona se mantiene ligeramente elevada para evitar clipping contra el tanque/cuello
   const fpLift=((cam===1||cam===2)&&!paused&&!garageOpen)?.068:0;
   head.position.set(sh.x*1.06-hang*.06,sh.y+.178-ke*.030-Math.max(0,tuckEff)*.048+fpLift,sh.z-.095-Math.max(0,tuckEff)*.028);
@@ -2870,7 +2914,7 @@ const sus=[0,0],sv=[0,0],press=(k,n)=>{if(n&&!K[k])once[k]=1;K[k]=n};
 let ptk=0,phg=0,pThr=0,pBrakeF=0,pBrakeR=0,pClutch=0,pShiftT=0,pShiftDir=1,autoClutchT=0,tankSlap=0,wobPhase=0,wob=0,wasOffRoad=false,engineOn=true,neutral=false,starterT=0,footX=0,footZ=0,footH=0,footV=0,footWalkPhase=0,pushing=false,footDist=0,bikeY=0,bikeVy=0,airborne=false,prevGy=0,surfVy=0,revWalk=0,revPhase=0,away=false,state='ride',doll,bikeRB=null,inp=0,lv=0,fallT=0,vx=0,vz=0,spin=0,fs=1,ay=0,fPitch=0,fPitchV=0,camShake=0,scrapeT=0,lastImp=null,beta=0,betaV=0,swV=0,wheelAir=false,washT=0;
 // aviso puntual: se mantiene un momento aunque la física recalcule msg en cada paso
 let sayTxt='',sayEnd=0;const say=t=>{sayTxt=t;sayEnd=performance.now()+1900};
-const camRig={pos:V(0,2,4),off:V(0,1.2,3.3),look:V(0,1,0),dir:V(0,0,1),init:false,headP:0,headY:0,headR:0,lookYaw:0,lookPitch:0,sens:.0024,locked:false};
+const _eyeOff=V(),camRig={pos:V(0,2,4),off:V(0,1.2,3.3),look:V(0,1,0),dir:V(0,0,1),init:false,headP:0,headY:0,headR:0,lookYaw:0,lookPitch:0,sens:.0024,locked:false};
 function startFall(d,imp){
   state='fall';fallT=0;fs=imp&&imp.leanV?Math.sign(imp.leanV):(lean<0?-1:1);
   vx=imp?imp.vx:-Math.sin(h)*v;vz=imp?imp.vz:-Math.cos(h)*v;
@@ -3274,6 +3318,31 @@ function mkTunnelIR(ctx){
   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)*0.7}}
   return ir;
 }
+// Motor por explosiones: bucles de ~1,4 s con cada encendido en su ángulo, variación entre cilindros y ciclos,
+// y el escape como tubo resonante. Se sintetizan una vez por moto y se mezclan según las rpm.
+const ENGINE_SYN={
+  mt09_sp:{ang:[0,240,480],cyl:[1,.9,1.06],tau:.0021,noise:.34,pipe:.0036,fb:-.60,damp:.34,res:[[310,5,.55],[860,4,.5],[2300,3,.20]],refs:[1500,3600,6200,9200]},
+  africa_twin:{ang:[0,270],cyl:[1,.88],tau:.0042,noise:.24,pipe:.0058,fb:-.64,damp:.55,res:[[125,4,.8],[330,4,.5],[980,3,.14]],refs:[1300,2800,4800,7200]}
+};
+function synthLoop(c,E,ref){
+  const sr=c.sampleRate,cyc=120/ref,n=Math.round(1.4/cyc),L=Math.round(n*cyc*sr),x=new Float32Array(L),y=new Float32Array(L);
+  let sd=ref*7+13;const rn=()=>(sd=sd*16807%2147483647)/2147483647*2-1;
+  const tau=E.tau*Math.pow(3000/Math.max(ref,1500),.35),len=Math.round(tau*7*sr);
+  for(let k=0;k<n;k++)E.ang.forEach((g,ci)=>{const s0=Math.round((k+g/720)*L/n+rn()*.00012*sr),A=E.cyl[ci]*(1+rn()*.09);let lp=0;
+    for(let i=0;i<len;i++){const t=i/sr;lp+=(rn()-lp)*.45;const en=Math.min(1,t/.0003)*Math.exp(-t/tau);x[((s0+i)%L+L)%L]+=A*en*(Math.cos(t/tau*1.25)+lp*E.noise*2)}});
+  // escape: eco invertido con pérdidas (dos vueltas para que el bucle cierre sin clic)
+  const D=Math.round(E.pipe*sr);let lp=0;for(let i=0;i<L*2;i++){const j=i%L,b=y[(j-D+L)%L];lp+=(b-lp)*(1-E.damp);y[j]=x[j]+E.fb*lp}
+  const o=Float32Array.from(y);
+  E.res.forEach(([f,q,g])=>{const w=2*PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al,b0=al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<L*2;i++){const j=i%L,v0=y[j],r=b0*v0-b0*x2-a1*y1-a2*y2;x2=x1;x1=v0;y2=y1;y1=r;if(i>=L)o[j]+=r*g*3}});
+  let m=0,e=0;for(const v0 of o)m+=v0;m/=L;for(let i=0;i<L;i++){o[i]-=m;e+=o[i]*o[i]}const k=.30/Math.sqrt(e/L);
+  const bf=c.createBuffer(1,L,sr),d=bf.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.tanh(o[i]*k*1.3)/1.1;return bf}
+function modelVoice(a,sp){
+  if(a.mv&&a.mv.name===sp.model)return;
+  if(a.mv){a.mv.L.forEach(l=>l.src.stop());a.mv.bus.disconnect();a.mv=null}
+  const E=ENGINE_SYN[sp.model];if(!E)return;
+  const c=a.c,bus=c.createGain(),lp=c.createBiquadFilter();bus.gain.value=0;lp.type='lowpass';lp.Q.value=.6;lp.connect(bus);bus.connect(a.x.dry);bus.connect(a.x.rev);
+  a.mv={name:sp.model,bus,lp,L:E.refs.map(ref=>{const src=c.createBufferSource(),g=c.createGain();src.buffer=synthLoop(c,E,ref);src.loop=true;g.gain.value=0;src.connect(g);g.connect(lp);src.start();return{ref,src,g}})}}
 function engineVoice(a,sp){
   // Perfiles acústicos reales por arquitectura de motor:
   // - MT-07 CP2 (700 bicilíndrico 270°/450°): golpe sincopado grave tipo V-twin
@@ -3281,7 +3350,10 @@ function engineVoice(a,sp){
   // - Kawasaki Z900 (950 4 en línea 180°): medios profundos y rugido de admisión airbox
   // - Carenada 1000 (4 en línea 180°): screamer superbike agudo y limpio
   // - RTW T1000RR (BMW S1000RR): F1 shriek 14,200 RPM + whine mecánico + pops en retención
-  const cfgM=sp.cyl===2
+  // - Africa Twin 1100 (bicilíndrico 270°, carrera larga): latido más lento, grave y redondo
+  const cfgM=sp.adv
+    ?{ang:[0,270],roll:1.12,base:170,open:1250,det:1.009,subM:1.0,subG:.15,whine:0,whineR:0,inM:.8,inF:220,popG:.12,drive:2.5,q:1.5}
+    :sp.cyl===2
     ?{ang:[0,270],roll:1.06,base:230,open:1750,det:1.007,subM:1.0,subG:.115,whine:0,whineR:0,inM:.92,inF:290,popG:.16,drive:2.9,q:1.8}
     :sp.cyl===3
     ?{ang:[0,240,480],roll:.66,base:380,open:3250,det:1.0062,subM:1.5,subG:.108,whine:.016,whineR:4.5,inM:1.55,inF:390,popG:.34,drive:3.05,q:2.45}
@@ -3352,6 +3424,7 @@ function engineVoice(a,sp){
     };
   }
   if(sp.s1000&&a.loadS1k)a.loadS1k();
+  modelVoice(a,sp);
   const curve=new Float32Array(256);for(let i=0;i<256;i++){const x=i*2/255-1;curve[i]=Math.tanh(x*cfgM.drive)}
   a.x.shaper.curve=curve;
   a.f.Q.value=cfgM.q;
@@ -3591,15 +3664,14 @@ body.rotation.set(brakePitch+wh,0,lean+wob+revRock);
 const rearWheelFix=.71*Math.sin(wh)+.314*(1-Math.cos(wh));
 const susDrop=wh>.08?Math.min((sus[0]+sus[1])*.25,.018):clamp((sus[0]+sus[1])*.42,-.04,.045);
 body.position.set(0,-susDrop+rearWheelFix,.71*(1-Math.cos(wh)));
-bike.userData.wf.rotation.x-=v*d/.32;bike.userData.wr.rotation.x-=v*d/.32;
-const U=bike.userData;
-if(U.low){const fTrav=spec.mia?clamp(sus[0],-.042,.042):clamp(sus[0],-.072,.075);U.low.position.set(0,fTrav,fTrav*.425);U.swing.rotation.x=-Math.asin(clamp(sus[1]/.52,-.32,.32));if(U.shock)U.shock.scale.y=1-clamp(sus[1],-.07,.09)*2.8}
+const U=bike.userData;U.wf.rotation.x-=v*d/(U.rf||.32);U.wr.rotation.x-=v*d/(U.rr||.32);
+if(U.low){const fTrav=spec.mia?clamp(sus[0],-.042,.042):clamp(sus[0],-.072,.075);U.low.position.set(0,fTrav,fTrav*(U.tan||.425));U.swing.rotation.x=-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32));if(U.shock)U.shock.scale.y=1-clamp(sus[1],-.07,.09)*2.8}
 // Bloqueo exacto al piso de AMBAS llantas (trasera en caballito y delantera al frenar fuerte!)
 if(!airborne&&(U.wr||U.wf)){
   root.updateMatrixWorld(true);
   let liftFix=0;
-  if(U.wr){const _wR=V();U.wr.getWorldPosition(_wR);const minR=ground(_wR.x,_wR.z)+.308;if(_wR.y<minR)liftFix=Math.max(liftFix,minR-_wR.y)}
-  if(U.wf){const _wF=V();U.wf.getWorldPosition(_wF);const minF=ground(_wF.x,_wF.z)+.312;if(_wF.y<minF)liftFix=Math.max(liftFix,minF-_wF.y)}
+  if(U.wr){const _wR=V();U.wr.getWorldPosition(_wR);const minR=ground(_wR.x,_wR.z)+(U.rr?U.rr-.006:.308);if(_wR.y<minR)liftFix=Math.max(liftFix,minR-_wR.y)}
+  if(U.wf){const _wF=V();U.wf.getWorldPosition(_wF);const minF=ground(_wF.x,_wF.z)+(U.rf?U.rf-.006:.312);if(_wF.y<minF)liftFix=Math.max(liftFix,minF-_wF.y)}
   if(liftFix>0)body.position.y+=Math.min(liftFix,.42);
 }
 
@@ -4006,7 +4078,7 @@ function updateCam(t,d){
     if(!falling){
       // seguimiento natural de la cabeza al trazar curvas, frenar o hacer caballito
       const kH=1-Math.exp(-8*dt);
-      camRig.headP+=(clamp(ax*.008+wh*.45-(cam===1?.20:.15),-.55,.55)-camRig.headP)*kH;
+      camRig.headP+=(clamp(ax*.008+wh*.45-(cam===1?.34:.15),-.62,.55)-camRig.headP)*kH;
       camRig.headY+=(clamp(inp*.16+lean*.14,-.35,.35)-camRig.headY)*kH;
       camRig.headR+=(lean*(cam===1?.28:.52)-camRig.headR)*kH;
       head.rotation.set(camRig.headP,camRig.headY,camRig.headR,'YXZ');
@@ -4019,6 +4091,8 @@ function updateCam(t,d){
       _qf.setFromEuler(_ce);
       _cq.multiply(_qf);
     }
+    // conduciendo, la vista va a la altura real de los ojos: detrás del manillar, no encima
+    if(cam===1&&state==='ride')_cp.add(_eyeOff.set(0,-.05,.24).applyQuaternion(_cq));
     // protección anti-penetración mínima en suelo, rocas o techo del túnel
     const gy=ground(_cp.x,_cp.z)+.14;if(_cp.y<gy)_cp.y=gy;
     const rf=hitTunArch3D(_cp.x,_cp.y,_cp.z,.16);if(rf){_cp.x+=rf.nx*rf.pen;_cp.y+=rf.ny*rf.pen;_cp.z+=rf.nz*rf.pen}
@@ -4180,7 +4254,11 @@ function loop(t){
         }
       }
     }
-    const synScale=spec.s1000&&au.s1k?(1-au.s1k.mix*.90):1;
+    if(au.mv){const Lm=au.mv.L,cut=rpm>spec.red*.985&&thr>.5&&Math.sin(now*88)>.1?.25:1;
+      set(au.mv.bus.gain,stall?0:run*cut*(.16+thr*.30+rN*.12));set(au.mv.lp.frequency,(spec.adv?900:1300)+thr*(spec.adv?3600:6200)+rN*2600);
+      let i=0;while(i<Lm.length-2&&rpm>Lm[i+1].ref)i++;const w=clamp((rpm-Lm[i].ref)/(Lm[i+1].ref-Lm[i].ref),0,1);
+      Lm.forEach((l,k)=>{set(l.g.gain,k===i?Math.cos(w*PI/2):k===i+1?Math.sin(w*PI/2):0);set(l.src.playbackRate,clamp(rpm/l.ref,.4,2.6))})}
+    const synScale=au.mv?.12:spec.s1000&&au.s1k?(1-au.s1k.mix*.90):1;
     const engGain=(!engineOn||stall)?0:run*(.032+thr*.068+rN*.022)*synScale;
     au.g.gain.setTargetAtTime(engGain,now,.04);
     au.wg.gain.value=Math.min(.16,v*v/16500);
@@ -4196,7 +4274,7 @@ function loop(t){
     // crujidos/pops reales al cortar gas (especialmente S1000RR y MT-09)
     if(run&&thr<.08&&rN>.44&&Math.random()<(spec.s1000?.16:spec.cyl===3?.11:.065)&&au.pop)au.pop(CM.popG*(.55+.45*rN));
     if(run&&flamePop>.90&&au.pop)au.pop(clamp(flamePop*CM.popG,.09,.30));
-    if(run&&rpm>spec.red*.97&&thr>.5)au.g.gain.setValueAtTime(Math.sin(now*(spec.s1000?115:92))>0?.095:.010,now); // corte rápido del limitador
+    if(run&&rpm>spec.red*.97&&thr>.5&&!au.mv)au.g.gain.setValueAtTime(Math.sin(now*(spec.s1000?115:92))>0?.095:.010,now); // corte rápido del limitador
   }
   if(!Number.isFinite(C.position.x)||!Number.isFinite(C.position.y)||!Number.isFinite(C.position.z)){place(safe);camRig.init=false;updateCam(t,0.016);}
   mpTick(nowSec,d);

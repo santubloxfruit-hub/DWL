@@ -309,7 +309,7 @@ export class ErrorOverlay extends HTMLElement {}
       if (msg.type === 'join') {
         const nextRoom = cleanRoom(msg.room);
         const name = cleanName(msg.name, id);
-        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 4, 0));
+        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 5, 0));
 
         const target = rooms.get(nextRoom);
         if (target && !target.has(id) && target.size >= MAX_PLAYERS_PER_ROOM) {
@@ -383,7 +383,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.v = clamp(msg.v, -5, 150, player.v);
         player.gear = Math.round(clamp(msg.gear, 1, 6, player.gear));
         player.rpm = clamp(msg.rpm, 0, 18000, player.rpm);
-        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 4, player.bikeIdx));
+        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 5, player.bikeIdx));
         player.steer = clamp(msg.steer, -0.8, 0.8, player.steer);
         player.sus0 = clamp(msg.sus0, -0.15, 0.15, player.sus0);
         player.sus1 = clamp(msg.sus1, -0.15, 0.15, player.sus1);

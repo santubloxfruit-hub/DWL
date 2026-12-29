@@ -1,6 +1,6 @@
 # Drive With Lag
 
-Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Cinco motos, nueve rutas en 25 km de carretera (montaña, túnel, puente, ciudad, dos gasolineras y mirador), modo a pie y multijugador por salas.
+Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Seis motos, nueve rutas en 25 km de carretera (montaña, túnel, puente, ciudad, dos gasolineras y mirador), modo a pie y multijugador por salas.
 
 ## Ejecutar
 
@@ -40,6 +40,7 @@ En pantallas táctiles los botones aparecen solos.
 
 - `public/assets/aistudio/Ruta_libre_a32be200.html`: el juego completo (mundo, física, sonido, interfaz).
 - `public/assets/aistudio/moto_t1000rr.js`: modelo 3D de la T1000RR. `three.r128.min.js`: motor gráfico, incluido para jugar sin conexión.
+- `public/assets/aistudio/mt09_sp.bin` y `africa_twin.bin`: modelos de [VTX_car](https://sketchfab.com/VTX_car) modificados, licencia CC BY-NC-SA 4.0 (uso no comercial, con crédito al autor).
 - `server.ts`: servidor web y salas multijugador (`/ws`).
 - `src/`: página contenedora e instalación como app.
 - `electron/`: versión de Windows. Usa el servidor multijugador indicado en `DEFAULT_REMOTE_WS`, dentro del HTML del juego.
