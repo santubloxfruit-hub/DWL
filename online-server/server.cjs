@@ -1,5 +1,5 @@
 const http = require('node:http');
-const {attachMultiplayer} = require('../electron/multiplayer.cjs');
+const {attachMultiplayer} = require('./multiplayer.cjs');
 
 const port = Number(process.env.PORT || 3000);
 let multiplayer;
