@@ -1,0 +1,291 @@
+import express from 'express';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import {fileURLToPath} from 'url';
+import {WebSocket, WebSocketServer} from 'ws';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PORT = Number(process.env.PORT || 3000);
+const isProd = process.env.NODE_ENV === 'production';
+
+interface PlayerState {
+  id: string;
+  name: string;
+  room: string;
+  color: string;
+  bikeIdx: number;
+  x: number;
+  y: number;
+  z: number;
+  h: number;
+  lean: number;
+  wh: number;
+  v: number;
+  gear: number;
+  rpm: number;
+  steer: number;
+  sus0: number;
+  sus1: number;
+  fall: boolean;
+  updatedAt: number;
+}
+
+interface ClientMeta {
+  id: string;
+  room: string;
+  ws: WebSocket;
+  isAlive: boolean;
+}
+
+const COLORS = [
+  '#ef4444',
+  '#38bdf8',
+  '#22c55e',
+  '#f59e0b',
+  '#a855f7',
+  '#f97316',
+  '#ec4899',
+  '#14b8a6',
+];
+
+const rooms = new Map<string, Map<string, PlayerState>>();
+const clients = new Map<WebSocket, ClientMeta>();
+let nextId = 1;
+
+function clamp(n: number, min: number, max: number, fallback = 0): number {
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+
+function cleanRoom(raw: unknown): string {
+  const s = String(raw ?? 'LIBRE')
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '')
+    .slice(0, 12);
+  return s || 'LIBRE';
+}
+
+function cleanName(raw: unknown, id: string): string {
+  const s = String(raw ?? '')
+    .trim()
+    .replace(/[<>&"'`]/g, '')
+    .slice(0, 16);
+  return s || `Piloto ${id}`;
+}
+
+function getRoom(roomId: string): Map<string, PlayerState> {
+  let r = rooms.get(roomId);
+  if (!r) {
+    r = new Map<string, PlayerState>();
+    rooms.set(roomId, r);
+  }
+  return r;
+}
+
+function sendJson(ws: WebSocket, payload: unknown): void {
+  if (ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(payload));
+  }
+}
+
+function broadcastRoom(roomId: string, payload: unknown, exceptWs?: WebSocket): void {
+  const raw = JSON.stringify(payload);
+  for (const [ws, meta] of clients) {
+    if (meta.room === roomId && ws !== exceptWs && ws.readyState === WebSocket.OPEN) {
+      ws.send(raw);
+    }
+  }
+}
+
+function removeClient(ws: WebSocket): void {
+  const meta = clients.get(ws);
+  if (!meta) return;
+  clients.delete(ws);
+  const room = rooms.get(meta.room);
+  if (room) {
+    room.delete(meta.id);
+    if (room.size === 0) {
+      rooms.delete(meta.room);
+    }
+  }
+  broadcastRoom(meta.room, {type: 'player:left', id: meta.id});
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json());
+
+  app.get('/api/online/rooms', (_req, res) => {
+    const list = Array.from(rooms.entries()).map(([room, map]) => ({
+      room,
+      count: map.size,
+    }));
+    res.json({rooms: list, totalPlayers: clients.size});
+  });
+
+  if (!isProd) {
+    const {createServer: createViteServer} = await import('vite');
+    const vite = await createViteServer({
+      server: {middlewareMode: true},
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      const idx = path.join(distDir, 'index.html');
+      if (fs.existsSync(idx)) res.sendFile(idx);
+      else res.status(404).send('Build not found');
+    });
+  }
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({server, path: '/ws'});
+
+  wss.on('connection', (ws: WebSocket) => {
+    const id = String(nextId++);
+    const color = COLORS[Number(id) % COLORS.length];
+    let currentRoom = '';
+    const meta: ClientMeta = {id, room: '', ws, isAlive: true};
+    clients.set(ws, meta);
+
+    ws.on('pong', () => {
+      meta.isAlive = true;
+    });
+
+    ws.on('message', (data) => {
+      let msg: Record<string, unknown>;
+      try {
+        msg = JSON.parse(String(data));
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg.type !== 'string') return;
+
+      if (msg.type === 'ping') {
+        sendJson(ws, {type: 'pong', t: msg.t ?? Date.now()});
+        return;
+      }
+
+      if (msg.type === 'join') {
+        const nextRoom = cleanRoom(msg.room);
+        const name = cleanName(msg.name, id);
+        const bikeIdx = Math.round(clamp(Number(msg.bikeIdx), 0, 4, 0));
+
+        if (currentRoom && currentRoom !== nextRoom) {
+          const prev = rooms.get(currentRoom);
+          if (prev) {
+            prev.delete(id);
+            if (prev.size === 0) rooms.delete(currentRoom);
+          }
+          broadcastRoom(currentRoom, {type: 'player:left', id}, ws);
+        }
+
+        currentRoom = nextRoom;
+        meta.room = nextRoom;
+        const room = getRoom(nextRoom);
+        const state: PlayerState = {
+          id,
+          name,
+          room: nextRoom,
+          color,
+          bikeIdx,
+          x: clamp(Number(msg.x), -2500, 2500, 0),
+          y: clamp(Number(msg.y), -50, 500, 0),
+          z: clamp(Number(msg.z), -2500, 2500, 0),
+          h: clamp(Number(msg.h), -10, 10, 0),
+          lean: clamp(Number(msg.lean), -1.4, 1.4, 0),
+          wh: clamp(Number(msg.wh), -0.5, 1.4, 0),
+          v: clamp(Number(msg.v), 0, 150, 0),
+          gear: Math.round(clamp(Number(msg.gear), 1, 6, 1)),
+          rpm: clamp(Number(msg.rpm), 0, 18000, 1400),
+          steer: clamp(Number(msg.steer), -0.8, 0.8, 0),
+          sus0: clamp(Number(msg.sus0), -0.15, 0.15, 0),
+          sus1: clamp(Number(msg.sus1), -0.15, 0.15, 0),
+          fall: Boolean(msg.fall),
+          updatedAt: Date.now(),
+        };
+        room.set(id, state);
+
+        const existing = Array.from(room.values()).filter((p) => p.id !== id);
+        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing});
+        broadcastRoom(nextRoom, {type: 'player:joined', player: state}, ws);
+        return;
+      }
+
+      if (msg.type === 'state' && currentRoom) {
+        const room = rooms.get(currentRoom);
+        const player = room?.get(id);
+        if (!player) return;
+
+        player.x = clamp(Number(msg.x), -2500, 2500, player.x);
+        player.y = clamp(Number(msg.y), -50, 500, player.y);
+        player.z = clamp(Number(msg.z), -2500, 2500, player.z);
+        player.h = clamp(Number(msg.h), -10, 10, player.h);
+        player.lean = clamp(Number(msg.lean), -1.4, 1.4, player.lean);
+        player.wh = clamp(Number(msg.wh), -0.5, 1.4, player.wh);
+        player.v = clamp(Number(msg.v), 0, 150, player.v);
+        player.gear = Math.round(clamp(Number(msg.gear), 1, 6, player.gear));
+        player.rpm = clamp(Number(msg.rpm), 0, 18000, player.rpm);
+        player.bikeIdx = Math.round(clamp(Number(msg.bikeIdx), 0, 4, player.bikeIdx));
+        player.steer = clamp(Number(msg.steer), -0.8, 0.8, player.steer);
+        player.sus0 = clamp(Number(msg.sus0), -0.15, 0.15, player.sus0);
+        player.sus1 = clamp(Number(msg.sus1), -0.15, 0.15, player.sus1);
+        player.fall = Boolean(msg.fall);
+        player.updatedAt = Date.now();
+
+        broadcastRoom(
+          currentRoom,
+          {
+            type: 'player:state',
+            id,
+            bikeIdx: player.bikeIdx,
+            x: player.x,
+            y: player.y,
+            z: player.z,
+            h: player.h,
+            lean: player.lean,
+            wh: player.wh,
+            v: player.v,
+            gear: player.gear,
+            rpm: player.rpm,
+            steer: player.steer,
+            sus0: player.sus0,
+            sus1: player.sus1,
+            fall: player.fall,
+          },
+          ws,
+        );
+      }
+    });
+
+    ws.on('close', () => removeClient(ws));
+    ws.on('error', () => removeClient(ws));
+  });
+
+  // Heartbeat pruning dead sockets
+  const heartbeat = setInterval(() => {
+    for (const [ws, meta] of clients) {
+      if (!meta.isAlive) {
+        removeClient(ws);
+        ws.terminate();
+        continue;
+      }
+      meta.isAlive = false;
+      ws.ping();
+    }
+  }, 25000);
+
+  wss.on('close', () => clearInterval(heartbeat));
+
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Ruta libre server running on http://0.0.0.0:${PORT} (ws: /ws)`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Server startup failed:', err);
+  process.exit(1);
+});
