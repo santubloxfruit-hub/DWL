@@ -1,0 +1,55 @@
+{
+  "name": "ruta-libre-windows",
+  "version": "1.0.0",
+  "description": "Simulador 3D de motos de mundo abierto para Windows",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.rutalibre.sim",
+    "productName": "Ruta libre",
+    "directories": {
+      "output": "../release-win"
+    },
+    "files": [
+      "main.cjs",
+      "icon.ico",
+      {
+        "from": "../dist",
+        "to": "dist",
+        "filter": [
+          "**/*",
+          "!assets/aistudio/freesound_community-s1000r-black-widow-exhaust-road-test-61430_e47427f4.mp3",
+          "!assets/aistudio/image_188d381b.png",
+          "!assets/aistudio/image_1a2fc1f0.png",
+          "!assets/aistudio/image_6127a33b.png",
+          "!assets/aistudio/image_6f51fd75.png",
+          "!assets/aistudio/image_6f7f6367.png",
+          "!assets/aistudio/image_73d6f93a.png",
+          "!assets/aistudio/image_a6e0371c.png",
+          "!assets/aistudio/image_ba2d637c.png"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

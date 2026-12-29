@@ -1,0 +1,37 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web dependencies
+        run: npm install
+
+      - name: Build web simulator
+        run: npm run build
+
+      - name: Install Electron packager
+        run: npm --prefix electron install
+
+      - name: Build Windows installer & portable .exe
+        run: npm --prefix electron run dist:win
+
+      - name: Upload Windows .exe artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ruta-libre-Windows-exe
+          path: |
+            release-win/*.exe
