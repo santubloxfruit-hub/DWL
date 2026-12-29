@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: drive-with-lag-online
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix online-server install
+    startCommand: npm --prefix online-server start
+    healthCheckPath: /health
+    autoDeploy: true
