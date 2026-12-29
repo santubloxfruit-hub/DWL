@@ -1,20 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Drive With Lag
 
-# Run and deploy your AI Studio app
+Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Cinco motos, seis rutas (montaña, túnel, puente, ciudad, dos gasolineras y mirador), modo a pie y multijugador por salas.
 
-This contains everything you need to run your app locally.
+## Ejecutar
 
-View your app in AI Studio: https://ai.studio/apps/bfc11021-ed7d-4ab9-9252-9a679fc865c0
+Necesitas [Node.js 20+](https://nodejs.org/).
 
-## Run Locally
+```bash
+npm install
+npm run dev      # desarrollo, http://localhost:3000
+```
 
-**Prerequisites:**  Node.js
+Producción (web y multijugador en el mismo servidor):
 
+```bash
+npm run build
+npm start        # puerto 3000, o el que indique PORT
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
+
+## Controles
+
+| Acción | Teclado | Mando |
+|---|---|---|
+| Gas / freno delantero / trasero | W / S / X | RT / LT / A |
+| Girar | A, D | Palanca izquierda |
+| Embrague, bajar y subir marcha | Shift, Q, E | LB, X, B |
+| Caballito | Espacio | RB |
+| Cámara / punto seguro | C / R | Y / View |
+| Bajar o subir de la moto / empujar | F / P | Cruceta arriba / izquierda |
+| Motor / punto muerto | I / N | Cruceta derecha / abajo |
+| Minimapa | M | |
+| Pausa y viaje rápido | Esc | Start |
+
+En pantallas táctiles los botones aparecen solos.
+
+## Archivos
+
+- `public/assets/aistudio/Ruta_libre_a32be200.html`: el juego completo (mundo, física, sonido, interfaz).
+- `public/assets/aistudio/moto_t1000rr.js`: modelo 3D de la T1000RR. `three.r128.min.js`: motor gráfico, incluido para jugar sin conexión.
+- `server.ts`: servidor web y salas multijugador (`/ws`).
+- `src/`: página contenedora e instalación como app.
+- `electron/`: versión de Windows. Usa el servidor multijugador indicado en `DEFAULT_REMOTE_WS`, dentro del HTML del juego.
