@@ -6,7 +6,11 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const buildId = String(Date.now());
   return {
+    define: {
+      __APP_BUILD_ID__: JSON.stringify(buildId),
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -54,20 +58,44 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
+          navigateFallback: null,
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,jpg,mp3}'],
+          globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,mp3}'],
           globIgnores: [
+            '**/assets/aistudio/Ruta_libre_*.html',
             '**/freesound_community-s1000r-black-widow-exhaust-road-test-61430_e47427f4.mp3',
-            '**/image_188d381b.png',
-            '**/image_1a2fc1f0.png',
-            '**/image_6127a33b.png',
-            '**/image_6f51fd75.png',
-            '**/image_6f7f6367.png',
-            '**/image_73d6f93a.png',
-            '**/image_a6e0371c.png',
-            '**/image_ba2d637c.png',
+            '**/image_*.png',
           ],
           runtimeCaching: [
+            {
+              urlPattern: ({request}) => request.mode === 'navigate',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'ruta-libre-pages',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 5,
+                  maxAgeSeconds: 60 * 60 * 24,
+                },
+                cacheableResponse: {statuses: [0, 200]},
+              },
+            },
+            {
+              urlPattern: /\/assets\/aistudio\/Ruta_libre_.*\.html/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'ruta-libre-game-html',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 2,
+                  maxAgeSeconds: 60 * 60 * 24,
+                },
+                cacheableResponse: {statuses: [0, 200]},
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -95,8 +123,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

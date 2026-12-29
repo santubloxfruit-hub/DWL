@@ -127,6 +127,22 @@ async function startServer() {
   const app = express();
   app.use(express.json());
 
+  app.use((req, res, next) => {
+    const p = req.path.toLowerCase();
+    if (
+      p === '/' ||
+      p.endsWith('.html') ||
+      p === '/sw.js' ||
+      p === '/registersw.js' ||
+      p === '/manifest.webmanifest'
+    ) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+    next();
+  });
+
   app.get('/api/online/rooms', (_req, res) => {
     const list = Array.from(rooms.entries()).map(([room, map]) => ({
       room,
@@ -191,11 +207,36 @@ export class ErrorOverlay extends HTMLElement {}
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
+    app.use(
+      express.static(distDir, {
+        etag: true,
+        setHeaders: (res, filePath) => {
+          const base = path.basename(filePath).toLowerCase();
+          if (
+            base.endsWith('.html') ||
+            base === 'sw.js' ||
+            base === 'registersw.js' ||
+            base === 'manifest.webmanifest'
+          ) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+          }
+        },
+      }),
+    );
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/assets/') || req.path.startsWith('/api/')) {
+        res.status(404).send('Not found');
+        return;
+      }
       const idx = path.join(distDir, 'index.html');
-      if (fs.existsSync(idx)) res.sendFile(idx);
-      else res.status(404).send('Build not found');
+      if (fs.existsSync(idx)) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.sendFile(idx);
+      } else {
+        res.status(404).send('Build not found');
+      }
     });
   }
 

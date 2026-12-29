@@ -21,7 +21,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #brandMark .b2{background:linear-gradient(180deg,#ff6a64 0%,#e61d1d 48%,#8a0909 62%,#d62222 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.5px rgba(255,95,95,.32);text-shadow:0 0 14px rgba(225,29,29,.42)}
 
 /* Menú principal sobre la imagen de referencia */
-#menuOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;overflow:hidden;background:#070a11;transition:opacity .35s ease,transform .35s ease}
+#menuOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;overflow-x:hidden;overflow-y:auto;background:#070a11;transition:opacity .35s ease,transform .35s ease}
 #menuOverlay.closing{opacity:0;transform:scale(1.015);pointer-events:none}
 .menu-bg{position:absolute;inset:0;pointer-events:none;background:url('/assets/aistudio/menu_riders_road.jpg') 62% 52%/cover no-repeat;transform:scale(1.01)}
 /* Cobertura degradada izquierda para eliminar texto/botones integrados en la imagen y mantener intactos pilotos, carretera, bosque y montaña */
@@ -29,7 +29,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
   linear-gradient(90deg,rgba(5,7,11,.97) 0%,rgba(6,8,13,.94) 24%,rgba(7,9,15,.82) 34%,rgba(8,10,16,.28) 46%,rgba(8,10,16,.04) 64%,rgba(5,7,12,.14) 100%),
   radial-gradient(ellipse 360px 120px at 95% 4%,rgba(5,7,12,.86) 0%,rgba(5,7,12,.52) 55%,rgba(5,7,12,0) 100%),
   linear-gradient(180deg,rgba(4,6,10,.36) 0%,rgba(4,6,10,0) 20%,rgba(4,6,10,0) 80%,rgba(4,6,10,.45) 100%)}
-.menu-content{position:relative;z-index:2;width:min(460px,90vw);padding:34px 28px 34px clamp(26px,5.2vw,68px);display:flex;flex-direction:column;gap:26px}
+.menu-content{position:relative;z-index:2;width:min(460px,92vw);padding:clamp(14px,3vh,34px) 24px clamp(14px,3vh,34px) clamp(20px,5.2vw,68px);display:flex;flex-direction:column;gap:clamp(12px,2.4vh,26px)}
 .dwl-logo{margin:0;display:flex;flex-direction:column;line-height:.88;user-select:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.85))}
 .dwl-logo .t-drive{font:900 italic clamp(38px,4.8vw,64px)/.9 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;
   background:linear-gradient(180deg,#ffffff 0%,#e5eaf1 38%,#8a939f 52%,#d6dce6 86%,#98a1ae 100%);
@@ -42,8 +42,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
   background:linear-gradient(180deg,#ff8078 0%,#ef2622 36%,#8f0808 56%,#e01f1b 92%,#7a0404 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(45,4,4,.85);
   filter:drop-shadow(0 0 18px rgba(235,28,24,.55))}
-.menu-nav{display:flex;flex-direction:column;gap:11px;width:min(312px,82vw);margin-top:6px}
-.skew-btn{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:13px 22px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(12,14,19,.86) 0%,rgba(16,18,24,.62) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f3f6fb;font:800 italic 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.09em;text-transform:uppercase;transform:skewX(-12deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.48),0 8px 22px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.menu-nav{display:flex;flex-direction:column;gap:clamp(7px,1.4vh,11px);width:min(312px,82vw);margin-top:4px}
+.skew-btn{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:clamp(9px,1.5vh,13px) 22px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(12,14,19,.86) 0%,rgba(16,18,24,.62) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f3f6fb;font:800 italic 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.09em;text-transform:uppercase;transform:skewX(-12deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.48),0 8px 22px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
 .skew-btn{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.skew-btn>*{transform:skewX(12deg);pointer-events:none}
 .skew-btn svg{width:19px;height:19px;flex:0 0 19px;opacity:.92}
 .skew-btn:hover{transform:skewX(-12deg) translateX(7px);border-color:rgba(245,65,65,.88);background:linear-gradient(90deg,rgba(78,12,14,.9) 0%,rgba(22,12,15,.72) 100%);box-shadow:inset 0 1px 0 rgba(255,140,140,.28),0 0 18px rgba(225,29,29,.42),0 10px 24px rgba(0,0,0,.55)}
@@ -92,14 +92,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .modal-foot small{color:var(--muted);font:400 12px/1.3 system-ui,sans-serif}
 
 /* Selector 3D de motocicletas */
-#garagePanel{position:fixed;inset:0;z-index:32;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px 22px}
-.gar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:auto}
+#garagePanel{position:fixed;inset:0;z-index:32;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 20px;overflow-y:auto;box-sizing:border-box}
+.gar-top{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;padding-right:190px;pointer-events:auto}
 .gar-title{background:var(--panel-strong);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:11px 18px;backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .gar-title h2{margin:0;font:900 italic 22px/1 "Arial Black",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .gar-title small{display:block;color:var(--muted);font:500 11.5px/1.2 system-ui,sans-serif;margin-top:4px;letter-spacing:.04em}
 .gar-top-btns{display:flex;gap:10px}
-.gar-bottom{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:auto}
-.bike-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;flex:1 1 560px;max-width:860px}
+.gar-bottom{display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;pointer-events:auto}
+@media(max-width:959px){.gar-bottom{flex-wrap:wrap}.gar-detail{flex:1 1 100%;width:100%}}
+.bike-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;flex:1 1 auto;min-width:0;max-width:860px}
 .bike-card{background:var(--panel-strong);border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:11px 13px;backdrop-filter:blur(12px);text-align:left;transition:border-color .16s,transform .16s,box-shadow .16s;display:flex;flex-direction:column;gap:6px}
 .bike-card:hover{border-color:rgba(255,90,82,.75);transform:translateY(-2px)}
 .bike-card.sel{border-color:#ff3a30;box-shadow:inset 0 2px 0 #ff4840,0 0 22px rgba(225,29,29,.42)}
@@ -108,7 +109,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .bc-name{font:800 italic 13.5px/1.1 system-ui,sans-serif;text-transform:uppercase;color:#fff;flex:1}
 .bc-badge{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:#e11d1d;color:#fff}
 .bc-stats{display:flex;gap:9px;font:600 11px/1 system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
-.gar-detail{width:min(310px,100%);background:var(--panel-strong);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:14px 16px;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 38px rgba(0,0,0,.72)}
+.gar-detail{flex:0 0 284px;max-width:100%;box-sizing:border-box;background:var(--panel-strong);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:14px 16px;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 38px rgba(0,0,0,.72)}
 .gd-name{font:900 italic 19px/1.05 "Arial Black",system-ui,sans-serif;text-transform:uppercase;color:#fff}
 .gd-specs{display:grid;grid-template-columns:1fr 1fr;gap:7px;font:600 12px/1.2 system-ui,sans-serif}
 .gd-spec{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:2px}
@@ -128,7 +129,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #onlineBtn.on #onlineDot,#btnOnline.on .menu-online-dot{background:#22c55e;color:#22c55e}
 #onlineBtn.err #onlineDot,#btnOnline.err .menu-online-dot{background:#ef4444;color:#ef4444}
 #btnOnline .menu-online-dot{margin-left:auto;transform:skewX(12deg)}
-#onlinePanel{position:fixed;left:16px;top:54px;z-index:48;pointer-events:auto;width:274px;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.96);color:#eef2f7;font:500 12px/1.4 system-ui,sans-serif;backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(0,0,0,.68)}
+#onlinePanel{position:fixed;left:16px;top:54px;z-index:48;pointer-events:auto;width:min(274px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.96);color:#eef2f7;font:500 12px/1.4 system-ui,sans-serif;backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(0,0,0,.68)}
 #onlinePanel.in-menu{left:min(410px,50vw);top:50%;transform:translate(-50%,-50%)}
 @media(min-width:900px){#onlinePanel.in-menu{left:clamp(390px,42vw,520px);transform:translateY(-50%)}}
 #onlinePanel[hidden]{display:none}
@@ -205,7 +206,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
         <span>SALIR</span>
       </button>
     </nav>
-    <p class="menu-foot">Mundo abierto nocturno · 4 motocicletas · Físicas dinámicas reales</p>
+    <p class="menu-foot">Mundo abierto nocturno · 5 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
 
@@ -3582,6 +3583,7 @@ const openMenu=()=>{
   for(const k in K)K[k]=0;unlockLook();
   $('menuOverlay').hidden=false;$('menuOverlay').classList.remove('closing');
   $('m').hidden=true;$('garagePanel').hidden=true;$('settingsPanel').hidden=true;$('creditsPanel').hidden=true;$('exitOverlay').hidden=true;
+  if($('onlinePanel'))$('onlinePanel').hidden=true;
   if(au)au.c.suspend();
   syncHudVis();label();
 };
@@ -3606,6 +3608,7 @@ const pause=p=>{
 const openSettings=(fromMenu)=>{
   returnToMenu=!!fromMenu;
   if(fromMenu){$('menuOverlay').hidden=true}else{$('m').hidden=true}
+  if($('onlinePanel'))$('onlinePanel').hidden=true;
   $('settingsPanel').hidden=false;
   if(typeof syncSettingsUI==='function')syncSettingsUI();
   syncHudVis();
@@ -3619,6 +3622,7 @@ const openGarage=(fromMenu)=>{
   returnToMenu=!!fromMenu;
   garageOpen=true;previewIdx=bikeIdx;paused=true;
   unlockLook();for(const k in K)K[k]=0;
+  if($('onlinePanel'))$('onlinePanel').hidden=true;
   $('menuOverlay').hidden=true;$('m').hidden=true;$('settingsPanel').hidden=true;$('garagePanel').hidden=false;
   if(typeof updateGarageUI==='function')updateGarageUI();
   syncHudVis();updateCameraFov();
@@ -3682,8 +3686,8 @@ function buildColLines(){const v=[],col=[],PAL={rail:[0,.95,1],tunnel:[1,.85,0],
 $('btnPlay').onclick=startGame;
 $('btnBikes').onclick=()=>openGarage(true);
 $('btnSettings').onclick=()=>openSettings(true);
-$('btnCredits').onclick=()=>{$('menuOverlay').hidden=true;$('creditsPanel').hidden=false;syncHudVis()};
-$('btnExit').onclick=()=>{$('menuOverlay').hidden=true;$('exitOverlay').hidden=false;syncHudVis()};
+$('btnCredits').onclick=()=>{if($('onlinePanel'))$('onlinePanel').hidden=true;$('menuOverlay').hidden=true;$('creditsPanel').hidden=false;syncHudVis()};
+$('btnExit').onclick=()=>{if($('onlinePanel'))$('onlinePanel').hidden=true;$('menuOverlay').hidden=true;$('exitOverlay').hidden=false;syncHudVis()};
 $('exitReturn').onclick=()=>{$('exitOverlay').hidden=true;_showMenu(true);syncHudVis()};
 $('credClose').onclick=$('credOk').onclick=()=>{$('creditsPanel').hidden=true;_showMenu(menuOpen);syncHudVis()};
 $('pauseBikes').onclick=()=>openGarage(false);
