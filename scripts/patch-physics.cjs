@@ -73,7 +73,6 @@ const patches = [
     'rpm+=((stall?0:clutch?1300+thr*(spec.red-1300):Math.max(wr,1300+(v<8?thr*4200:0)))-rpm)*Math.min(1,d*12);',
     'rpm+=((!engineOn?0:stall?0:clutch?1300+thr*(spec.red-1300):Math.max(wr,1300+(v<8?thr*4200:0)))-rpm)*Math.min(1,d*12);']
 
-  ,
   ['a pie: estado y datos',
     "wasOffRoad=false,away=false,engineOn=true,state='ride',doll",
     "wasOffRoad=false,away=false,engineOn=true,walkX=0,walkZ=0,walkH=0,walkSpeed=0,state='ride',doll"],
