@@ -34,6 +34,12 @@ interface PlayerState {
   fx: number;
   fz: number;
   fh: number;
+  tuck: number;
+  hang: number;
+  thr: number;
+  brk: number;
+  light: boolean;
+  revWalk: number;
   updatedAt: number;
 }
 
@@ -131,10 +137,53 @@ async function startServer() {
 
   if (!isProd) {
     const {createServer: createViteServer} = await import('vite');
+    // Serve a lightweight /@vite/client shim when HMR is disabled so the browser
+    // never opens a failing WebSocket to port 24678 through the reverse proxy.
+    app.get('/@vite/client', (_req, res) => {
+      res.type('application/javascript; charset=utf-8').send(`
+const sheets = new Map();
+export function updateStyle(id, content) {
+  let style = sheets.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    document.head.appendChild(style);
+    sheets.set(id, style);
+  }
+  if (style.textContent !== content) style.textContent = content;
+}
+export function removeStyle(id) {
+  const style = sheets.get(id);
+  if (style) {
+    document.head.removeChild(style);
+    sheets.delete(id);
+  }
+}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export function injectQuery(url) {
+  return url;
+}
+export class ErrorOverlay extends HTMLElement {}
+`);
+    });
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
         hmr: false,
+        ws: false,
         watch: process.env.DISABLE_HMR === 'true' ? null : undefined,
       },
       appType: 'spa',
@@ -238,6 +287,12 @@ async function startServer() {
           fx: clamp(Number(msg.fx), -2500, 2500, clamp(Number(msg.x), -2500, 2500, 0)),
           fz: clamp(Number(msg.fz), -2500, 2500, clamp(Number(msg.z), -2500, 2500, 0)),
           fh: clamp(Number(msg.fh), -10, 10, clamp(Number(msg.h), -10, 10, 0)),
+          tuck: clamp(Number(msg.tuck), -0.5, 1.2, 0),
+          hang: clamp(Number(msg.hang), -1.2, 1.2, 0),
+          thr: clamp(Number(msg.thr), 0, 1, 0),
+          brk: clamp(Number(msg.brk), 0, 1, 0),
+          light: msg.light !== false,
+          revWalk: clamp(Number(msg.revWalk), 0, 1, 0),
           updatedAt: Date.now(),
         };
         room.set(id, state);
@@ -272,6 +327,12 @@ async function startServer() {
         player.fx = clamp(Number(msg.fx), -2500, 2500, player.x);
         player.fz = clamp(Number(msg.fz), -2500, 2500, player.z);
         player.fh = clamp(Number(msg.fh), -10, 10, player.h);
+        player.tuck = clamp(Number(msg.tuck), -0.5, 1.2, 0);
+        player.hang = clamp(Number(msg.hang), -1.2, 1.2, 0);
+        player.thr = clamp(Number(msg.thr), 0, 1, 0);
+        player.brk = clamp(Number(msg.brk), 0, 1, 0);
+        player.light = msg.light !== false;
+        player.revWalk = clamp(Number(msg.revWalk), 0, 1, 0);
         player.updatedAt = Date.now();
 
         broadcastRoom(
@@ -298,6 +359,12 @@ async function startServer() {
             fx: player.fx,
             fz: player.fz,
             fh: player.fh,
+            tuck: player.tuck,
+            hang: player.hang,
+            thr: player.thr,
+            brk: player.brk,
+            light: player.light,
+            revWalk: player.revWalk,
           },
           ws,
         );
