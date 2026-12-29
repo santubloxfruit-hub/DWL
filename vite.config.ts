@@ -64,11 +64,6 @@ export default defineConfig(() => {
           navigateFallback: null,
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,mp3}'],
-          globIgnores: [
-            '**/assets/aistudio/Ruta_libre_*.html',
-            '**/freesound_community-s1000r-black-widow-exhaust-road-test-61430_e47427f4.mp3',
-            '**/image_*.png',
-          ],
           runtimeCaching: [
             // El orden importa: el iframe del juego también es una petición "navigate".
             // Primero red (siempre la última versión); la copia local solo se usa sin conexión.

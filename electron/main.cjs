@@ -24,16 +24,27 @@ const MIME = {
   '.woff2': 'font/woff2',
 };
 
+// Puerto fijo: localStorage (nombre, ajustes, progreso) depende del origen, y con un puerto
+// distinto en cada arranque se perdería todo.
+const PORTS = [41730, 41731, 41732, 0];
+
 let server;
+let win;
 
 // Ensure smooth WebGL / 3D acceleration on Windows laptops and desktops
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('enable-webgl');
 
 function startStaticServer() {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     server = http.createServer((req, res) => {
-      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      let urlPath;
+      try {
+        urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      } catch {
+        res.writeHead(400).end();
+        return;
+      }
       const safeRel = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
       let filePath = path.join(DIST_DIR, safeRel === '/' ? 'index.html' : safeRel);
 
@@ -45,9 +56,14 @@ function startStaticServer() {
       res.writeHead(200, {'Content-Type': MIME[ext] || 'application/octet-stream'});
       fs.createReadStream(filePath).pipe(res);
     });
-    server.listen(0, '127.0.0.1', () => {
-      resolve(server.address().port);
+    let attempt = 0;
+    const listen = () => server.listen(PORTS[attempt], '127.0.0.1');
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE' && ++attempt < PORTS.length) listen();
+      else reject(err);
     });
+    server.on('listening', () => resolve(server.address().port));
+    listen();
   });
 }
 
@@ -55,7 +71,7 @@ async function createWindow() {
   const port = await startStaticServer();
   Menu.setApplicationMenu(null);
 
-  const win = new BrowserWindow({
+  win = new BrowserWindow({
     width: 1440,
     height: 860,
     minWidth: 1024,
@@ -89,7 +105,17 @@ async function createWindow() {
   win.loadURL(`http://127.0.0.1:${port}/`);
 }
 
-app.whenReady().then(createWindow);
+// Una sola ventana: la segunda instancia no podría usar el mismo puerto
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance', () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  });
+  app.whenReady().then(createWindow);
+} else {
+  app.quit();
+}
 
 app.on('window-all-closed', () => {
   if (server) server.close();

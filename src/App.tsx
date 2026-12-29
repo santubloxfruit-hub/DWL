@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {OfflineIndicator, PWAInstallButton} from './components/PWAInstallButton';
 
 declare const __APP_BUILD_ID__: string;
@@ -13,6 +13,18 @@ export default function App() {
   const gameUrl = `/assets/aistudio/Ruta_libre_a32be200.html?v=${encodeURIComponent(
     typeof __APP_BUILD_ID__ !== 'undefined' ? __APP_BUILD_ID__ : 'latest',
   )}`;
+
+  // El juego avisa si está en el menú: solo ahí se ofrece instalar, nunca encima de la partida.
+  const [inMenu, setInMenu] = useState(true);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin === window.location.origin && e.data?.type === 'dwl:menu') {
+        setInMenu(Boolean(e.data.open));
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -54,9 +66,11 @@ export default function App() {
           className="w-full h-full border-0 block bg-[#070a11]"
         />
 
-        <div className="fixed right-4 top-12 z-40">
-          <PWAInstallButton />
-        </div>
+        {inMenu && (
+          <div className="fixed right-4 top-12 z-40">
+            <PWAInstallButton />
+          </div>
+        )}
 
         <OfflineIndicator />
       </div>
