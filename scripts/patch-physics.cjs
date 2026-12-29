@@ -49,6 +49,25 @@ const patches = [
   ['online: ignorar cierre de conexión anterior',
     'ws.onclose=()=>{ MP.on=false;MP.ws=null;updateMpUI(); if(MP.wantOn)MP.retryT=setTimeout(mpConnect,2600); };',
     'ws.onclose=()=>{ if(MP.ws!==ws)return; MP.on=false;MP.ws=null;updateMpUI(); if(MP.wantOn)MP.retryT=setTimeout(mpConnect,2600); };']
+
+  ['motor: estado de ignición', 
+    "wasOffRoad=false,away=false,state='ride',doll",
+    "wasOffRoad=false,away=false,engineOn=true,state='ride',doll"],
+  ['motor: no acelerar con motor apagado',
+    'const gas=Math.max(K.w?1:0,I.gas||0);thr+=(gas-thr)*Math.min(1,d*14);',
+    'const gas=engineOn?Math.max(K.w?1:0,I.gas||0):0;thr+=(gas-thr)*Math.min(1,d*14);'],
+  ['motor: sin par con motor apagado',
+    'let F=clutch||stall?0:thr>.05?torque*thr*tot*.9/.31:',
+    'let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/.31:'],
+  ['motor: cortar audio al apagar',
+    "run=paused||state!=='ride'?0:1;",
+    "run=paused||state!=='ride'||!engineOn?0:1;"],
+  ['motor: tecla de encendido',
+    "if(paused||menuOpen||garageOpen)return;\n  press(k,1);",
+    "if(paused||menuOpen||garageOpen)return;\n  if(k==='i'&&!e.repeat&&v<.5){engineOn=!engineOn;thr=0;msg=engineOn?'MOTOR ENCENDIDO':'MOTOR APAGADO';if(!engineOn)rpm=0;else rpm=1400;}\n  press(k,1);"],
+  ['motor: evitar rpm cero al apagar y permitir ralentí al encender',
+    'const n=rpm/spec.red,kD=spec.kDrop||1.25,torque=',
+    'if(!engineOn)rpm+=(0-rpm)*Math.min(1,d*18);else if(rpm<900)rpm=900;\nconst n=rpm/spec.red,kD=spec.kDrop||1.25,torque=']
 ];
 
 const GAP = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*`;
