@@ -29,6 +29,11 @@ interface PlayerState {
   sus0: number;
   sus1: number;
   fall: boolean;
+  eng: boolean;
+  foot: boolean;
+  fx: number;
+  fz: number;
+  fh: number;
   updatedAt: number;
 }
 
@@ -127,7 +132,11 @@ async function startServer() {
   if (!isProd) {
     const {createServer: createViteServer} = await import('vite');
     const vite = await createViteServer({
-      server: {middlewareMode: true},
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        watch: process.env.DISABLE_HMR === 'true' ? null : undefined,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -142,7 +151,26 @@ async function startServer() {
   }
 
   const server = http.createServer(app);
-  const wss = new WebSocketServer({server, path: '/ws'});
+  const wss = new WebSocketServer({noServer: true});
+
+  server.on('upgrade', (req, socket, head) => {
+    socket.on('error', () => {
+      socket.destroy();
+    });
+    const urlPath = (req.url || '/').split('?')[0];
+    if (urlPath === '/ws') {
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        wss.emit('connection', ws, req);
+      });
+    } else {
+      socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
+      socket.destroy();
+    }
+  });
+
+  wss.on('error', (err) => {
+    console.error('WebSocketServer error:', err);
+  });
 
   wss.on('connection', (ws: WebSocket) => {
     const id = String(nextId++);
@@ -205,6 +233,11 @@ async function startServer() {
           sus0: clamp(Number(msg.sus0), -0.15, 0.15, 0),
           sus1: clamp(Number(msg.sus1), -0.15, 0.15, 0),
           fall: Boolean(msg.fall),
+          eng: msg.eng !== false,
+          foot: Boolean(msg.foot),
+          fx: clamp(Number(msg.fx), -2500, 2500, clamp(Number(msg.x), -2500, 2500, 0)),
+          fz: clamp(Number(msg.fz), -2500, 2500, clamp(Number(msg.z), -2500, 2500, 0)),
+          fh: clamp(Number(msg.fh), -10, 10, clamp(Number(msg.h), -10, 10, 0)),
           updatedAt: Date.now(),
         };
         room.set(id, state);
@@ -234,6 +267,11 @@ async function startServer() {
         player.sus0 = clamp(Number(msg.sus0), -0.15, 0.15, player.sus0);
         player.sus1 = clamp(Number(msg.sus1), -0.15, 0.15, player.sus1);
         player.fall = Boolean(msg.fall);
+        player.eng = msg.eng !== false;
+        player.foot = Boolean(msg.foot);
+        player.fx = clamp(Number(msg.fx), -2500, 2500, player.x);
+        player.fz = clamp(Number(msg.fz), -2500, 2500, player.z);
+        player.fh = clamp(Number(msg.fh), -10, 10, player.h);
         player.updatedAt = Date.now();
 
         broadcastRoom(
@@ -255,6 +293,11 @@ async function startServer() {
             sus0: player.sus0,
             sus1: player.sus1,
             fall: player.fall,
+            eng: player.eng,
+            foot: player.foot,
+            fx: player.fx,
+            fz: player.fz,
+            fh: player.fh,
           },
           ws,
         );
