@@ -13,6 +13,14 @@ const MAX_MESSAGE_BYTES = 4096;
 const MAX_MESSAGES_PER_SECOND = 60; // el juego envía unos 18
 const MAX_PLAYERS_PER_ROOM = 24;
 
+interface PlayerHit {
+  to: string;
+  n: number;
+  nx: number;
+  nz: number;
+  vn: number;
+}
+
 interface PlayerState {
   id: string;
   name: string;
@@ -43,6 +51,8 @@ interface PlayerState {
   brk: number;
   light: boolean;
   revWalk: number;
+  horn: boolean;
+  hit: PlayerHit | null;
   updatedAt: number;
 }
 
@@ -108,6 +118,20 @@ function sendJson(ws: WebSocket, payload: unknown): void {
   if (ws.readyState === WebSocket.OPEN) {
     ws.send(JSON.stringify(payload));
   }
+}
+
+// Aviso de choque entre motos: a quién, número de golpe, dirección y velocidad del impacto.
+function readHit(raw: unknown): PlayerHit | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const hit = raw as Record<string, unknown>;
+  if (typeof hit.to !== 'string' || hit.to.length > 64) return null;
+  return {
+    to: hit.to,
+    n: clamp(hit.n, 0, 1e6, 0),
+    nx: clamp(hit.nx, -1, 1, 0),
+    nz: clamp(hit.nz, -1, 1, 0),
+    vn: clamp(hit.vn, 0, 120, 0),
+  };
 }
 
 function broadcastRoom(roomId: string, payload: unknown, exceptWs?: WebSocket): void {
@@ -359,6 +383,8 @@ export class ErrorOverlay extends HTMLElement {}
           brk: clamp(msg.brk, 0, 1, 0),
           light: msg.light !== false,
           revWalk: clamp(msg.revWalk, 0, 1, 0),
+          horn: msg.horn === true,
+          hit: readHit(msg.hit),
           updatedAt: Date.now(),
         };
         room.set(id, state);
@@ -399,6 +425,8 @@ export class ErrorOverlay extends HTMLElement {}
         player.brk = clamp(msg.brk, 0, 1, 0);
         player.light = msg.light !== false;
         player.revWalk = clamp(msg.revWalk, 0, 1, 0);
+        player.horn = msg.horn === true;
+        player.hit = readHit(msg.hit);
         player.updatedAt = Date.now();
 
         broadcastRoom(
@@ -431,6 +459,8 @@ export class ErrorOverlay extends HTMLElement {}
             brk: player.brk,
             light: player.light,
             revWalk: player.revWalk,
+            horn: player.horn,
+            hit: player.hit,
           },
           ws,
         );

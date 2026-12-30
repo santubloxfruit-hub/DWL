@@ -31,6 +31,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | Cámara / punto seguro | C / R | Y / View |
 | Bajar o subir de la moto / empujar | F / P | Cruceta arriba / izquierda |
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
+| Bocina | H | Pulsar la palanca derecha |
 | Mapa grande | M | |
 | Pausa y viaje rápido | Esc | Start |
 
@@ -39,8 +40,9 @@ En pantallas táctiles los botones aparecen solos.
 ## Clima, barro y calidad
 
 - **Hora** (Ajustes): ciclo de día y noche de 40 minutos, siempre de día o siempre de noche. El ciclo sale del reloj real: todos los jugadores ven el mismo cielo.
-- **Clima** (Ajustes): automático, seco o lluvia. En automático puede caer un chubasco de unos 4 minutos cada 14; después la niebla se levanta y los charcos se secan.
+- **Clima** (Ajustes): automático, seco o lluvia. En automático puede caer un chubasco de unos 4 minutos cada 14; al escampar quedan charcos, que tardan unos 4 minutos en secarse.
 - **Charcos**: el asfalto mojado agarra casi como el seco. Donde se resbala es en los charcos, y son los mismos que se ven.
+- **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
 - **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. El punto seguro (R) siempre está en suelo firme.
 - **Resolución automática** (Ajustes): si el equipo baja de 50 FPS, el juego reduce el antialiasing, la oclusión ambiental y la resolución interna (nunca por debajo del 75 %); los recupera cuando sobra margen.
 
