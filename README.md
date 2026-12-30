@@ -34,6 +34,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
 | Bocina | H | Pulsar la palanca derecha |
 | Saludo motero (V de paz, brazo izquierdo) | G | |
+| Patada lateral (rompe el espejo del coche de al lado; el conductor te perseguirá) | K | Pulsar la palanca izquierda |
 | Mapa grande | M | |
 | Telemetría | T | |
 | Pausa y viaje rápido | Esc | Start |
@@ -59,7 +60,7 @@ En pantallas táctiles los botones aparecen solos.
 - **Caídas online**: en el online se ven las caídas de los demás tal como ocurren, y en el garaje cada jugador ve solo su moto.
 - **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
-- **Reaparecer** (R): la moto vuelve a pocos metros de la caída, en tu carril si hay carretera cerca. Si la pulsas otra vez sin moverte, te lleva al último punto bueno de la carretera.
+- **Reaparecer** (R): la moto vuelve a la vía más cercana a la caída (tu carril o una pista de tierra), siempre en un sitio donde se puede seguir andando. Si la pulsas otra vez sin moverte, te lleva al último punto bueno de la carretera.
 - **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. Nunca reapareces en barro.
 - **Resolución automática** (Ajustes): si el equipo baja de 50 FPS, el juego reduce el antialiasing, la oclusión ambiental y la resolución interna (nunca por debajo del 75 %); los recupera cuando sobra margen.
 
@@ -74,4 +75,5 @@ En pantallas táctiles los botones aparecen solos.
 - `public/assets/aistudio/rider_1.bin` a `rider_4.bin` (un solo modelo en cuatro partes): piloto a partir de «[Motorcyclist](https://sketchfab.com/3d-models/motorcyclist-3dcc1ec7cb404f8d902f5677095cfd57)» de BUY AND PRINT (licencia Sketchfab Standard) y casco «[Racing Helmet - SC04™](https://sketchfab.com/3d-models/racing-helmet-sc04tm-d6f200597f0f4c748a2f30f07a2793d8)» de SDC PERFORMANCE™ (CC BY-NC-ND 4.0), ambos adaptados.
 - `server.ts`: servidor web y salas multijugador (`/ws`).
 - `src/`: página contenedora e instalación como app.
-- `electron/`: versión de Windows. Usa el servidor multijugador indicado en `DEFAULT_REMOTE_WS`, dentro del HTML del juego.
+- `electron/`: versión de Windows.
+- `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
