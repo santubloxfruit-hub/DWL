@@ -44,6 +44,7 @@ interface PlayerState {
   eng: boolean;
   foot: boolean;
   push: boolean;
+  mnt: number;
   fx: number;
   fz: number;
   fh: number;
@@ -440,6 +441,7 @@ export class ErrorOverlay extends HTMLElement {}
           eng: msg.eng !== false,
           foot: Boolean(msg.foot),
           push: Boolean(msg.push),
+          mnt: clamp(msg.mnt, -1, 2, -1),
           fx: clamp(msg.fx, -2700, 2700, clamp(msg.x, -2700, 2700, 0)),
           fz: clamp(msg.fz, -2700, 2700, clamp(msg.z, -2700, 2700, 0)),
           fh: wrapAngle(msg.fh, wrapAngle(msg.h, 0)),
@@ -513,6 +515,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.eng = msg.eng !== false;
         player.foot = Boolean(msg.foot);
         player.push = Boolean(msg.push);
+        player.mnt = clamp(msg.mnt, -1, 2, -1);
         player.fx = clamp(msg.fx, -2700, 2700, player.x);
         player.fz = clamp(msg.fz, -2700, 2700, player.z);
         player.fh = wrapAngle(msg.fh, player.h);
@@ -548,6 +551,7 @@ export class ErrorOverlay extends HTMLElement {}
             eng: player.eng,
             foot: player.foot,
             push: player.push,
+            mnt: player.mnt,
             fx: player.fx,
             fz: player.fz,
             fh: player.fh,

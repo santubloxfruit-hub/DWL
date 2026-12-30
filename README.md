@@ -30,6 +30,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | Caballito | Espacio | RB |
 | Cámara / punto seguro | C / R | Y / View |
 | Bajar o subir de la moto / empujar | F / P | Cruceta arriba / izquierda |
+| A pie, dar gas con la mano | V, y luego W (S para soltar) | |
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
 | Bocina | H | Pulsar la palanca derecha |
 | Mapa grande | M | |
@@ -44,10 +45,12 @@ En pantallas táctiles los botones aparecen solos.
 - **Clima** (Ajustes): automático, seco o lluvia. En automático puede caer un chubasco de unos 4 minutos cada 14; al escampar quedan charcos, que tardan unos 4 minutos en secarse.
 - **Charcos**: el asfalto mojado agarra casi como el seco. Donde se resbala es en los charcos, y son los mismos que se ven.
 - **Inclinación**: cuanto más gas, más se tumba la moto en la curva, hasta el límite en que rozaría el chasis de cada modelo.
-- **Colores**: en Motocicletas se elige el color de cada moto, la chaqueta, los detalles y el casco. Se guardan en el navegador y los ven los demás jugadores. Sin elegir, los detalles llevan el color del nombre.
+- **Garaje Nakamura**: taller en el mapa (y en Pausa → Taller). Tocas un punto de la moto o del piloto y cambias esa pieza: pintura, llantas, faro, neón, escape, neumáticos, suspensión, ropa, casco y visera. Los colores se guardan en el navegador y los ven los demás jugadores. Sin elegir, los detalles llevan el color del nombre.
 - **Tráfico** (Ajustes): apagado, normal o denso. Los coches van por su carril, frenan, ceden el paso y llevan luces; un golpe fuerte te tira. Se retiran durante las pruebas contra el crono.
 - **Pruebas contra el crono** (Pausa): siete recorridos con parciales, récord y fantasma de tu mejor vuelta.
-- **Taller** (Pausa): neumáticos, suspensión, desarrollo y reparto de frenada de cada moto.
+- **Autódromo y recta de arrancones**: circuito con curvas de los dos lados y, en la autovía, un aparcamiento con un círculo. Al entrar empieza una cuenta de 30 segundos; quien entre después se apunta a esa carrera (402 m o 1 km).
+- **Subir y bajar**: el piloto despliega o recoge la pata de cabra y pasa la pierna por encima. Para dar gas a pie va al lado del acelerador y gira la muñeca según se mantiene W.
+- **Motos**: acabado dibujado (luz por bandas y contorno a tinta), sin logotipos.
 - **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
 - **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. El punto seguro (R) siempre está en suelo firme.

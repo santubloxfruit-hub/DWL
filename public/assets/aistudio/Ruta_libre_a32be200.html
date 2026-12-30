@@ -2842,7 +2842,14 @@ function batchLeaves(list,anchorOf,keyOf){
       const ic=g.index?g.index.count:c,at=i=>v+(g.index?g.index.getX(i):i);for(let i=0;i<ic;i+=3){I[q++]=at(i);I[q++]=at(flip?i+2:i+1);I[q++]=at(flip?i+1:i+2)}v+=c}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U2,2));g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(I):I,1));
     const b=new T.Mesh(g,l[0].material);b.castShadow=l[0].castShadow;b.receiveShadow=l[0].receiveShadow;l.forEach(o=>o.parent.remove(o));a.add(b)}}
-function build(b){const g=buildParts(b);if(b.model)return g;
+// pata de cabra articulada: recogida apunta atrás; desplegada llega justo al suelo con la moto apoyada
+const standMat=std('#1b1d21',.3,.45),STQ=[[-.05,-.10,1],[-.50,-.86,-.14]].map(a=>new T.Quaternion().setFromUnitVectors(V(0,-1,0),V(...a).normalize()));
+function addStand(g,b){const p=b.peg||[.24,.40,.20],px=-(p[0]-.08),py=Math.max(.27,p[1]-.09),pz=p[2]-.13,s=new T.Group(),L=(py-.075*-px-.012)/(.86*.985+.075*.50);s.position.set(px,py,pz);
+  mesh(new T.CylinderGeometry(.021,.021,.05,12),standMat,s,0,0,0).rotation.z=PI/2;mesh(new T.CylinderGeometry(.013,.010,L,10),standMat,s,0,-L/2,0);{const f=mesh(new T.CylinderGeometry(.034,.037,.012,16),standMat,s,-.004,-L,0);f.rotation.z=-.42}mesh(new T.CylinderGeometry(.007,.007,.055,8),standMat,s,-.024,-L*.82,0).rotation.z=PI/2;
+  s.traverse(o=>{if(o.isMesh)o.userData.std=1});g.add(s);g.userData.std=s;setStand(g,0);return g}
+const setStand=(g,k)=>{const s=g&&g.userData.std;if(s&&s.userData.k!==k){s.userData.k=k;s.quaternion.copy(STQ[0]).slerp(STQ[1],clamp(k,0,1))}};
+function build(b){return addStand(build0(b),b)}
+function build0(b){const g=buildParts(b);if(b.model)return g;
   g.updateMatrixWorld(true);const dyn=new Set([g]),l=[];Object.values(g.userData).forEach(o=>{if(o&&o.isObject3D)dyn.add(o)});g.traverse(o=>{if(!dyn.has(o))l.push(o)});
   batchLeaves(l,o=>{let a=o.parent;while(!dyn.has(a))a=a.parent;return a},()=>'');return g}
 function buildParts(b){if(b.model)return buildModel(b);if(b.mia)return buildMia();if(b===BIKES[0])return buildRoja();const g=new T.Group(),paint=addFresnelRim(std(b.c,.58,.24),0x9bc8ff,2.8,.36),steer=new T.Group();g.add(steer);
@@ -3027,7 +3034,7 @@ function seatWheels(U,bd,ln,lv,ms,dg){let fix=0;const c=Math.cos(ln);
   for(const [w,r,k] of [[U.wr,U.rr||.314,1],[U.wf,U.rf||.318,.25]]){if(!w)continue;w.getWorldPosition(_sw);fix=Math.max(fix,ground(_sw.x,_sw.z,lv,ms)-dg*k+(r-.065)*c+.059-_sw.y)}
   if(fix>0)bd.position.y+=Math.min(fix,.42);return fix}
 // ángulo al que el chasis rozaría el suelo, medido en la propia moto
-function maxLeanOf(g){let m=1.05;const M=new T.Matrix4(),inv=g.matrixWorld.clone().invert();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();const U=g.userData,skip=new Set();[U.wf,U.wr].forEach(w=>w&&w.traverse(o=>skip.add(o)));
+function maxLeanOf(g){let m=1.05;const M=new T.Matrix4(),inv=g.matrixWorld.clone().invert();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();const U=g.userData,skip=new Set();[U.wf,U.wr,U.std].forEach(w=>w&&w.traverse(o=>skip.add(o)));
   g.traverse(o=>{if(!o.isMesh||skip.has(o)||!o.geometry.attributes.position)return;const a=o.geometry.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);for(let k=0;k<a.count;k+=2){_sw.fromBufferAttribute(a,k).applyMatrix4(M);const q=Math.abs(_sw.x);if(q>.1&&q<.42&&_sw.y>.12)m=Math.min(m,Math.atan2(_sw.y+.03,q))}});return Math.max(m,.80)}
 // cuánto hay que subir una moto tumbada de lado para que descanse sobre el suelo en vez de atravesarlo
 function fallLift(g){const U=g.userData;if(U.fallL!==undefined)return U.fallL;if(U.ready&&!U.meshed)return .3;let m=0;const E=new T.Matrix4().makeRotationFromEuler(new T.Euler(.12,0,1.35,'ZXY')),M=new T.Matrix4(),inv=new T.Matrix4();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
@@ -3367,6 +3374,7 @@ function pose(tuck,hang){
   // trail: el piloto va erguido y deja caer la moto debajo de él, sin descolgarse
   const lean0=hang;if(adv){hang*=.30;tuck=Math.min(tuck*.35,.25)}
   const ah=Math.abs(hang),k=clamp((ah-.05)/.72,0,1),ke=k*k*(3-2*k);
+  for(const q of riderHands)if(q)q.pivot.rotation.set(0,0,0);for(const q of riderFeet)if(q)q.rotation.set(0,0,0);
   const brk=clamp(pBrakeF,0,1),rbr=clamp(pBrakeR,0,1),thA=clamp(pThr,0,1),clA=clamp(pClutch,0,1);
   // En recta (tuck alto) el pecho se pega bajo sobre el depósito y la cabeza se esconde tras la cúpula.
   // Al frenar fuerte el piloto se incorpora y echa peso atrás para sujetar la deceleración.
@@ -3882,6 +3890,7 @@ function mountRiderOnBike(){
   if(rider.parent!==body){body.add(rider)}
   rider.position.set(0,0,0);rider.quaternion.identity();rider.rotation.set(0,0,0);
   torso.quaternion.identity();head.quaternion.identity();
+  footReset();setStand(bike,standK=0);pThr=0;
   pushing=false;state='ride';if(cam===0)unlockLook();neutral=false;gear=1;lean=0;wh=0;wv=0;camRig.orbYaw=0;camRig.orbPitch=0;camRig.init=false;
 }
 function dismountBike(){
@@ -3900,14 +3909,15 @@ function dismountBike(){
   say('A PIE · F SUBIR · P EMPUJAR');
 }
 function toggleMount(){
-  if(state==='ride'){dismountBike()}
+  if(mnt)return;
+  if(state==='ride'){const tp=C.position.clone();dismountBike();if(state==='foot'){mnt={u:0,dir:1};lean=0;body.rotation.z=0;camRig.init=true;C.position.copy(tp);[footX,footZ]=mntSpot(x,z,h);poseMount(0)}}
   else if(state==='foot'){
-    if(footDist<2.9){mountRiderOnBike();say('EN MOTO')}
+    if(goMount){goMount=0;msg=''}else if(footDist<2.9){pushing=false;gasOn=false;goMount=.001}
     else say('ACÉRCATE A LA MOTO');
   }
 }
 function togglePush(){
-  if(state!=='foot')return;
+  if(state!=='foot'||mnt)return;gasOn=false;goMount=0;
   if(pushing){pushing=false;lean=.075;say('MOTO APARCADA');return}
   if(footDist<2.6){pushing=true;lean=.03;wh=0;wv=0;msg='EMPUJANDO · WASD MOVER · P SOLTAR'}
   else say('ACÉRCATE A LA MOTO');
@@ -3916,7 +3926,39 @@ function togglePush(){
 let footAt=null;
 // ciclo de paso: zancada según la velocidad; el pie apoyado retrocede justo lo que avanza el cuerpo, así no patina
 const gait=v=>{const r=sst(2.3,3.8,v);return{r,L:(.66+.32*v)*(1-r)+(1.0+.42*v)*r,st:.60-.32*r}},paceRad=(spd,d)=>{const s=Math.abs(spd);return s<.02?0:spd*d/gait(s).L*2*PI};
-let footTurn=0,footAcc=0,footLook=0,footRev=0;
+let footTurn=0,footAcc=0,footLook=0,footRev=0,mnt=null,gasOn=false,goMount=0,standK=0;
+// === SUBIR Y BAJAR: u=0 sentado, u=1 de pie a la izquierda. Baja un pie, despliega la pata, pasa la pierna por detrás y se incorpora (al subir, al revés)
+const MOFF=.86,mntLean=u=>.075*sst(.10,.38,u),mntStand=u=>sst(.21,.33,u),mntSpot=(X,Z,H)=>[X-Math.cos(H)*MOFF,Z+Math.sin(H)*MOFF];
+function kf(K,u){let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],D=b[0]-a[0],s=clamp((u-a[0])/D,0,1),s2=s*s,s3=s2*s,T0=j=>{if(j<1||j>K.length-2)return[0,0,0];const p=K[j-1],n=K[j+1];return[0,1,2].map(k=>(n[1][k]-K[j][1][k])*(K[j][1][k]-p[1][k])===0?0:(n[1][k]-p[1][k])/(n[0]-p[0]))},m=T0(i),n=T0(i+1);
+  return[0,1,2].map(k=>(2*s3-3*s2+1)*a[1][k]+(s3-2*s2+s)*D*m[k]+(3*s2-2*s3)*b[1][k]+(s3-s2)*D*n[k])}
+const F_ADV=g=>[...MP.peers.values()].some(p=>p.bike===g&&BIKES[p.bikeIdx].adv),poseSnap=()=>({t:torso.position.toArray(),r:[torso.rotation.x,torso.rotation.y,torso.rotation.z],h:[head.rotation.x,head.rotation.y,head.rotation.z],hp:head.position.clone(),q:J.map(j=>j[2].toArray()),b:J.map(j=>j[1].clone().sub(j[0])),e:limbs.map(l=>l[6].quaternion.clone()),f:riderFeet.map(o=>o?o.quaternion.clone():null)});
+function poseMount(u){
+  const [gX,gZ,gH,bX,bZ,bH]=footAt||[footX,footZ,footH,x,z,h],dy=ground(bX,bZ)-ground(gX,gZ),ln=mntLean(u),kp=[pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk];
+  pThr=pBrakeF=pBrakeR=pClutch=pShiftT=revWalk=0;pose(0,0);const A=poseSnap();[pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk]=kp;poseFoot(0,0,false);const E=poseSnap();
+  const B=(X,Y,Z)=>[X-ln*Y+MOFF,Y+ln*X+dy,Z],W=(X,Y,Z)=>[X+MOFF,Y,Z],sy=(sitOf(bike)||[1])[0],sz=(sitOf(bike)||[1,.2])[1],top=sy+.17,kA=1-sst(.02,.30,u);
+  const hip=kf([[0,B(...A.t)],[.12,B(-.05,sy-.03,sz)],[.36,B(-.09,sy-.05,sz)],[.50,W(-.33,.915,sz-.06)],[.68,W(-.45,.905,.13)],[.80,W(-.50,.875,.09)],[.91,W(-.70,.862,.04)],[1,E.t]],u);
+  torso.position.set(...hip);torso.rotation.order='YXZ';const R=kf([[0,A.r],[.16,[-.34,.03,0]],[.30,[-.40,.14,.05]],[.46,[-.62,-.04,.12]],[.60,[-.70,-.16,.16]],[.76,[-.40,-.12,.03]],[.90,[-.09,-.02,0]],[1,E.r]],u);torso.rotation.set(R[0],R[1],R[2]+ln*kA);
+  const tq=torso.quaternion,at=(X,Y,Z)=>V(X,Y,Z).applyQuaternion(tq).add(torso.position);
+  {const hA=V(...B(...A.hp.toArray())),hB=at(0,.728,-.022);head.position.copy(hA).lerp(hB,sst(0,.16,u))}
+  if(cam===0||paused||garageOpen){const k=sst(.10,.40,u),dn=sst(.12,.20,u)*(1-sst(.32,.42,u)),dn2=sst(.72,.80,u)*(1-sst(.88,.96,u));head.rotation.order='YXZ';head.rotation.set(A.h[0]*(1-k)+(E.h[0]-(1-sst(.7,.95,u))*.12)*k-dn*.34-dn2*.16,A.h[1]*(1-k)+E.h[1]*k*sst(.8,1,u)+dn*.50-dn2*.25,A.h[2]*(1-k)+E.h[2]*k)}
+  const F=[// pies: izquierdo (suelo → pata → suelo) y derecho (suelo → por encima del colín → suelo)
+    [[0,B(...A.q[1])],[.10,W(-.33,.165,.15)],[.15,W(-.32,.19,.24)],[.205,B(-.25,.33,.36)],[.33,B(-.40,.15,-.01)],[.41,W(-.54,.107,.05)],[.81,W(-.54,.107,.05)],[.865,W(-.75,.17,.01)],[.92,E.q[1]],[1,E.q[1]]],
+    [[0,B(...A.q[3])],[.10,W(.33,.165,.20)],[.40,W(.33,.165,.20)],[.475,W(.40,.55,.62)],[.55,W(.24,top-.02,.84)],[.62,W(-.10,top,.88)],...(bike.userData.adv||BIKES[bikeCache.indexOf(bike)]?.adv||F_ADV(bike)?[[.68,W(-.60,1.0,.70)],[.73,W(-.55,.62,.30)]]:[[.69,W(-.40,.82,.76)]]),[.775,W(-.40,.107,.28)],[.89,W(-.40,.107,.30)],[.945,W(-.58,.165,.16)],[1,E.q[3]]]];
+  const pit=[[[0,0],[.10,-.55],[.17,-.20],[.205,-.10],[.33,-.45],[.41,0],[.81,0],[.865,-.35],[.92,0],[1,0]],[[0,0],[.10,-.55],[.40,-.55],[.475,-.9],[.55,-.75],[.62,-.6],[.69,-.7],[.775,0],[.89,0],[.945,-.35],[1,0]]].map(K=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;return K[i][1]+(K[i+1][1]-K[i][1])*sst(K[i][0],K[i+1][0],u)});
+  [[1,-1,0],[3,1,1]].forEach(([i,sd,n])=>{const l=limbs[i],p=at(sd*.10,0,-.006),q=V(...kf(F[n],u)),Lm=l[7]+l[8]-.004,d=q.clone().sub(p),D=d.length();let up=0;if(D>Lm){up=D-Lm;q.copy(p).addScaledVector(d,Lm/D)}
+    const w=sst(.86,1,u),s0=1-sst(.02,.12,u),sw=n?sst(.42,.52,u)*(1-sst(.68,.78,u)):0,pole=V(sd*.22,.10,-1).lerp(A.b[i],s0).lerp(E.b[i],w).normalize();if(sw)pole.lerp(V(.75,.35,-.55),sw).normalize();
+    const k=ik(p,q,l[7],l[8],pole);set(l[2],p,k);set(l[3],k,q);l[4].position.copy(p);l[5].position.copy(k);l[6].position.copy(q);l[6].quaternion.identity();J[i]=[p,k,q.clone()];
+    const o=riderFeet[n];if(o){o.rotation.order='YXZ';o.rotation.set(pit[n]-Math.min(.6,up*5),-sd*.10,n?-sw*.35:0);if(s0>0)o.quaternion.slerp(A.f[n],s0);if(w>0)o.quaternion.slerp(E.f[n],w);if(s0>0)l[6].quaternion.slerp(A.e[i],s0)}});
+  [[0,-1],[2,1]].forEach(([i,sd])=>{const l=limbs[i],hi=sd<0?0:1,p=at(sd*.203,.525,.021),g=B(...A.q[i]),m=sd<0?sst(.80,.95,u):sst(.74,.92,u),t1=sd>0?sst(.43,.55,u):0,q=V(...g);if(t1)q.lerp(V(...B(.02,sy+.04,-.06)),t1).y+=.10*Math.sin(PI*t1);if(m)q.lerp(V(...E.q[i]),m);
+    const d=q.clone().sub(p),D=d.length(),mx=l[7]+l[8]-.006;if(D>mx)q.copy(p).addScaledVector(d,mx/D);
+    const k=ik(p,q,l[7],l[8],V(sd*.8,-.7,.35).lerp(A.b[i].clone().normalize(),1-sst(0,.3,u)).lerp(E.b[i].clone().normalize(),m));set(l[2],p,k);set(l[3],k,q);l[4].position.copy(p);l[5].position.copy(k);l[6].position.copy(q);J[i]=[p,k,q.clone()];
+    l[6].quaternion.copy(A.e[i]).slerp(E.e[i],m);{const pv=riderHands[hi]&&riderHands[hi].pivot;if(pv){const e=pv.rotation.x;pv.rotation.x=e*m-t1*(1-m)*.35}}curlHand(hi,.95*(1-m)*(1-t1*.75)+.42*m+t1*(1-m)*.2,.8)});
+}
+// camino por fuera de la moto hasta un punto suyo (lado, avance): la rodea por delante o por detrás, nunca la atraviesa
+function aroundBike(S1,F1){const c=Math.cos(h),s=Math.sin(h),a=footX-x,b=footZ-z,S0=a*c-b*s,F0=-a*s-b*c,T1=S1>0?1:-1,g=F0>=0?1:-1;let P=[S1,F1],end=true;
+  if(S0*T1<Math.min(.42,Math.abs(S1)-.05)){end=false;P=Math.abs(F0)>1.22?[T1*.80,g*1.42]:[(S0<0?-1:1)*Math.max(.80,Math.abs(S0)*.9),g*1.42]}
+  const dS=P[0]-S0,dF=P[1]-F0,dx=dS*c-dF*s,dz=-dS*s-dF*c;return[dx,dz,Math.hypot(dx,dz),end]}
+function footReset(){mnt=null;gasOn=false;goMount=0}
 const hangHand=(i,a)=>{const h=riderHands[i];if(h&&h.pivot)h.pivot.rotation.set(a,0,0)},curlHand=(i,k,t=.7)=>{const h=riderHands[i];if(h&&h.fingers)h.fingers.forEach(f=>{f.base.rotation.x=-k;f.tip.rotation.x=-k*t})};
 function poseFoot(spd,turn,push,E={}){
   const [gX,gZ,gH,bX,bZ,bH]=footAt||[footX,footZ,footH,x,z,h],g0=ground(gX,gZ),gc=Math.cos(gH),gs=Math.sin(gH),gd=(a,b)=>clamp(ground(gX+a*gc+b*gs,gZ-a*gs+b*gc)-g0,-.3,.3);
@@ -3950,7 +3992,7 @@ function poseFoot(spd,turn,push,E={}){
     q=V(-sd*(.05+.28*r*w),-Math.cos(al+be),-Math.sin(al+be)).normalize().multiplyScalar(l[8]).add(k);let ha=-(PI/2-al-be);
     if(goal){const m=P?1:rev,q2=q.clone().lerp(goal,m),d=q2.clone().sub(p),D=d.length(),mx=l[7]+l[8]-.006;if(D>mx)q2.copy(p).addScaledVector(d,mx/D);q=q2;k=ik(p,q,l[7],l[8],V(sd*.8,-.7,.35));ha=ha*(1-m)+(-.12)*m}
     set(l[2],p,k);set(l[3],k,q);l[4].position.copy(p);l[5].position.copy(k);l[6].position.copy(q);J[i]=[p,k,q.clone()];
-    const hold=P?(sd<0?1:.25):sd>0?rev:0;l[6].rotation.order='YXZ';l[6].rotation.set(sd>0&&!P?-clamp(pThr,0,1)*.75*rev:0,goal?-(gH-bH)*hold:0,0);hangHand(hi,ha);{const cu=.42+.75*r*w;curlHand(hi,cu+(.95-cu)*hold,.8)}});
+    const hold=P?(sd<0?1:.25):sd>0?rev:0;l[6].rotation.order='YXZ';l[6].rotation.set(sd>0&&!P?-clamp(pThr,0,1)*.95*rev:0,goal?-(gH-bH)*hold:0,0);hangHand(hi,ha);{const cu=.42+.75*r*w;curlHand(hi,cu+(.95-cu)*hold,.8)}});
 }
 function footPeers(d){// a pie: no se atraviesa a nadie, y una moto que te da te aparta
   footCars(d);const c=MP.peers.size?peerHit(footX,footZ,footH,ground(footX,footZ),0,.28):null;if(c){const q=c.pr.cur,pv=c.ped?0:c.pr.tgt.v||0,vn=-(Math.sin(q.h)*pv*c.nx+Math.cos(q.h)*pv*c.nz);footX+=c.nx*Math.min(c.pen,6*d);footZ+=c.nz*Math.min(c.pen,6*d);if(vn>.8){const j=Math.min(vn*.9,9);shX=c.nx*j;shZ=c.nz*j;if(bumpT<=0){bumpT=.4;camShake=Math.max(camShake,.12);if(au&&au.clunk)au.clunk()}}}
@@ -3963,8 +4005,11 @@ function footStep(d,I){
   const sIn=(K.a?1:0)-(K.d?1:0)+(I.turn||0);
   const runKey=!!K.shift||!!I.clutch||touchMode&&Math.hypot(fIn,sIn)>.75;
   footDist=Math.hypot(footX-x,footZ-z);
-  const extGas=(K.v&&footDist<2.5&&engineOn&&!pushing)?1:0;
-  thr+=(extGas-thr)*Math.min(1,d*14);
+  // V: se va al lado del acelerador y pone la mano; ahí, W (o V) va girando la muñeca poco a poco
+  if(K.v&&footDist<2.9&&engineOn&&!pushing&&!mnt&&!goMount)gasOn=true;
+  if(gasOn&&(!engineOn||pushing||mnt||goMount||footDist>3.4||Math.abs(sIn)>.4||fIn<-.3))gasOn=false;
+  const extGas=gasOn&&footRev>.6?Math.max(K.v?1:0,fIn>0?fIn:0):0;
+  thr+=clamp(extGas-thr,-4.5*d,1.5*d);pThr=thr;
   if(starterT>0){
     starterT=Math.max(0,starterT-d);
     rpm+=(1100-rpm)*Math.min(1,d*9);
@@ -3978,7 +4023,12 @@ function footStep(d,I){
     rpm+=(0-rpm)*Math.min(1,d*12);
   }
   prevThr=thr;
-  if(pushing){
+  {const k=mnt?mntStand(mnt.u):pushing?0:1;standK=mnt?k:standK+clamp(k-standK,-3.5*d,3.5*d);setStand(bike,standK)}
+  if(mnt){mnt.u=clamp(mnt.u+mnt.dir*d/(mnt.dir>0?2.15:1.95),0,1);
+    if(mnt.dir<0&&mnt.u<=0){mountRiderOnBike();ptk=phg=0;pose(0,0);say('EN MOTO');return}
+    root.position.set(x,ground(x,z,BLV),z);root.rotation.set(0,h,0);lean=mntLean(mnt.u);body.position.set(0,0,0);body.rotation.set(0,0,lean+(engineOn?Math.sin(performance.now()*.055)*.0015:0));if(bike.userData.steer)bike.userData.steer.rotation.y*=Math.exp(-6*d);
+    [footX,footZ]=mntSpot(x,z,h);footH=h;footV=footRev=footTurn=footAcc=footLook=0;footDist=MOFF;rider.position.set(footX,ground(footX,footZ),footZ);rider.rotation.set(0,footH,0);poseMount(mnt.u);msg='';if(mnt.dir>0&&mnt.u>=1){mnt=null;lean=.075;footWalkPhase=0}
+  }else if(pushing){
     footV+=clamp(fIn*(runKey?2.1:1.45)-footV,-2.6*d,1.7*d);if(!fIn&&Math.abs(footV)<.03)footV=0;const pushSpd=footV;
     if(Math.abs(fIn)>.05)h+=sIn*1.15*(fIn>=0?1:-1)*d;
     else h+=sIn*.35*d;
@@ -4004,14 +4054,15 @@ function footStep(d,I){
     poseFoot(footV,footTurn,true);
     msg='EMPUJANDO · P SOLTAR · F SUBIR';
   }else{
-    let tx=0,tz=0,want=0;const mag=Math.hypot(fIn,sIn),reach=extGas&&mag<.05;
+    let tx=0,tz=0,want=0;const reach=gasOn||goMount>0,mag=reach?0:Math.hypot(fIn,sIn);let near=0;
     if(mag>.05){
       const yaw=cam===0?Math.atan2(camRig.dir.x,camRig.dir.z)+(camRig.orbYaw||0):footH;// se anda hacia donde mira la cámara
       const sY=Math.sin(yaw),cY=Math.cos(yaw);tx=(-sY*fIn-cY*sIn)/mag;tz=(-cY*fIn+sY*sIn)/mag;want=(runKey?5.2:1.75)*Math.min(1,mag);
     }else if(reach){// para dar gas se arrima al manillar
-      const rx=Math.cos(h),rz=-Math.sin(h),sd=(footX-x)*rx+(footZ-z)*rz>0?1:-1,[gx,gz]=sideSpot(sd,1),dx=gx-footX,dz=gz-footZ,l=Math.hypot(dx,dz);
-      if(l>.05){tx=dx/l;tz=dz/l;want=Math.min(1.5,l*5)}revSide=sd}
-    const arrive=reach&&want<.5,ang=cam===0?arrive?h:want?Math.atan2(-tx,-tz):footH:footH,dh=Math.atan2(Math.sin(ang-footH),Math.cos(ang-footH)),step1=clamp(dh*9,-7.5,7.5)*d;
+      const g=bike.userData.grip||[.33,1.08,-.36],[dx,dz,l,end]=goMount?aroundBike(-MOFF,0):aroundBike(g[0]+.31,-g[2]-.27);
+      if(end&&l<.05)near=1;else{tx=dx/l;tz=dz/l;want=end?Math.min(2.3,l*5+.1):2.3}revSide=1;
+      if(goMount){goMount+=d;if(goMount>6||near&&Math.abs(Math.atan2(Math.sin(h-footH),Math.cos(h-footH)))<.12){goMount=0;mnt={u:1,dir:-1}}}}
+    const arrive=reach&&(near||want<.9),ang=arrive?h+(gasOn?.50:0):cam===0||reach?want?Math.atan2(-tx,-tz):footH:footH,dh=Math.atan2(Math.sin(ang-footH),Math.cos(ang-footH)),step1=clamp(dh*9,-7.5,7.5)*d;
     footH+=Math.abs(step1)>Math.abs(dh)?dh:step1;if(cam!==0&&!camRig.locked)footH+=(reach?0:sIn)*2.2*d;
     // arranca y frena con peso, y al girar traza una curva corta en vez de cambiar de golpe
     const v0=Math.abs(footV),slow=want&&cam===0&&!reach?want*(1-.55*sst(.6,2.4,Math.abs(dh))):want,nv=v0+clamp(slow-v0,-(9+v0)*d,(3.6+slow)*d);
@@ -4034,13 +4085,13 @@ function footStep(d,I){
     rider.rotation.set(0,footH,0);
     footDist=Math.hypot(footX-x,footZ-z);
     poseFoot(footV,footTurn,false,{rev:footRev,side:-revSide,acc:footAcc,look:footLook});
-    if(!extGas)msg=footDist<2.6?'F SUBIR · P EMPUJAR · V ACELERAR':'A PIE · WASD CAMINAR';
+    if(!extGas)msg=goMount?'':gasOn?'W ACELERAR · S SOLTAR EL GAS':footDist<2.6?'F SUBIR · P EMPUJAR · V ACELERAR':'A PIE · WASD CAMINAR';
   }
 }
 // reaparecer siempre en firme: si el punto cae en barro, se busca el tramo seco más cercano de la misma pista
 function firm(p){if(p[3])return p;const t=nearTrail(p[0],p[1]);if(!t||t.d>4||surf(p[0],p[1]).d<6.5||mudAmt(t.t,t.s)<.2)return p;const P=t.t.P;
   for(let o=4;o<400;o+=4)for(const s of [t.s-o,t.s+o]){const i=Math.floor(s/t.t.ds);if(i<1||i>P.length-3||[-6,0,6,12].some(e=>mudAmt(t.t,s+e)>.15))continue;const a=P[i],b=P[i+1];let H=Math.atan2(a.x-b.x,a.z-b.z);if(Math.cos(H-p[2])<0)H+=PI;return[a.x,a.z,H]}return p}
-function place(p){LV=BLV=p[3]?1:0;shX=shZ=bogT=mudSink=dig=vPv=airT=slideT=wSlip=0;vP=NaN;state='ride';doll=null;pushing=false;engineOn=true;neutral=false;starterT=0;bikeY=ground(p[0],p[1]);bikeVy=0;airborne=false;prevGy=bikeY;surfVy=0;revWalk=0;revPhase=0;inp=lv=ptk=phg=fPitch=fPitchV=camShake=scrapeT=tankSlap=wobPhase=wob=0;wasOffRoad=false;lastImp=null;bikeRB=null;ghostPeers();camRig.init=false;camRig.headP=camRig.headY=camRig.headR=0;camRig.lookYaw=camRig.lookPitch=0;
+function place(p){footReset();setStand(bike,standK=0);LV=BLV=p[3]?1:0;shX=shZ=bogT=mudSink=dig=vPv=airT=slideT=wSlip=0;vP=NaN;state='ride';doll=null;pushing=false;engineOn=true;neutral=false;starterT=0;bikeY=ground(p[0],p[1]);bikeVy=0;airborne=false;prevGy=bikeY;surfVy=0;revWalk=0;revPhase=0;inp=lv=ptk=phg=fPitch=fPitchV=camShake=scrapeT=tankSlap=wobPhase=wob=0;wasOffRoad=false;lastImp=null;bikeRB=null;ghostPeers();camRig.init=false;camRig.headP=camRig.headY=camRig.headR=0;camRig.lookYaw=camRig.lookPitch=0;
   if(rider.parent!==body){body.add(rider);rider.position.set(0,0,0);rider.quaternion.identity();rider.rotation.set(0,0,0);torso.quaternion.identity();head.quaternion.identity()}
   body.position.set(0,0,0);body.rotation.set(0,0,0);[x,z,h]=p;v=lean=leanV=leanG=crash=wh=wv=ax=0;gear=1;stall=false;if(window._dwlReady&&typeof bikeHL!=='undefined')bikeHL.intensity=[0,3.2,5.6][cfg.light]??4.8;
   root.rotation.order='YXZ';root.position.set(x,ground(x,z),z);root.rotation.set(0,h,0);root.updateMatrixWorld(true)}
@@ -5706,7 +5757,7 @@ function posePeer(pr,spd){
   const c=pr.cur,t=pr.tgt,src=rigOf(rider);if(!rigTmp)rigTmp=src.map(()=>({position:V(),quaternion:new T.Quaternion(),scale:V()}));
   rigCopy(src,rigTmp);const keep=[cam,bike,pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk,revPhase,footWalkPhase],j=J.slice();
   cam=0;bike=pr.bike;pThr=t.thr||0;pBrakeF=c.brk;pBrakeR=pClutch=pShiftT=0;revWalk=c.revWalk;revPhase=footWalkPhase=pr.walkPh;
-  try{if(t.foot){footAt=[c.fx,c.fz,c.fh,c.x,c.z,c.h];poseFoot(spd,pr.turn||0,!!t.push,{rev:pr.rev||0,side:pr.side||0})}else pose(c.tuck,c.hang);rigCopy(src,pr.rider.userData.rig.map((o,i)=>i?o:{position:V(),quaternion:new T.Quaternion(),scale:V()}))}
+  try{if(t.foot){footAt=[c.fx,c.fz,c.fh,c.x,c.z,c.h];if(pr.mn!==undefined)poseMount(pr.mn);else poseFoot(spd,pr.turn||0,!!t.push,{rev:pr.rev||0,side:pr.side||0})}else pose(c.tuck,c.hang);rigCopy(src,pr.rider.userData.rig.map((o,i)=>i?o:{position:V(),quaternion:new T.Quaternion(),scale:V()}))}
   finally{footAt=null;[cam,bike,pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk,revPhase,footWalkPhase]=keep;J.length=0;J.push(...j);rigCopy(rigTmp,src)}
 }
 // faro y piloto trasero: destello que solo se ve de frente (o por detrás), pegado a la moto, y haz sobre el suelo
@@ -5839,7 +5890,7 @@ const wrapH=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function mpTick(nowSec,dt){
   if(MP.on&&MP.ws&&MP.ws.readyState===1&&nowSec-MP.lastSend>.055){
     MP.lastSend=nowSec;
-    MP.ws.send(JSON.stringify({type:'state',bikeIdx,x:+x.toFixed(2),y:+root.position.y.toFixed(2),z:+z.toFixed(2),h:+wrapH(h).toFixed(3),lean:+(state==='ride'?leanV:lean).toFixed(3),wh:+wh.toFixed(3),v:+v.toFixed(1),gear,rpm:Math.round(rpm),steer:+(bike?.userData?.steer?.rotation?.y||0).toFixed(3),sus0:+sus[0].toFixed(3),sus1:+sus[1].toFixed(3),fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,foot:state==='foot',fx:+(state==='foot'?footX:x).toFixed(2),fz:+(state==='foot'?footZ:z).toFixed(2),fh:+wrapH(state==='foot'?footH:h).toFixed(3),push:state==='foot'&&pushing,tuck:+ptk.toFixed(2),hang:+phg.toFixed(2),thr:+thr.toFixed(2),brk:+fb.toFixed(2),light:engineOn&&(!window._dwlReady||cfg.light>0),revWalk:+revWalk.toFixed(2),horn:hornOn,hit:MP.hit}));
+    MP.ws.send(JSON.stringify({type:'state',bikeIdx,x:+x.toFixed(2),y:+root.position.y.toFixed(2),z:+z.toFixed(2),h:+wrapH(h).toFixed(3),lean:+(state==='ride'?leanV:lean).toFixed(3),wh:+wh.toFixed(3),v:+v.toFixed(1),gear,rpm:Math.round(rpm),steer:+(bike?.userData?.steer?.rotation?.y||0).toFixed(3),sus0:+sus[0].toFixed(3),sus1:+sus[1].toFixed(3),fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,foot:state==='foot',fx:+(state==='foot'?footX:x).toFixed(2),fz:+(state==='foot'?footZ:z).toFixed(2),fh:+wrapH(state==='foot'?footH:h).toFixed(3),push:state==='foot'&&pushing,mnt:state!=='foot'?-1:mnt?+mnt.u.toFixed(3):gasOn&&footRev>.3?2:-1,tuck:+ptk.toFixed(2),hang:+phg.toFixed(2),thr:+thr.toFixed(2),brk:+fb.toFixed(2),light:engineOn&&(!window._dwlReady||cfg.light>0),revWalk:+revWalk.toFixed(2),horn:hornOn,hit:MP.hit}));
   }
   const k=1-Math.exp(-12*Math.min(dt,.05));
   for(const pr of MP.peers.values()){
@@ -5869,15 +5920,18 @@ function mpTick(nowSec,dt){
     if(pr.rider){
       if(t.foot){
         if(pr.rider.parent!==S)S.add(pr.rider);
+        const mo=t.mnt>=0&&t.mnt<=1;if(mo){pr.mn=pr.mn===undefined?t.mnt:pr.mn+(t.mnt-pr.mn)*k;[c.fx,c.fz]=mntSpot(c.x,c.z,c.h);c.fh=c.h}else if(pr.mn!==undefined&&(pr.mn+=dt*.8)>=1)pr.mn=undefined;
+        pr.std=(pr.std||0)+((pr.mn!==undefined?mntStand(pr.mn):t.push?0:1)-(pr.std||0))*Math.min(1,dt*12);setStand(pr.bike,+pr.std.toFixed(3));
         const pfx=c.fx,pfz=c.fz;
-        c.fx+=((t.fx??t.x)-c.fx)*k;c.fz+=((t.fz??t.z)-c.fz)*k;
+        if(pr.mn===undefined){c.fx+=((t.fx??t.x)-c.fx)*k;c.fz+=((t.fz??t.z)-c.fz)*k}
         const stepD=Math.hypot(c.fx-pfx,c.fz-pfz);
-        {const fw=-(c.fx-pfx)*Math.sin(c.fh)-(c.fz-pfz)*Math.cos(c.fh)<-.3*stepD?-1:1;pr.walkPh+=paceRad(stepD/Math.max(dt,.004)*fw,dt);const rx=Math.cos(c.h),rz=-Math.sin(c.h),lx=(c.fx-c.x)*rx+(c.fz-c.z)*rz;pr.side=lx>0?-1:1;pr.rev=(pr.rev||0)+((!t.push&&t.thr>.25&&Math.hypot(c.fx-c.x,c.fz-c.z)<1?1:0)-(pr.rev||0))*Math.min(1,dt*7)}pr.spd=(pr.spd||0)+(stepD/Math.max(dt,.004)-(pr.spd||0))*Math.min(1,dt*9);
+        {const fw=-(c.fx-pfx)*Math.sin(c.fh)-(c.fz-pfz)*Math.cos(c.fh)<-.3*stepD?-1:1;pr.walkPh+=paceRad(stepD/Math.max(dt,.004)*fw,dt);const rx=Math.cos(c.h),rz=-Math.sin(c.h),lx=(c.fx-c.x)*rx+(c.fz-c.z)*rz;pr.side=lx>0?-1:1;pr.rev=(pr.rev||0)+((t.mnt===2||t.mnt===undefined&&!t.push&&t.thr>.25&&Math.hypot(c.fx-c.x,c.fz-c.z)<1?1:0)-(pr.rev||0))*Math.min(1,dt*7)}pr.spd=(pr.spd||0)+(stepD/Math.max(dt,.004)-(pr.spd||0))*Math.min(1,dt*9);
         const dfh=Math.atan2(Math.sin((t.fh??t.h)-c.fh),Math.cos((t.fh??t.h)-c.fh));c.fh+=dfh*k;pr.turn=(pr.turn||0)+(clamp(dfh*k/Math.max(dt,.004)/3,-1,1)*Math.min(1,pr.spd/2)-(pr.turn||0))*Math.min(1,dt*7);
         pr.rider.position.set(c.fx,ground(c.fx,c.fz),c.fz);pr.rider.rotation.set(0,c.fh,0);
         pr.tag.position.set(c.fx-c.x,ground(c.fx,c.fz)-c.y+2.05,c.fz-c.z);
         riderLod(pr.rider,Math.hypot(c.fx-C.position.x,c.fz-C.position.z)>18);posePeer(pr,pr.spd<.15?0:pr.spd);
       }else{
+        pr.mn=undefined;pr.std=0;setStand(pr.bike,0);
         if(pr.rider.parent!==pr.body){pr.body.add(pr.rider);pr.rider.position.set(0,0,0);pr.rider.rotation.set(0,0,0)}
         if(c.revWalk>.05)pr.walkPh+=Math.abs(c.v)*dt*4.0;
         pr.tag.position.set(0,t.fall?1.15:1.95,0);
