@@ -39,19 +39,19 @@ export default function App() {
     }
 
     // La primera visita carga antes de que el service worker tome el control, así que
-    // sus páginas no quedan guardadas. Se guardan aquí para poder jugar sin conexión.
-    navigator.serviceWorker.ready
-      .then(async () => {
-        const pages: [string, string][] = [
-          ['ruta-libre-pages', '/'],
-          ['ruta-libre-game-html', gameUrl],
-        ];
-        for (const [name, url] of pages) {
-          const cache = await caches.open(name);
-          if (!(await cache.match(url))) await cache.add(url);
-        }
-      })
-      .catch(() => {});
+    // sus páginas no quedan guardadas. Se guardan aquí, sin esperar a que termine la
+    // instalación, para poder jugar sin conexión en cuanto esté lista.
+    const savePages = async () => {
+      const pages: [string, string][] = [
+        ['ruta-libre-pages', '/'],
+        ['ruta-libre-game-html', gameUrl],
+      ];
+      for (const [name, url] of pages) {
+        const cache = await caches.open(name);
+        if (!(await cache.match(url))) await cache.add(url);
+      }
+    };
+    savePages().catch(() => {});
   }, [gameUrl]);
 
   return (
