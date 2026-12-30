@@ -26,6 +26,7 @@ interface PlayerState {
   name: string;
   room: string;
   color: string;
+  style: string;
   bikeIdx: number;
   x: number;
   y: number;
@@ -103,6 +104,11 @@ function cleanName(raw: unknown, id: string): string {
     .replace(/[<>&"'`]/g, '')
     .slice(0, 16);
   return s || `Piloto ${id}`;
+}
+
+// Colores elegidos: «moto,chaqueta,detalles,casco», cada uno vacío o #rrggbb.
+function cleanStyle(raw: unknown): string {
+  return typeof raw === 'string' && /^(#[0-9a-f]{6})?(,(#[0-9a-f]{6})?){3}$/i.test(raw) ? raw.toLowerCase() : ',,,';
 }
 
 function getRoom(roomId: string): Map<string, PlayerState> {
@@ -358,6 +364,7 @@ export class ErrorOverlay extends HTMLElement {}
           name,
           room: nextRoom,
           color,
+          style: cleanStyle(msg.style),
           bikeIdx,
           x: clamp(msg.x, -2700, 2700, 0),
           y: clamp(msg.y, -50, 500, 0),
@@ -392,6 +399,16 @@ export class ErrorOverlay extends HTMLElement {}
         const existing = Array.from(room.values()).filter((p) => p.id !== id);
         sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing});
         broadcastRoom(nextRoom, {type: 'player:joined', player: state}, ws);
+        return;
+      }
+
+      if (msg.type === 'style' && currentRoom) {
+        const player = rooms.get(currentRoom)?.get(id);
+        if (!player) return;
+        const style = cleanStyle(msg.style);
+        if (style === player.style) return;
+        player.style = style;
+        broadcastRoom(currentRoom, {type: 'player:style', id, style}, ws);
         return;
       }
 
