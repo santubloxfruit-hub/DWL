@@ -33,7 +33,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | A pie, dar gas con la mano | V, y luego W (S para soltar) | |
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
 | Bocina | H | Pulsar la palanca derecha |
-| Saludar con la mano izquierda | G | |
+| Saludo motero (V de paz, brazo izquierdo) | G | |
 | Mapa grande | M | |
 | Telemetría | T | |
 | Pausa y viaje rápido | Esc | Start |

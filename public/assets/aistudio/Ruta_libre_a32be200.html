@@ -3445,12 +3445,12 @@ function pose(tuck,hang){
     const q=leg
       ?V(...(bike.userData.peg?[s*bike.userData.peg[0],bike.userData.peg[1],bike.userData.peg[2]]:[s*.24,.4,.2])).lerp(V(s*.36,.07+Math.max(0,_rSw)*.11,.22-_rSw*.24),_rw)
       :V(...(bike.userData.grip?[s*bike.userData.grip[0],bike.userData.grip[1],bike.userData.grip[2]]:[s*.33,1.08,-.36])).sub(PIV).applyAxisAngle(AXIS,steerAng).add(PIV);
-    const wv=!leg&&s<0?pWave:0;if(wv>.001){const sw=Math.sin(performance.now()*.0085)*.075;q.lerp(cam===1?V(-.46+sw,p.y+.12,p.z-.42):V(-.50+sw,sy0+T0+.23,sz0-.22),wv)}// saludo: mano izquierda arriba, a la vista
+    const wv=!leg&&s<0?pWave:0;if(wv>.001){wvD.set(cam===1?-.36:-.93,cam===1?.02:-.40,cam===1?-.93:-.16).normalize();q.lerp(_wvP.copy(p).addScaledVector(wvD,l1+l2-.018),wv)}// saludo motero: brazo izquierdo estirado hacia fuera, con la V de paz
     // Codos recogidos hacia dentro al acoplarse en recta; un poco más abiertos al frenar o en curva
     const elbOut=isIn?1.15:clamp(.88-Math.max(0,tuckEff)*.34+brk*.16,.46,1.15);
     const pole=leg
       ?(isIn?V(s*(.28+kneeOpen*1.75),.18-kneeOpen*.46,-.62+kneeOpen*.24):V(s*.08,.34,-1))
-      :V(s*elbOut,isIn?-.65:(-.32-Math.max(0,tuckEff)*.28),.18);if(wv)pole.lerp(V(-.9,-.75,.25),wv);
+      :V(s*elbOut,isIn?-.65:(-.32-Math.max(0,tuckEff)*.28),.18);if(wv)pole.lerp(V(-.25,-1,.35),wv);
     const m=ik(p,q,l1,l2,pole);
     J[limbs.findIndex(x=>x[2]===u)]=[p,m,q];
     set(u,p,m);set(l,m,q);a.position.copy(p);j.position.copy(m);e.position.copy(q);
@@ -3458,7 +3458,9 @@ function pose(tuck,hang){
       // Alinear muñeca/mano con el manillar girado (rotación X gira el puño del gas!)
       e.rotation.order='YXZ';
       const twist=s>0?(-thA*.78):0; // muñeca derecha enrosca el acelerador
-      e.rotation.set(-.18+twist+wv*1.62,steerAng-s*.14,s*.08+wv*Math.sin(performance.now()*.0085)*.32);
+      e.rotation.set(-.18+twist,steerAng-s*.14,s*.08);
+      if(wv>.001){// dedos en la dirección del brazo, pulgar arriba y palma hacia delante
+        const zz=(cam===1?V(-.35,.60,-.72).normalize():wvD.clone()).negate(),xx=V(0,.45,.85).cross(zz).normalize();e.quaternion.slerp(_wvQ.setFromRotationMatrix(_wvM.makeBasis(xx,zz.clone().cross(xx),zz)),wv)}
       const hand=riderHands[s<0?0:1];
       if(hand){
         // Izquierda (s<0): embrague; Derecha (s>0): freno delantero + gas
@@ -3472,10 +3474,11 @@ function pose(tuck,hang){
             const reach=(fg.name==='index'||fg.name==='middle'||(s<0&&fg.name==='ring'))?pull:pull*.45;
             const curlBase=.88+thA*(s>0?.18:.08)-reach*.36;
             const curlTip=.96+thA*(s>0?.18:.08)-reach*.18;
-            fg.base.rotation.x=-clamp(curlBase,.22,1.25)*(1-wv*.88);
-            fg.tip.rotation.x=-clamp(curlTip,.30,1.35)*(1-wv*.88);
+            fg.base.rotation.x=-clamp(curlBase,.22,1.25);
+            fg.tip.rotation.x=-clamp(curlTip,.30,1.35);
           }
         });
+        if(s<0)peace(hand,wv);
       }
     } else {
       // Pies/botas: izquierda golpea palanca de cambios al cambiar; derecha pisa freno trasero
@@ -4002,6 +4005,8 @@ function aroundBike(S1,F1){const c=Math.cos(h),s=Math.sin(h),a=footX-x,b=footZ-z
   if(S0*T1<Math.min(.42,Math.abs(S1)-.05)){end=false;P=Math.abs(F0)>1.22?[T1*.80,g*1.42]:[(S0<0?-1:1)*Math.max(.80,Math.abs(S0)*.9),g*1.42]}
   const dS=P[0]-S0,dF=P[1]-F0,dx=dS*c-dF*s,dz=-dS*s-dF*c;return[dx,dz,Math.hypot(dx,dz),end]}
 function footReset(){mnt=null;gasOn=false;goMount=0}
+// signo de paz: índice y corazón estirados y separados, los otros dos cerrados y el pulgar sobre ellos
+const wvD=V(-1,0,0),_wvP=V(),_wvQ=new T.Quaternion(),_wvM=new T.Matrix4(),peace=(h,k)=>{if(!h||!h.fingers)return;const L=(o,a)=>o.rotation.x+=(a-o.rotation.x)*k;h.fingers.forEach(f=>{const n=f.name,u=n==='index'||n==='middle';if(u){f.base.rotation.y=(n==='index'?-.24:.20)*k;L(f.base,.03);L(f.tip,-.03)}else if(n==='thumb'){L(f.base,-1.0);L(f.tip,-.9)}else{L(f.base,-1.50);L(f.tip,-1.65)}})};
 const hangHand=(i,a)=>{const h=riderHands[i];if(h&&h.pivot)h.pivot.rotation.set(a,0,0)},curlHand=(i,k,t=.7)=>{const h=riderHands[i];if(h&&h.fingers)h.fingers.forEach(f=>{f.base.rotation.x=-k;f.tip.rotation.x=-k*t})};
 // el casco va fijo al torso, en el mismo sitio y con el mismo ángulo que lleva montado; solo el cuello gira un poco para mirar
 const HEADAT=V(0,.728,-.020),_hE=new T.Euler(-.22,0,0,'YXZ'),_hQ=new T.Quaternion();
@@ -4031,13 +4036,13 @@ function poseFoot(spd,turn,push,E={}){
   const cb=Math.cos(bH-gH),sb=Math.sin(bH-gH),U=bike&&bike.userData,bp=(X,Y,Z)=>{const ln=body.rotation.z||.05,Y0=ground(bX,bZ)-g0,xx=X-ln*Y,dx=bX-gX,dz=bZ-gZ;return V(dx*gc-dz*gs+xx*cb+Z*sb,Y+ln*X+Y0,dx*gs+dz*gc-xx*sb+Z*cb)},
     grip=sd=>{const g=U&&U.grip||[.33,1.08,-.36],pv=U&&U.piv||PIV0,ax=U&&U.axis||AXIS0,q=V(sd*g[0],g[1],g[2]).sub(pv).applyAxisAngle(ax,U&&U.steer?U.steer.rotation.y:0).add(pv);return bp(q.x,q.y+.015,q.z)};
   [[0,-1],[2,1]].forEach(([i,sd])=>{const l=limbs[i],hi=sd<0?0:1,p=at(sd*.203,.525,.021);let k,q;
-    const goal=P?(sd<0?grip(-1):bp(-.10,(U&&sitOf(bike)||[1])[0]+.02,.02)):rev>.02&&sd>0?grip(1):sd<0&&pWave>.001?V(-.40+Math.sin(performance.now()*.0085)*.085,hy+.86,-.20):null,wv=!P&&sd<0?pWave:0;
+    const goal=P?(sd<0?grip(-1):bp(-.10,(U&&sitOf(bike)||[1])[0]+.02,.02)):rev>.02&&sd>0?grip(1):sd<0&&pWave>.001?V(-.40,hy+.84,-.22):null,wv=!P&&sd<0?pWave:0;
     const sw=-sd*c1*-1*w*(1-P),al=(.05+r*.12)*w+.03+sw*(.36+.36*r)+(1-w)*Math.sin(t*.9+sd)*.015,be=.24+w*(.16+1.0*r)+Math.max(0,sw)*(.26-.10*r),ab=.12+.05*r-(1-w)*.01;
     k=V(sd*Math.sin(ab),-Math.cos(al)*Math.cos(ab),-Math.sin(al)).multiplyScalar(l[7]).add(p);
     q=V(-sd*(.05+.28*r*w),-Math.cos(al+be),-Math.sin(al+be)).normalize().multiplyScalar(l[8]).add(k);let ha=-(PI/2-al-be);
     if(goal){const m=P?1:wv||rev,q2=q.clone().lerp(goal,m),d=q2.clone().sub(p),D=d.length(),mx=l[7]+l[8]-.006;if(D>mx)q2.copy(p).addScaledVector(d,mx/D);q=q2;k=ik(p,q,l[7],l[8],V(sd*.8,-.7,.35));ha=ha*(1-m)+(wv?1.45:-.12)*m}
     set(l[2],p,k);set(l[3],k,q);l[4].position.copy(p);l[5].position.copy(k);l[6].position.copy(q);J[i]=[p,k,q.clone()];
-    const hold=P?(sd<0?1:.25):sd>0?rev:0;l[6].rotation.order='YXZ';l[6].rotation.set(sd>0&&!P?-clamp(pThr,0,1)*.95*rev:0,goal?-(gH-bH)*hold:0,0);hangHand(hi,ha);{const cu=.42+.75*r*w;curlHand(hi,wv?cu*(1-wv)+.06:cu+(.95-cu)*hold,.8)}});
+    const hold=P?(sd<0?1:.25):sd>0?rev:0;l[6].rotation.order='YXZ';l[6].rotation.set(sd>0&&!P?-clamp(pThr,0,1)*.95*rev:0,goal?-(gH-bH)*hold:0,0);hangHand(hi,ha);{const cu=.42+.75*r*w;curlHand(hi,cu+(.95-cu)*hold,.8);if(sd<0)peace(riderHands[hi],wv)}});
 }
 function footPeers(d){// a pie: no se atraviesa a nadie, y una moto que te da te aparta
   footCars(d);const c=MP.peers.size?peerHit(footX,footZ,footH,ground(footX,footZ),0,.28):null;if(c){const q=c.pr.cur,pv=c.ped?0:c.pr.tgt.v||0,vn=-(Math.sin(q.h)*pv*c.nx+Math.cos(q.h)*pv*c.nz);footX+=c.nx*Math.min(c.pen,6*d);footZ+=c.nz*Math.min(c.pen,6*d);if(vn>.8){const j=Math.min(vn*.9,9);shX=c.nx*j;shZ=c.nz*j;if(bumpT<=0){bumpT=.4;camShake=Math.max(camShake,.12);if(au&&au.clunk)au.clunk()}}}
