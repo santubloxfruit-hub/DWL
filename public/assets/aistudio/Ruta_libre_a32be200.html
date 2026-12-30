@@ -84,6 +84,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #tele{position:fixed;left:16px;top:58px;width:220px;height:150px;z-index:19;pointer-events:none}
 .ui-btn.ev{display:flex;justify-content:space-between;gap:8px}.ui-btn.ev[hidden]{display:none}.ui-btn.ev span{opacity:.7;font-variant-numeric:tabular-nums}
 @media (max-height:480px){#crono i{font-size:26px}#tele{width:176px;height:120px;top:50px}}
+.touch #tele{left:calc(env(safe-area-inset-left,0px) + 26px + clamp(84px,18vmin,128px))}
 .set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px}
 .set-row{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
 .set-row .lbl{display:flex;justify-content:space-between;align-items:center;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#dbe4ef}
@@ -133,6 +134,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .sty-sw .on{outline:2px solid #fff;outline-offset:1px}
 .sty-sw label{background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
 .sty-sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+/* pantallas bajas o estrechas: las motos en una fila que se desliza, para que se vean la moto y los colores */
+@media(max-height:560px),(max-width:700px){.bike-list{display:flex;overflow-x:auto;max-width:none;scrollbar-width:none;touch-action:pan-x;padding-bottom:2px}.bike-card{flex:0 0 136px}.gd-specs{display:none}.gar-title small{display:none}.gar-detail{padding:10px 12px;gap:8px;overflow-x:hidden}.gd-actions .ui-btn{padding-left:8px;padding-right:8px;flex:1 1 0;min-width:0;text-align:center;font-size:11px;letter-spacing:.02em}.bc-stats{gap:6px;font-size:10px;white-space:nowrap}}
+@media(max-width:560px){.touch #actionBar{bottom:calc(env(safe-area-inset-bottom,0px) + 190px);max-width:44vw}.gar-detail{box-sizing:border-box}.gar-bottom{flex-direction:column;align-items:stretch}.gar-detail,.bike-list{flex:0 0 auto;width:100%}}
+@media(max-height:560px) and (min-width:560px){#garagePanel{padding:10px 14px}.gar-bottom{flex-wrap:nowrap}.gar-detail{flex:0 0 252px;width:auto;max-height:calc(100vh - 74px);overflow-y:auto}}
 .sty-sw .orig{background:#10141c;color:#fff;font:800 9px/1 system-ui,sans-serif}
 
 /* Créditos & Salir */
@@ -277,7 +282,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-foot">Mundo abierto nocturno · 6 motocicletas · Físicas dinámicas reales</p>
+    <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
 
@@ -424,6 +429,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
       <h3>Tecnología</h3>
       <p>Modelos 3D «2025 Yamaha MT-09 SP V4» y «2023 Honda CRF1100L Africa Twin» de VTX_car (Sketchfab), licencia CC BY-NC-SA 4.0, modificados: piezas separadas y polígonos reducidos. Uso no comercial.</p>
       <p>Modelos 3D «<a href="https://sketchfab.com/3d-models/kawashaki-ninja-h2-73eebe213a3043d1a1eb277c8ce05b5f" target="_blank" rel="noopener">Kawashaki ninja H2</a>» de Jonrss y «<a href="https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9" target="_blank" rel="noopener">Z1000 2014</a>» de e-restrepo1114 (Sketchfab), licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modificados: piezas separadas, materiales y polígonos ajustados.</p>
+      <p>Piloto: «<a href="https://sketchfab.com/3d-models/motorcyclist-3dcc1ec7cb404f8d902f5677095cfd57" target="_blank" rel="noopener">Motorcyclist</a>» de BUY AND PRINT (Sketchfab, licencia Sketchfab Standard), con esqueleto y animaciones propios. Casco: «<a href="https://sketchfab.com/3d-models/racing-helmet-sc04tm-d6f200597f0f4c748a2f30f07a2793d8" target="_blank" rel="noopener">Racing Helmet - SC04™</a>» de SDC PERFORMANCE™ (Sketchfab, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>), adaptado.</p>
       <p>Renderizado PBR WebGL en tiempo real con Three.js, sombras suaves PCF, oclusión ambiental, mapeo de tonos ACES, cielo HDRI de Poly Haven (CC0), niebla volumétrica, mundo por chunks y mapas reales integrados.</p>
     </div>
     <div class="modal-foot">
@@ -4233,7 +4239,7 @@ function peerHit(X,Z,H,Y,L,R){// el contacto más hondo entre mi cápsula y las 
       let nx=n.x,nz=n.z,m=Math.hypot(nx,nz);if(n.l<0||m<1e-3){nx=X-cx;nz=Z-cz;m=Math.hypot(nx,nz)||1}if(!best||pen>best.pen)best={pr,ped,nx:nx/m,nz:nz/m,pen:Math.min(pen,.5),px:n.px,pz:n.pz}}
     if(!any)pr.ghost=false}
   return best}
-function ghostPeers(){if(!window._dwlReady)return;MP.inHit=MP.hit=null;for(const pr of MP.peers.values())pr.ghost=true;TRAF.ghost()}
+function ghostPeers(){if(!window._dwlReady)return;MP.inHit=MP.hit=null;for(const pr of MP.peers.values())pr.ghost=true;if(window._dwlTraf)window._dwlTraf.ghost()}
 function hitPeers(d,bvx,bvz){
   bumpT=Math.max(0,bumpT-d);if(!window._dwlReady||!MP.peers.size)return null;const nowS=performance.now()/1000;
   // aviso del otro jugador: él notó el golpe y yo aún no (la red nunca va exacta); así lo sufrimos los dos
@@ -4884,7 +4890,7 @@ addEventListener('pagehide',saveProgress);
 const PLACES=(()=>{
   const at=(a,f)=>{const i=a.length*f|0;return[a[i].x,a[i].z,Math.atan2(a[i].x-a[i+1].x,a[i].z-a[i+1].z)]};
   const c=lines[5].findIndex(q=>q.x>FLAT_PADS[0].x-FLAT_PADS[0].rx+12),a=lines[5][c],b=lines[5][c+1],[,g1,g2,m]=FLAT_PADS;
-  return[['Inicio',HOME],['Ciudad',[a.x,a.z+3,Math.atan2(a.x-b.x,a.z-b.z)]],['Gasolinera norte',[14,g1.z,-PI/2]],['Gasolinera sur',[g2.x,1062,PI]],['Café del mirador',[m.x+3,m.z,PI/2]],['Pista de pruebas',[TRACK.x+TRACK.nx*20,TRACK.z+TRACK.nz*20,Math.atan2(TRACK.nx,TRACK.nz)]],['Área de la cima',[REST[0].x+REST[0].nx*13,REST[0].z+REST[0].nz*13,Math.atan2(REST[0].nx,REST[0].nz)]],
+  return[['Inicio',HOME],['Ciudad',[a.x,a.z+3,Math.atan2(a.x-b.x,a.z-b.z)]],['Gasolinera norte',[14,g1.z,-PI/2]],['Gasolinera sur',[g2.x,1062,PI]],['Café del mirador',[m.x+3,m.z,PI/2]],['Pista de pruebas',[TRACK.x+TRACK.nx*20,TRACK.z+TRACK.nz*20,Math.atan2(TRACK.nx,TRACK.nz)]],['Área de la cima',[REST[0].x-REST[0].nx*10,REST[0].z-REST[0].nz*10,Math.atan2(REST[0].nx,REST[0].nz)]],
     ['Subnivel −1',[CITY.x-150,CITY.z+86.6,-PI/2]],['Autovía',at(lines[11],.5)],['Paso de las horquillas',at(lines[17],.03)],['Cima de las horquillas',at(lines[17],.60)],['Sierra del Dragón',at(lines[18],.05)],['Comarcal vieja',at(lines[19],.1)],['Vía de hormigón',at(lines[20],.1)],['Carretera roja',at(lines[21],.1)],...TRAILS.map(t=>[t.n[0]+t.n.slice(1).toLowerCase(),at(t.P,16/t.P.length)])];
 })();
 function travel(p){safe=firm([...p]);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say('');pause(false);saveProgress()}
@@ -5256,6 +5262,7 @@ const TRAF=(()=>{
 function hitCars(d,bvx,bvz){const c=!LV&&window._dwlReady&&TRAF.act.length?TRAF.touch(x,z,h,root.position.y,bikeL(bikeIdx),.27):null;if(!c)return null;const q=c.c,vn=-((bvx+Math.sin(q.h)*q.v)*c.nx+(bvz+Math.cos(q.h)*q.v)*c.nz),push=Math.min(c.pen,5*d),w=hit(x+c.nx*push,z+c.nz*push,.3);if(!w){x+=c.nx*push;z+=c.nz*push}
   if(vn<=.05)return null;q.f=Math.min(q.f,.2);q.v*=.3;return peerImpact(d,{car:1,name:'UN VEHÍCULO',tgt:{}},false,c.nx,c.nz,vn,c.px,c.pz,bvx,bvz)}
 function footCars(d){const c=!LV&&cfg.traf?TRAF.touch(footX,footZ,0,ground(footX,footZ),0,.3):null;if(!c)return;footX+=c.nx*Math.min(c.pen,6*d);footZ+=c.nz*Math.min(c.pen,6*d);const vn=-(Math.sin(c.c.h)*c.c.v*c.nx+Math.cos(c.c.h)*c.c.v*c.nz);if(vn>.8){const j=Math.min(vn*.8,8);shX=c.nx*j;shZ=c.nz*j;c.c.f=Math.min(c.c.f,.15);if(bumpT<=0){bumpT=.4;camShake=Math.max(camShake,.14);if(au&&au.clunk)au.clunk()}}}
+window._dwlTraf=TRAF;TRAF.ghost();
 function loop(t){
   const nowSec=t*.001,d=Math.min((t-last)/1000||0,.05);adaptRes(t-last);last=t;if(!paused&&!away)weather(d);frame++;const I=away?null:pad();const DT=1/120;if(away)acc=0;
   if(!paused&&!away){acc+=d;while(acc>=DT){prev.p.copy(root.position);prev.q.copy(root.quaternion);step(DT,I);LFS.step(DT);acc-=DT}}
@@ -5635,12 +5642,12 @@ function mpTick(nowSec,dt){
         const dfh=Math.atan2(Math.sin((t.fh??t.h)-c.fh),Math.cos((t.fh??t.h)-c.fh));c.fh+=dfh*k;
         pr.rider.position.set(c.fx,ground(c.fx,c.fz),c.fz);pr.rider.rotation.set(0,c.fh,0);
         pr.tag.position.set(c.fx-c.x,ground(c.fx,c.fz)-c.y+2.05,c.fz-c.z);
-        riderLod(pr.rider,Math.hypot(c.fx-C.position.x,c.fz-C.position.z)>26);posePeer(pr,pr.spd<.15?0:pr.spd);
+        riderLod(pr.rider,Math.hypot(c.fx-C.position.x,c.fz-C.position.z)>18);posePeer(pr,pr.spd<.15?0:pr.spd);
       }else{
         if(pr.rider.parent!==pr.body){pr.body.add(pr.rider);pr.rider.position.set(0,0,0);pr.rider.rotation.set(0,0,0)}
         if(c.revWalk>.05)pr.walkPh+=Math.abs(c.v)*dt*4.0;
         pr.tag.position.set(0,t.fall?1.15:1.95,0);
-        riderLod(pr.rider,Math.hypot(c.x-C.position.x,c.z-C.position.z)>26);posePeer(pr,0);
+        riderLod(pr.rider,Math.hypot(c.x-C.position.x,c.z-C.position.z)>18);posePeer(pr,0);
       }
     }
     const U=pr.bike?.userData;

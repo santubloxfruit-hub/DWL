@@ -33,6 +33,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
 | Bocina | H | Pulsar la palanca derecha |
 | Mapa grande | M | |
+| Telemetría | T | |
 | Pausa y viaje rápido | Esc | Start |
 
 En pantallas táctiles los botones aparecen solos.
@@ -43,7 +44,11 @@ En pantallas táctiles los botones aparecen solos.
 - **Clima** (Ajustes): automático, seco o lluvia. En automático puede caer un chubasco de unos 4 minutos cada 14; al escampar quedan charcos, que tardan unos 4 minutos en secarse.
 - **Charcos**: el asfalto mojado agarra casi como el seco. Donde se resbala es en los charcos, y son los mismos que se ven.
 - **Inclinación**: cuanto más gas, más se tumba la moto en la curva, hasta el límite en que rozaría el chasis de cada modelo.
-- **Color**: las partes blancas del mono llevan el color del nombre de cada jugador.
+- **Colores**: en Motocicletas se elige el color de cada moto, la chaqueta, los detalles y el casco. Se guardan en el navegador y los ven los demás jugadores. Sin elegir, los detalles llevan el color del nombre.
+- **Tráfico** (Ajustes): apagado, normal o denso. Los coches van por su carril, frenan, ceden el paso y llevan luces; un golpe fuerte te tira. Se retiran durante las pruebas contra el crono.
+- **Pruebas contra el crono** (Pausa): siete recorridos con parciales, récord y fantasma de tu mejor vuelta.
+- **Taller** (Pausa): neumáticos, suspensión, desarrollo y reparto de frenada de cada moto.
+- **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
 - **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. El punto seguro (R) siempre está en suelo firme.
 - **Resolución automática** (Ajustes): si el equipo baja de 50 FPS, el juego reduce el antialiasing, la oclusión ambiental y la resolución interna (nunca por debajo del 75 %); los recupera cuando sobra margen.
@@ -55,6 +60,7 @@ En pantallas táctiles los botones aparecen solos.
 - `public/assets/aistudio/mt09_sp.bin` y `africa_twin.bin`: modelos de [VTX_car](https://sketchfab.com/VTX_car) modificados, licencia CC BY-NC-SA 4.0 (uso no comercial, con crédito al autor).
 - `public/assets/aistudio/ninja_h2.bin`: «[Kawashaki ninja H2](https://sketchfab.com/3d-models/kawashaki-ninja-h2-73eebe213a3043d1a1eb277c8ce05b5f)» de Jonrss, modificado, CC BY 4.0.
 - `public/assets/aistudio/z1000.bin`: «[Z1000 2014](https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9)» de e-restrepo1114, modificado, CC BY 4.0.
+- `public/assets/aistudio/rider.bin`: piloto a partir de «[Motorcyclist](https://sketchfab.com/3d-models/motorcyclist-3dcc1ec7cb404f8d902f5677095cfd57)» de BUY AND PRINT (licencia Sketchfab Standard) y casco «[Racing Helmet - SC04™](https://sketchfab.com/3d-models/racing-helmet-sc04tm-d6f200597f0f4c748a2f30f07a2793d8)» de SDC PERFORMANCE™ (CC BY-NC-ND 4.0), ambos adaptados.
 - `server.ts`: servidor web y salas multijugador (`/ws`).
 - `src/`: página contenedora e instalación como app.
 - `electron/`: versión de Windows. Usa el servidor multijugador indicado en `DEFAULT_REMOTE_WS`, dentro del HTML del juego.
