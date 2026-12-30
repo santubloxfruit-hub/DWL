@@ -2895,7 +2895,7 @@ const EXT={
   te:{g:1.26,n:.56,po:1.7,fl:2,fk:1.2,al:.84,op:.84,lp:.84,pi:1.55,fb:1.18,da:.94,no:1.05,ta:1.38,rf:.68,rg:[2.2,.9,.8],eq:[7,280,5,.9,-1]},
   ar:{g:1.20,n:.8,po:1.35,fl:2,fk:1,al:.86,op:.88,lp:1.32,pi:.80,fb:1.18,da:.72,no:.9,ta:.92,rf:1.0,rg:[.55,1.0,2.7],eq:[-3.5,3200,6,1.2,3.5]}};
 const EXB=[
-  [['ak','Tipo Akrapovič','Grave y redondo, cola de carbono'],['te','Tipo Termignoni','Muy profundo, llama violeta'],['sc','Tipo SC-Project corto','Seco y rabioso, llama azul']],
+  [['ak','Tipo Akrapovič','Grave y redondo, titanio'],['te','Tipo Termignoni','Muy profundo, llama violeta'],['sc','Tipo SC-Project corto','Seco y rabioso, llama azul']],
   [['sc','Tipo SC-Project corto','Aúlla y petardea, llama azul'],['ak','Tipo Akrapovič titanio','Ronco y lleno'],['au','Tipo Austin Racing','Casi libre, llamaradas azules']],
   [['yo','Tipo Yoshimura oval','Medios rasgados de cuatro en línea'],['au','Tipo Austin Racing','Casi libre, llamaradas azules'],['ar','Tipo Arrow','Limpio y agudo, llama violeta']],
   [['ar','Tipo Arrow de carreras','Limpio y agudo, llama violeta'],['sc','Tipo SC-Project corto','Chillido de pista, llama azul'],['yo','Tipo Yoshimura oval','Medios rasgados']],
@@ -2916,7 +2916,7 @@ const canM={},canOf=(()=>{const m=(k,c,a,b)=>canM[k]||(canM[k]=(()=>{const q=std
     ar:()=>[[C(.030,.048,.05,-.265),Bl()],[C(.048,.048,.20,-.14),Bk()],[R(.048,.004,-.04),Ti()],[C(.048,.036,.05,-.015),Ti()],[O(.030,.03,.02),Bl()],[D(.028,.02),In()]]};
   return k=>H[k]||(H[k]=mk[k]())})();
 // monta el escape elegido en una moto (propia o ajena): silenciador y color de la llama
-function setExh(g,i,x){x|=0;const f=g&&g.userData.flames;if(!f||f.exI===x&&f.can)return;f.exI=x;const T0=exT(i,x);f.look=T0;f.tint(T0.fl);if(!f.can){f.can=new T.Group();f.grp.add(f.can)}f.can.clear();if(x)for(const [G,M] of canOf(exK(i,x))){toonify(M);if(!G.attributes.aHt){const A=G.attributes.position,H=new Float32Array(A.count);for(let q=0;q<A.count;q++)H[q]=.66+.2*sst(-.08,0,A.getZ(q));G.setAttribute('aHt',new T.BufferAttribute(H,1))}const o=new T.Mesh(G,M);o.castShadow=true;o.userData.std=1;f.can.add(o)}}
+function setExh(g,i,x){x|=0;const f=g&&g.userData.flames;if(!f||f.exI===x&&f.can)return;f.exI=x;const T0=exT(i,x);f.look=T0;f.tint(T0.fl);if(!f.can){f.can=new T.Group();f.grp.add(f.can)}f.can.clear();if(x)for(const [G,M] of canOf(exK(i,x))){toonify(M);if(!G.attributes.aHt){const A=G.attributes.position,H=new Float32Array(A.count);if(M!==canM.in)for(let q=0;q<A.count;q++)H[q]=.66+.2*sst(-.08,0,A.getZ(q));G.setAttribute('aHt',new T.BufferAttribute(H,1))}const o=new T.Mesh(G,M);o.castShadow=true;o.userData.std=1;f.can.add(o)}}
 // --- Sistema ligero de fuego de escape: Pool de Billboard Flipbook 4x4 (16 frames) + Chispas (2 draw calls, SIN PointLight ni conos HDR!) ---
 const _fbAssets=(()=>{
   // 1) Atlas Flipbook 4x4 procedural (256x256, 16 frames suaves de fuego orgánico); uno naranja y otro azul
@@ -3694,7 +3694,7 @@ function heatGeo(g,b){if(g._htD)return;g._htD=1;const L=HTP[BIKES.indexOf(b)],U=
     if(!any)return;const H=new Float32Array(n);for(let i=0;i<n;i++)if(B.get(f(i)).ok){const z=X[i*3+2];H[i]=1-.40*clamp((z+.1)/.6,0,1)+.24*sst(zt-.11,zt-.01,z)}G.setAttribute('aHt',new T.BufferAttribute(H,1))})}
 // el escape se calienta en el corte y cerca del límite; se enfría solo, antes con aire y lluvia
 const bikeHt=new Float32Array(8);function heatStep(k,rN,q,s,d){const up=rN>.975&&q>.5?.16:rN>.80?.075*(rN-.80)/.175*q:0;return clamp(k+(up-(.05+s*.0007+rain*.03)*(.28+k))*d,0,1)}
-const DIRTU={value:[...Array(6)].map(()=>new T.Vector4(1e6,0,0,0))},DIRT_V='attribute float aHt;varying vec3 vDL;varying float vDk,vDm,vDh,vHt;uniform vec4 uDB[6];uniform float uHT[6];\n',DIRT_F=`varying vec3 vDL;varying float vDk,vDm,vDh,vHt;uniform vec2 uHTt;
+const DIRTU={value:[...Array(6)].map(()=>new T.Vector4(1e6,0,0,0))},DIRT_V='attribute float aHt;varying vec3 vDL;varying float vDk,vDm,vDh,vHt,vTi;uniform vec4 uDB[6];uniform float uHT[6];\n',DIRT_F=`varying vec3 vDL;varying float vDk,vDm,vDh,vHt,vTi;uniform vec2 uHTt;
 float dh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float dn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(dh3(i),dh3(i+vec3(1,0,0)),f.x),mix(dh3(i+vec3(0,1,0)),dh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh3(i+vec3(0,0,1)),dh3(i+vec3(1,0,1)),f.x),mix(dh3(i+vec3(0,1,1)),dh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
@@ -3709,10 +3709,15 @@ function dirtSync(){const B=DIRTU.value,put=(i,X,Y,Z,o)=>B[i].set(X,Y,Z,dirtCode
 function toonify(m){if(m._tn||m.isMeshStandardMaterial!==true)return;m._tn=1;m._m0=[m.metalness,m.roughness];const prev=m.onBeforeCompile,key=m.customProgramCacheKey,k0=key?key.call(m):'';m.metalness=Math.min(m.metalness,.30);m.roughness=Math.max(m.roughness,.36);m.envMapIntensity=Math.min(m.envMapIntensity,.42);if(m.normalScale)m.normalScale.multiplyScalar(.35);
   m.onBeforeCompile=function(s,rr){if(prev)prev.call(this,s,rr);
     if(!m.transparent){s.uniforms.uDB=DIRTU;s.uniforms.uHT=HTU;s.uniforms.uHTt=HTT;s.vertexShader=DIRT_V+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-{vec3 dW=(modelMatrix*vec4(transformed,1.)).xyz;vDL=transformed;vDk=0.;vDm=0.;vDh=0.;vHt=0.;for(int i=0;i<6;i++){vec3 e=dW-uDB[i].xyz;if(dot(e.xz,e.xz)<2.7){float t=floor(uDB[i].w/10.);vDm=t/9.;vDk=uDB[i].w-t*10.;vDh=e.y;if(aHt>0.)vHt=clamp(uHT[i]*1.12-(1.-aHt)*1.2,0.,1.);}}}`);
-      s.fragmentShader=DIRT_F+s.fragmentShader.replace('#include <roughnessmap_fragment>',`if(vDk>.012){float n=dn3(vDL*11.)*.55+dn3(vDL*34.)*.30+dn3(vDL*90.)*.15,low=1.-smoothstep(.12,1.10,vDh),c=smoothstep(.0,.22,vDk*(.36+low*.78)-n*.92);
+{vec3 dW=(modelMatrix*vec4(transformed,1.)).xyz;vDL=transformed;vTi=aHt;vDk=0.;vDm=0.;vDh=0.;vHt=0.;for(int i=0;i<6;i++){vec3 e=dW-uDB[i].xyz;if(dot(e.xz,e.xz)<2.7){float t=floor(uDB[i].w/10.);vDm=t/9.;vDk=uDB[i].w-t*10.;vDh=e.y;if(aHt>0.)vHt=clamp(uHT[i]*1.12-(1.-aHt)*1.2,0.,1.);}}}`);
+      s.fragmentShader=DIRT_F+s.fragmentShader.replace('#include <roughnessmap_fragment>',`if(vTi>.05){// todo el escape es de titanio: gris cálido cepillado que vira a dorado, violeta y azul cerca del motor
+float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),n=dn3(vDL*9.),b=dn3(vDL*vec3(160.,160.,14.)),k=clamp((vTi-.60)/.40+(n-.5)*.34,0.,1.);
+vec3 T=mix(vec3(.36,.335,.30),vec3(.46,.31,.13),smoothstep(.10,.38,k));T=mix(T,vec3(.27,.13,.30),smoothstep(.40,.62,k));T=mix(T,vec3(.10,.20,.42),smoothstep(.62,.88,k));
+diffuseColor.rgb=mix(vec3(.36,.335,.30),T,.72)*(.86+.24*b)*(.80+.20*smoothstep(.002,.03,l));}
+if(vDk>.012){float n=dn3(vDL*11.)*.55+dn3(vDL*34.)*.30+dn3(vDL*90.)*.15,low=1.-smoothstep(.12,1.10,vDh),c=smoothstep(.0,.22,vDk*(.36+low*.78)-n*.92);
 diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.086,.062,.040),vec3(.036,.022,.012),vDm)*(.62+.7*n),c*.90);}
-#include <roughnessmap_fragment>`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+#include <roughnessmap_fragment>`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+if(vTi>.05){metalnessFactor=.42;roughnessFactor=.34;}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(vHt>.004){float n=dn3(vDL*26.+vec3(0.,uHTt.x*.35,uHTt.x*.8))*.65+dn3(vDL*70.-vec3(0.,uHTt.x*.5,0.))*.35,t=clamp(vHt*(.56+.80*n+.05*sin(uHTt.x*5.+vDL.z*9.)),0.,1.15);
 diffuseColor.rgb*=1.-.88*smoothstep(0.,.45,t);totalEmissiveRadiance+=uHTt.y*(vec3(.42,.012,.001)*smoothstep(0.,.34,t)+vec3(.85,.085,.001)*smoothstep(.26,.72,t)+vec3(.9,.42,.008)*smoothstep(.80,1.12,t));}`)}
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>',TOON_PARS).replace('#include <roughnessmap_fragment>',`{float a=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),g=dot(diffuseColor.rgb,vec3(.3,.59,.11));float e=pow(max(a,.0001),.45)*7.,q=pow((floor(e)+smoothstep(.40,.60,fract(e)))/7.,2.22);diffuseColor.rgb=clamp(mix(vec3(g),diffuseColor.rgb,1.18),0.,1.)*clamp(max(q,.006)/max(a,.0001),.4,1.7);}
