@@ -218,19 +218,131 @@ function broadcastRoom(roomId: string, payload: unknown, exceptWs?: WebSocket): 
   }
 }
 
+function broadcastAll(payload: unknown): void {
+  const raw = JSON.stringify(payload);
+  for (const [ws] of clients) {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(raw);
+    }
+  }
+}
+
 // Carreras: dos circuitos (1 km de autovía y una vuelta al autódromo), cada uno con su círculo.
 // El primero que entra en un círculo abre su sala de 30 s y los demás se suman. Al salir la
 // parrilla la sala queda vacía y la siguiente persona abre otra.
 const RACE_WAIT = 30000;
 const TRACKS = ['km', 'pista'] as const;
 type Track = (typeof TRACKS)[number];
+const TRACK_BOUNDS: Record<Track, [number, number]> = {
+  km: [5, 300],
+  pista: [20, 600],
+};
+const LEADERBOARD_LIMIT = 10;
+const RECORDS_FILE = path.resolve(__dirname, 'records.json');
+
+interface RecordEntry {
+  name: string;
+  bikeIdx: number;
+  t: number;
+  at: number;
+}
+type RecordsMap = Record<Track, RecordEntry[]>;
+
+function isValidTrack(raw: unknown): raw is Track {
+  return raw === 'km' || raw === 'pista';
+}
+
+function sanitizeRecordEntry(raw: unknown, track: Track): RecordEntry | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const [minT, maxT] = TRACK_BOUNDS[track];
+  if (typeof o.t !== 'number' || !Number.isFinite(o.t) || o.t < minT || o.t > maxT) return null;
+  const name = cleanName(o.name, 'Piloto');
+  const bikeIdx = Math.round(clamp(o.bikeIdx, 0, 7, 0));
+  const at = typeof o.at === 'number' && Number.isFinite(o.at) && o.at > 0 ? Math.round(o.at) : Date.now();
+  return {name, bikeIdx, t: Math.round(o.t * 1000) / 1000, at};
+}
+
+function loadRecords(): RecordsMap {
+  const empty: RecordsMap = {km: [], pista: []};
+  try {
+    if (!fs.existsSync(RECORDS_FILE)) return empty;
+    const parsed = JSON.parse(fs.readFileSync(RECORDS_FILE, 'utf8')) as Partial<Record<Track, unknown>>;
+    for (const track of TRACKS) {
+      const list = Array.isArray(parsed?.[track]) ? (parsed[track] as unknown[]) : [];
+      empty[track] = list
+        .map((item) => sanitizeRecordEntry(item, track))
+        .filter((e): e is RecordEntry => e !== null)
+        .sort((a, b) => a.t - b.t)
+        .slice(0, LEADERBOARD_LIMIT);
+    }
+  } catch {
+    return {km: [], pista: []};
+  }
+  return empty;
+}
+
+const records: RecordsMap = loadRecords();
+let recordsSaveChain = Promise.resolve();
+
+function saveRecords(): void {
+  const data = JSON.stringify(records, null, 2);
+  recordsSaveChain = recordsSaveChain
+    .then(async () => {
+      const tmp = `${RECORDS_FILE}.tmp`;
+      await fs.promises.writeFile(tmp, data, 'utf8');
+      await fs.promises.rename(tmp, RECORDS_FILE);
+    })
+    .catch(() => {
+      // If disk is read-only, keep records safely in memory.
+    });
+}
+
+function recordsSnapshot(): RecordsMap {
+  return {
+    km: records.km.map((e) => ({...e})),
+    pista: records.pista.map((e) => ({...e})),
+  };
+}
+
+function submitRecord(track: Track, rawName: unknown, rawBikeIdx: unknown, rawT: unknown): {updated: boolean; rank: number} {
+  const [minT, maxT] = TRACK_BOUNDS[track];
+  if (typeof rawT !== 'number' || !Number.isFinite(rawT) || rawT < minT || rawT > maxT) {
+    return {updated: false, rank: -1};
+  }
+  const t = Math.round(rawT * 1000) / 1000;
+  const name = cleanName(rawName, 'Piloto');
+  const bikeIdx = Math.round(clamp(rawBikeIdx, 0, 7, 0));
+  const key = name.toLowerCase();
+  const list = records[track];
+  const existingIdx = list.findIndex((e) => e.name.toLowerCase() === key);
+  let updated = false;
+  if (existingIdx >= 0) {
+    if (t < list[existingIdx].t) {
+      list[existingIdx] = {name, bikeIdx, t, at: Date.now()};
+      updated = true;
+    }
+  } else {
+    list.push({name, bikeIdx, t, at: Date.now()});
+    updated = true;
+  }
+  if (!updated) return {updated: false, rank: existingIdx + 1};
+  list.sort((a, b) => a.t - b.t || a.at - b.at);
+  if (list.length > LEADERBOARD_LIMIT) list.length = LEADERBOARD_LIMIT;
+  const rank = list.findIndex((e) => e.name.toLowerCase() === key) + 1;
+  if (rank === 0) return {updated: false, rank: -1};
+  saveRecords();
+  broadcastAll({type: 'race:records', records: recordsSnapshot()});
+  return {updated: true, rank};
+}
+
 interface Lobby {
   ids: string[];
   startAt: number;
   timer: NodeJS.Timeout;
 }
 const lobbies = new Map<string, Lobby>();
-const races = new Map<string, {room: string; ids: string[]; done: Set<string>}>();
+const races = new Map<string, {room: string; track: Track; ids: string[]; done: Set<string>}>();
 let nextRace = 1;
 const lobbyKey = (roomId: string, track: Track) => `${track}|${roomId}`;
 
@@ -249,7 +361,7 @@ function startRace(roomId: string, track: Track): void {
   if (!l) return;
   lobbies.delete(lobbyKey(roomId, track));
   const race = `r${nextRace++}`;
-  races.set(race, {room: roomId, ids: l.ids, done: new Set()});
+  races.set(race, {room: roomId, track, ids: l.ids, done: new Set()});
   setTimeout(() => races.delete(race), 600000).unref();
   broadcastRoom(roomId, {type: 'race:go', race, track, ids: l.ids, tree: 3 + Math.random() * 1.6});
   broadcastRoom(roomId, lobbyMsg(roomId, track));
@@ -322,6 +434,35 @@ async function startServer() {
     let players = 0;
     for (const room of rooms.values()) players += room.size;
     res.json({rooms: rooms.size, totalPlayers: players});
+  });
+
+  const recordRate = new Map<string, {start: number; count: number}>();
+  app.get('/api/records', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(recordsSnapshot());
+  });
+  app.post('/api/records', (req, res) => {
+    const ip = req.ip || 'unknown';
+    const now = Date.now();
+    const bucket = recordRate.get(ip);
+    if (!bucket || now - bucket.start > 60000) {
+      recordRate.set(ip, {start: now, count: 1});
+    } else if (++bucket.count > 20) {
+      res.status(429).json({ok: false, error: 'too_many_requests'});
+      return;
+    }
+    const body = req.body as Record<string, unknown> | undefined;
+    if (!body || !isValidTrack(body.track)) {
+      res.status(400).json({ok: false, error: 'invalid_track'});
+      return;
+    }
+    const [minT, maxT] = TRACK_BOUNDS[body.track];
+    if (typeof body.t !== 'number' || !Number.isFinite(body.t) || body.t < minT || body.t > maxT) {
+      res.status(400).json({ok: false, error: 'invalid_time'});
+      return;
+    }
+    const result = submitRecord(body.track, body.name, body.bikeIdx, body.t);
+    res.json({ok: true, ...result, records: recordsSnapshot()});
   });
 
   if (!isProd) {
@@ -571,13 +712,14 @@ export class ErrorOverlay extends HTMLElement {}
 
         const existing = Array.from(room.values()).filter((p) => p.id !== id);
         const traf = Array.from(trafMirrors.get(nextRoom) ?? []);
-        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing, now: Date.now(), traf});
+        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing, now: Date.now(), traf, records: recordsSnapshot()});
         broadcastRoom(nextRoom, {type: 'player:joined', player: state}, ws);
         return;
       }
 
       if (currentRoom && typeof msg.type === 'string' && msg.type.startsWith('race:')) {
-        if (!rooms.get(currentRoom)?.has(id)) return;
+        const player = rooms.get(currentRoom)?.get(id);
+        if (!player) return;
         if (msg.type === 'race:join') joinRace(currentRoom, id, msg.track === 'pista' ? 'pista' : 'km');
         else if (msg.type === 'race:leave') leaveRace(currentRoom, id);
         else if (msg.type === 'race:fin') {
@@ -586,6 +728,9 @@ export class ErrorOverlay extends HTMLElement {}
           if (!r || r.room !== currentRoom || !r.ids.includes(id) || r.done.has(id) || t <= 0) return;
           r.done.add(id);
           broadcastRoom(currentRoom, {type: 'race:fin', race: msg.race, id, t}, ws);
+          submitRecord(r.track, player.name, player.bikeIdx, t);
+        } else if (msg.type === 'race:record' && isValidTrack(msg.track)) {
+          submitRecord(msg.track, player.name, msg.bikeIdx ?? player.bikeIdx, msg.t);
         }
         return;
       }
