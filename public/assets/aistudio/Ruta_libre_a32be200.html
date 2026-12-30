@@ -5255,7 +5255,7 @@ const expo=sh(`uniform sampler2D t,P;uniform float uA,uN;void main(){float s=0.,
   float x=clamp(exp2((-2.45-s/w)*.30),.84,mix(1.34,1.,uN)),p=texture2D(P,vec2(.5)).r;gl_FragColor=vec4(p>.5&&p<2.?mix(p,x,uA):x,0.,0.,1.);}`,{t:U(),P:U(),uA:{value:1},uN:DAYU.uNight});
 const out=sh(`uniform sampler2D t,B,Ry,E;uniform vec2 px;uniform float bl,vis,uMB,uTurn,uExp,uRy,uDay,uDusk,uOver;
 // revelado de cámara: curva logarítmica (AgX) que apaga el color hacia el blanco en vez de quemarlo; antes, los verdes y amarillos puros bajan a tonos de hierba y pintura reales
-vec3 film(vec3 x){x=max(x,vec3(0.));float hi=max(x.r,x.b),G=max(0.,x.g-hi);x+=G*vec3(.24,-.20,.07);float Y=max(0.,min(x.r,x.g)-x.b)*smoothstep(.45,.95,1.-x.b/max(max(x.r,x.g),1e-4));x+=Y*vec3(-.10,-.13,.16);x.g+=max(0.,x.b-max(x.r,x.g))*.16;
+vec3 film(vec3 x){x=max(x,vec3(0.));float hi=max(x.r,x.b),G=max(0.,x.g-hi);x+=G*vec3(.24,-.20,.07);float Y=max(0.,min(x.r,x.g)-x.b)*smoothstep(.45,.95,1.-x.b/max(max(x.r,x.g),1e-4));x+=Y*vec3(-.12,-.085,.085);x.g+=max(0.,x.b-max(x.r,x.g))*.16;
   x=mat3(.842479,.0423282,.0423757,.0784336,.8784686,.0784336,.0792237,.0791661,.879143)*x;x=clamp((log2(max(x,vec3(1e-6)))+12.47393)/16.5,0.,1.);vec3 a=x*x,b=a*a;x=15.5*b*a-40.14*b*x+31.96*b-6.868*a*x+.4298*a+.1191*x-.00232;
   x=mat3(1.196879,-.0528969,-.0529716,-.0980209,1.1519031,-.0980435,-.0990297,-.0989612,1.1510737)*x;return clamp(x,0.,1.);}
 vec3 S(vec2 c){return texture2D(t,clamp(c,.001,.999)).rgb;}
@@ -5274,7 +5274,7 @@ void main(){
   if(bl>0.){float h=0.;for(int i=0;i<4;i++)h+=texture2D(B,clamp(u+px*14.*vec2(i<2?-1.:1.,mod(float(i),2.)*2.-1.),.001,.999)).r;hdr+=bb*(bl*3.6)+min(h*.25,1.)*bl*vec3(.95,.26,.07);}// halo rojizo de la película alrededor de las luces
   vec3 c=film(hdr*uExp*texture2D(E,vec2(.5)).r);
   // etalonaje natural: contraste suave, color contenido según la hora y el cielo, sombras apenas frías, luces apenas cálidas y negro de vídeo (no absoluto)
-  c=pow(c,vec3(mix(1.42,1.58,uDay)));float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,mix(1.02,mix(1.13,1.04,uOver),uDay)+uDusk*.05);
+  c=pow(c,vec3(mix(1.42,1.46,uDay)));float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,mix(1.02,mix(1.20,1.06,uOver),uDay)+uDusk*.05);
   c*=mix(vec3(.972,.997,1.018),vec3(1.022,1.002,.968),smoothstep(.08,.72,l));c=c*(1.+.075*smoothstep(.45,.85,l))*.985+vec3(.011,.013,.017)*(1.-l);
   c*=1.-smoothstep(.50,1.04,length((u-.5)*vec2(1.05,1.2)))*.15;
   c*=1.-vis*smoothstep(.55,.85,length((u-.5)*vec2(1.,1.25)));
