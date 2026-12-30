@@ -59,6 +59,8 @@ interface PlayerState {
   light: boolean;
   revWalk: number;
   horn: boolean;
+  gar: boolean;
+  doll: number[] | null;
   hit: PlayerHit | null;
   updatedAt: number;
 }
@@ -144,6 +146,16 @@ function readHit(raw: unknown): PlayerHit | null {
     nz: clamp(hit.nz, -1, 1, 0),
     vn: clamp(hit.vn, 0, 120, 0),
   };
+}
+
+// postura de una caída: 3 de posición, 8 de giros y 13 articulaciones de 3
+function readDoll(raw: unknown): number[] | null {
+  if (!Array.isArray(raw) || raw.length !== 50) return null;
+  if (!raw.every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+  return raw.map((n, i) => {
+    const max = i < 3 ? 2700 : i < 11 ? 1 : 120;
+    return Math.max(-max, Math.min(max, n));
+  });
 }
 
 function broadcastRoom(roomId: string, payload: unknown, exceptWs?: WebSocket): void {
@@ -494,6 +506,8 @@ export class ErrorOverlay extends HTMLElement {}
           light: msg.light !== false,
           revWalk: clamp(msg.revWalk, 0, 1, 0),
           horn: msg.horn === true,
+          gar: msg.gar === true,
+          doll: readDoll(msg.doll),
           hit: readHit(msg.hit),
           updatedAt: Date.now(),
         };
@@ -564,6 +578,8 @@ export class ErrorOverlay extends HTMLElement {}
         player.light = msg.light !== false;
         player.revWalk = clamp(msg.revWalk, 0, 1, 0);
         player.horn = msg.horn === true;
+        player.gar = msg.gar === true;
+        player.doll = player.fall ? readDoll(msg.doll) : null;
         player.hit = readHit(msg.hit);
         player.updatedAt = Date.now();
 
@@ -602,6 +618,8 @@ export class ErrorOverlay extends HTMLElement {}
             light: player.light,
             revWalk: player.revWalk,
             horn: player.horn,
+            gar: player.gar,
+            doll: player.doll,
             hit: player.hit,
           },
           ws,
