@@ -33,6 +33,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | A pie, dar gas con la mano | V, y luego W (S para soltar) | |
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
 | Bocina | H | Pulsar la palanca derecha |
+| Saludar con la mano izquierda | G | |
 | Mapa grande | M | |
 | Telemetría | T | |
 | Pausa y viaje rápido | Esc | Start |
@@ -51,6 +52,10 @@ En pantallas táctiles los botones aparecen solos.
 - **Autódromo y recta de arrancones**: circuito con curvas de los dos lados y, en la autovía, un aparcamiento con un círculo. Al entrar empieza una cuenta de 30 segundos; quien entre después se apunta a esa carrera (402 m o 1 km).
 - **Subir y bajar**: el piloto despliega o recoge la pata de cabra y pasa la pierna por encima. Para dar gas a pie va al lado del acelerador y gira la muñeca según se mantiene W.
 - **Motos**: acabado dibujado (luz por bandas y contorno a tinta), sin logotipos.
+- **Manillar en primera persona**: reloj redondo con marcha, velocidad, revoluciones, parcial y gasolina; móvil con GPS (carretera actual en azul, gasolineras, amigos y kilómetros recorridos de esa carretera) y retrovisores que reflejan. Los espejos se apagan en Ajustes.
+- **Desenfoque de velocidad** (Ajustes): no, suave o como en el vídeo.
+- **Suciedad**: la moto coge polvo y barro fuera del asfalto; la lluvia o parar en una gasolinera la limpian.
+- **Equipaje** (Garaje Nakamura): rulo, baúl, maletas laterales o todo. Lo ven los demás jugadores.
 - **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
 - **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. El punto seguro (R) siempre está en suelo firme.
