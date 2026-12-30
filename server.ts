@@ -48,6 +48,7 @@ interface PlayerState {
   push: boolean;
   mnt: number;
   wave: boolean;
+  kick: number;
   dirt: number;
   fx: number;
   fz: number;
@@ -86,6 +87,56 @@ const COLORS = [
 const rooms = new Map<string, Map<string, PlayerState>>();
 const clients = new Map<WebSocket, ClientMeta>();
 let nextId = 1;
+
+// Tráfico común de cada sala. La posición base de los coches sale del reloj del servidor;
+// aquí solo viajan los desvíos (frenadas, cerrar el paso), los espejos rotos y el coche que
+// persigue a alguien. Los espejos se guardan para quien entre después.
+const trafMirrors = new Map<string, Map<number, number>>();
+const MAX_CAR_ID = 12000;
+
+function carId(raw: unknown): number {
+  return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= MAX_CAR_ID ? raw : -1;
+}
+
+function readTraf(roomId: string, msg: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const list = (raw: unknown, max: number): unknown[][] =>
+    (Array.isArray(raw) ? raw.slice(0, max) : []).filter(
+      (r): r is unknown[] => Array.isArray(r) && carId(r[0]) >= 0,
+    );
+  // [coche, retraso, ritmo, desvío lateral, claxon]
+  out.c = list(msg.c, 40).map((r) => [
+    r[0],
+    clamp(r[1], 0, 20000, 0),
+    clamp(r[2], 0, 1.2, 1),
+    clamp(r[3], -7, 7, 0),
+    r[4] === 1 ? 1 : 0,
+  ]);
+  // [coche, 1 derecho + 2 izquierdo]
+  const broken = list(msg.b, 20)
+    .map((r) => [r[0] as number, Math.round(clamp(r[1], 0, 3, 0))])
+    .filter((r) => r[1] > 0);
+  if (broken.length) {
+    let store = trafMirrors.get(roomId);
+    if (!store) trafMirrors.set(roomId, (store = new Map()));
+    for (const [car, bits] of broken) if (store.has(car) || store.size < 600) store.set(car, (store.get(car) ?? 0) | bits);
+    out.b = broken;
+  }
+  // [coche, x, z, rumbo, velocidad, freno, luces de emergencia]
+  const a = msg.a;
+  if (Array.isArray(a) && carId(a[0]) >= 0) {
+    out.a = [
+      a[0],
+      clamp(a[1], -2700, 2700, 0),
+      clamp(a[2], -2700, 2700, 0),
+      wrapAngle(a[3], 0),
+      clamp(a[4], 0, 60, 0),
+      a[5] === 1 ? 1 : 0,
+      a[6] === 1 ? 1 : 0,
+    ];
+  }
+  return out;
+}
 
 // Los mensajes llegan de fuera: nunca convertir valores (Number()/String() sobre un
 // objeto hostil lanza una excepción), solo aceptar números y textos de verdad.
@@ -240,6 +291,7 @@ function removeClient(ws: WebSocket): void {
     room.delete(meta.id);
     if (room.size === 0) {
       rooms.delete(meta.room);
+      trafMirrors.delete(meta.room);
     }
   }
   broadcastRoom(meta.room, {type: 'player:left', id: meta.id});
@@ -462,7 +514,10 @@ export class ErrorOverlay extends HTMLElement {}
           const prev = rooms.get(currentRoom);
           if (prev) {
             prev.delete(id);
-            if (prev.size === 0) rooms.delete(currentRoom);
+            if (prev.size === 0) {
+              rooms.delete(currentRoom);
+              trafMirrors.delete(currentRoom);
+            }
           }
           broadcastRoom(currentRoom, {type: 'player:left', id}, ws);
         }
@@ -495,6 +550,7 @@ export class ErrorOverlay extends HTMLElement {}
           push: Boolean(msg.push),
           mnt: clamp(msg.mnt, -1, 2, -1),
           wave: Boolean(msg.wave),
+          kick: Math.round(clamp(msg.kick, -1, 1, 0)),
           dirt: clamp(msg.dirt, 0, 91, 0),
           fx: clamp(msg.fx, -2700, 2700, clamp(msg.x, -2700, 2700, 0)),
           fz: clamp(msg.fz, -2700, 2700, clamp(msg.z, -2700, 2700, 0)),
@@ -514,7 +570,8 @@ export class ErrorOverlay extends HTMLElement {}
         room.set(id, state);
 
         const existing = Array.from(room.values()).filter((p) => p.id !== id);
-        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing, now: Date.now()});
+        const traf = Array.from(trafMirrors.get(nextRoom) ?? []);
+        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing, now: Date.now(), traf});
         broadcastRoom(nextRoom, {type: 'player:joined', player: state}, ws);
         return;
       }
@@ -530,6 +587,12 @@ export class ErrorOverlay extends HTMLElement {}
           r.done.add(id);
           broadcastRoom(currentRoom, {type: 'race:fin', race: msg.race, id, t}, ws);
         }
+        return;
+      }
+
+      if (msg.type === 'traf' && currentRoom) {
+        if (!rooms.get(currentRoom)?.has(id)) return;
+        broadcastRoom(currentRoom, {type: 'traf', id, ...readTraf(currentRoom, msg)}, ws);
         return;
       }
 
@@ -567,6 +630,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.push = Boolean(msg.push);
         player.mnt = clamp(msg.mnt, -1, 2, -1);
         player.wave = Boolean(msg.wave);
+        player.kick = Math.round(clamp(msg.kick, -1, 1, 0));
         player.dirt = clamp(msg.dirt, 0, 91, player.dirt);
         player.fx = clamp(msg.fx, -2700, 2700, player.x);
         player.fz = clamp(msg.fz, -2700, 2700, player.z);
@@ -607,6 +671,7 @@ export class ErrorOverlay extends HTMLElement {}
             push: player.push,
             mnt: player.mnt,
             wave: player.wave,
+            kick: player.kick,
             dirt: player.dirt,
             fx: player.fx,
             fz: player.fz,
