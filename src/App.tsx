@@ -54,6 +54,33 @@ export default function App() {
     savePages().catch(() => {});
   }, [gameUrl]);
 
+  // Si se abrió una copia guardada y ya hay una versión nueva en el servidor, se recarga
+  // sola. Nunca en mitad de una partida: espera a estar en el menú.
+  const [stale, setStale] = useState(false);
+  useEffect(() => {
+    if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+    const mine = document.querySelector<HTMLScriptElement>('script[type="module"][src]');
+    const check = async () => {
+      if (!mine || document.visibilityState !== 'visible') return;
+      try {
+        const res = await fetch(`/?check=${Date.now()}`, {cache: 'no-store'});
+        const html = res.ok ? await res.text() : '';
+        if (html.includes('id="root"') && !html.includes(new URL(mine.src).pathname)) setStale(true);
+      } catch {
+        // sin conexión: se sigue con la copia guardada
+      }
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, []);
+  useEffect(() => {
+    // Una sola recarga por minuto como mucho, por si el servidor aún reparte las dos versiones.
+    if (!stale || !inMenu || Date.now() - Number(sessionStorage.getItem('dwl_reload') || 0) < 60000) return;
+    sessionStorage.setItem('dwl_reload', String(Date.now()));
+    window.location.reload();
+  }, [stale, inMenu]);
+
   return (
     <main className="relative w-full h-full overflow-hidden bg-[#070a11] flex flex-col">
       <div className="relative flex-1 min-h-0 w-full">

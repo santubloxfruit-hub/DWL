@@ -70,12 +70,13 @@ export default defineConfig(() => {
           runtimeCaching: [
             // El orden importa: el iframe del juego también es una petición "navigate".
             // Primero red (siempre la última versión); la copia local solo se usa sin conexión.
+            // El margen es amplio porque el servidor recién publicado tarda en despertar.
             {
               urlPattern: /\/assets\/aistudio\/Ruta_libre_.*\.html/i,
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'ruta-libre-game-html',
-                networkTimeoutSeconds: 5,
+                networkTimeoutSeconds: 30,
                 expiration: {
                   maxEntries: 2,
                   maxAgeSeconds: 60 * 60 * 24 * 60,
@@ -88,7 +89,7 @@ export default defineConfig(() => {
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'ruta-libre-pages',
-                networkTimeoutSeconds: 4,
+                networkTimeoutSeconds: 30,
                 expiration: {
                   maxEntries: 5,
                   maxAgeSeconds: 60 * 60 * 24 * 60,
