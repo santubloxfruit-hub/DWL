@@ -2660,28 +2660,28 @@ function hitTunArch3D(px,py,pz,rad){const list=tunRoofHash.get(Math.floor(px/20)
 // motos
 // Fichas reales verificadas: MT-07 (68 Nm, ~212 km/h), MT-09 (93 Nm, ~238 km/h), Z900 (99 Nm, ~249 km/h), Superbike 1000 (~294 km/h), BMW S1000RR 2009 (112-114 Nm, 193 hp, ~301 km/h)
 const BIKES=[
-  {n:'Naked Roja 700',sit:[1.00,.20,.66],key:[0,.04,.55,.40],pk:.65,w:.92,c:'#b80a0f',cyl:2,kg:184,nm:68,red:10000,fd:2.86,cd:.90,kDrop:1.30,cg:.62,mode:'CP2'},
-  {n:'MT-09 SP',sit:[.94,.27,.58],key:[.055,.055,.5,.68],model:'mt09_sp',flame:[.22,.50,.84],peg:[.20,.40,.20],pk:.64,w:1,c:'#d2570f',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
+  {n:'Naked Roja 700',sit:[1.00,.20,.66],key:[0,.04,.55,.40],sk:{s:1},pk:.65,w:.92,c:'#b80a0f',cyl:2,kg:184,nm:68,red:10000,fd:2.86,cd:.90,kDrop:1.30,cg:.62,mode:'CP2'},
+  {n:'MT-09 SP',sit:[.94,.27,.58],key:[.055,.055,.5,.68],sk:{6:1},model:'mt09_sp',flame:[.22,.50,.84],peg:[.20,.40,.20],pk:.64,w:1,c:'#d2570f',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
     // datos de Yamaha MT-09: primaria 79/47, final 45/16, batalla 1430 mm
     gr:[2.571,1.947,1.619,1.381,1.19,1.037],prim:1.681,fd:2.813,tr:.318,L:1.43,H:.60,lean:.89,
     tq:[[1300,52],[3000,74],[4000,80],[5000,85],[6000,90],[7000,93],[8000,90],[9000,87],[10000,83.6],[10500,78]]},
-  {n:'Kawasaki Z1000',sit:[.96,.27,.70],key:'z',model:'z1000',flame:[.20,.40,.74],peg:[.21,.40,.22],pk:.66,w:1,c:'#1b2740',cyl:4,kg:221,nm:111,red:11000,mode:'SPORT',cd:1.10,cg:.69,
+  {n:'Kawasaki Z1000',sit:[.96,.27,.70],key:'z',sk:{3:1,g3:'1.-step(.87,vDL.z)*step(vDL.y,.77)'},model:'z1000',flame:[.20,.40,.74],peg:[.21,.40,.22],pk:.66,w:1,c:'#1b2740',cyl:4,kg:221,nm:111,red:11000,mode:'SPORT',cd:1.10,cg:.69,
     // Kawasaki Z1000 (2014): 1043 cc, 142 CV a 10000, 111 Nm a 7300; primaria 83/51, final 43/15, batalla 1435 mm
     gr:[2.6,1.95,1.6,1.389,1.238,1.107],prim:1.627,fd:2.867,tr:.318,L:1.435,H:.60,lean:.87,
     tq:[[1300,66],[2500,84],[4000,97],[5500,104],[7300,111],[8700,107],[10000,99.7],[11000,87]]},
-  {n:'Carenada 1000',sit:[1.02,.29,.92],key:[0,.04,.55,.40],pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
-  {n:'RTW T1000RR',sit:[1.00,.31,1.04],key:'w',mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1},
+  {n:'Carenada 1000',sit:[1.02,.29,.92],key:[0,.04,.55,.40],sk:{s:1},pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
+  {n:'RTW T1000RR',sit:[1.00,.31,1.04],key:'w',sk:{8:'smoothstep(.06,.18,p.b-p.r)'},mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1},
   // Honda CRF1100L: trail alta y pesada; adv = postura erguida y menos inclinación
-  {n:'Africa Twin 1100',sit:[.97,.15,.34],key:[0,.035,.6,.62],model:'africa_twin',adv:1,flame:[.21,.80,.90],peg:[.235,.40,.08],pk:.67,w:1.06,c:'#c4141c',cyl:2,kg:231,nm:112,red:8200,mode:'TOUR',cd:1.05,cg:.76,
+  {n:'Africa Twin 1100',sit:[.97,.15,.34],key:[0,.035,.6,.62],sk:{10:1},model:'africa_twin',adv:1,flame:[.21,.80,.90],peg:[.235,.40,.08],pk:.67,w:1.06,c:'#c4141c',cyl:2,kg:231,nm:112,red:8200,mode:'TOUR',cd:1.05,cg:.76,
     gr:[2.866,1.888,1.48,1.23,1.064,.972],prim:1.717,fd:2.625,tr:.335,L:1.575,H:.68,lean:.75,
     tq:[[1300,68],[2500,92],[4000,104],[5500,112],[6500,104],[7500,95.5],[8200,84]]},
   // Kawasaki Ninja H2: 998 cc con compresor; base de 2015 (batalla 1455 mm, 238 kg)
-  {n:'Kawasaki Ninja H2',sit:[.98,.31,1.06],key:'h',dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
+  {n:'Kawasaki Ninja H2',sit:[.98,.31,1.06],key:'h',sk:{14:1},dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
     gr:[3.188,2.526,2.045,1.727,1.524,1.348],prim:1.551,fd:2.03,tr:.326,L:1.455,H:.60,lean:.78,
     // afinada tipo H2R: más soplado arriba, relación final larga y punta de 400 km/h; a cambio, geometría estable que gira menos
     tq:[[1300,66],[2500,86],[4000,108],[6000,136],[7500,154],[9000,166],[10500,176],[11500,176],[12500,168],[14000,150]]},
   // Yamaha XJ6N: 600 cc, 78 CV a 10000, 59,7 Nm a 8500; primaria 86/44, final 46/16, batalla 1440 mm
-  {n:'Yamaha XJ6N',sit:[.93,.26,.56],key:'w',sim:1,model:'xj6n',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.15,.25,.30],peg:[.21,.425,.255],pst:[.21,.38,.20],pk:.65,w:1,c:'#e9ebee',cyl:4,kg:205,nm:60,red:11500,mode:'STD',cd:.92,cg:.66,ag:.95,idle:1130,up:.94,
+  {n:'Yamaha XJ6N',sit:[.93,.26,.56],key:'w',sk:{28:1,25:1,g5:'step(.69,vDL.y)',l0:'step(.29,length(vDL.yz-vec2(.297,-.733)))*step(abs(vDL.x),.108)*step(vDL.y,.625)'},sim:1,model:'xj6n',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.15,.25,.30],peg:[.21,.425,.255],pst:[.21,.38,.20],pk:.65,w:1,c:'#e9ebee',cyl:4,kg:205,nm:60,red:11500,mode:'STD',cd:.92,cg:.66,ag:.95,idle:1130,up:.94,
     gr:[2.846,1.947,1.556,1.333,1.19,1.083],prim:1.955,fd:2.875,tr:.312,L:1.44,H:.59,lean:.855,
     tq:[[1300,38],[3000,50],[4500,55],[6000,57],[7500,58.6],[8500,59.7],[10000,54.8],[11500,45]]}
 ];
@@ -2978,19 +2978,19 @@ if(b.fair){// carenado: superficies curvas por secciones, con vientre negro, rej
   const loft=(par,St,m,M=14,f)=>{const v=[],ix=[];St.forEach(s=>{for(let j=0;j<=M;j++)v.push(...f(s,j/M))});const n=St.length;for(let i=1;i<n;i++)for(let j=1;j<=M;j++){const c=i*(M+1)+j,a=c-M-2;ix.push(a,a+1,c-1,a+1,c,c-1)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(v,3));o.setIndex(ix);o.computeVertexNormals();const k=mesh(o,m,par);k.material=m.side===2?m:Object.assign(m.clone(),{side:2,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey});return k},
     sm=(L,N=26)=>[...Array(N)].map((_,i)=>{const t=i/(N-1)*(L.length-1),a=Math.min(L.length-2,t|0),u=t-a,P=L[Math.max(0,a-1)],Q=L[a],R1=L[a+1],Z=L[Math.min(L.length-1,a+2)];return Q.map((q,k)=>.5*(2*q+(R1[k]-P[k])*u+(2*P[k]-5*q+4*R1[k]-Z[k])*u*u+(3*q-P[k]-3*R1[k]+Z[k])*u*u*u))}),
     // [avance, base, techo, medio ancho]
-    side=sm([[-.12,.40,.47,.165],[.02,.33,.62,.195],[.16,.31,.80,.215],[.30,.33,.90,.225],[.43,.41,.94,.222],[.55,.56,.955,.205],[.64,.71,.95,.180]]),W=t=>.70+.30*Math.sin(PI*Math.pow(t,.72)),wht=std('#eceae4',.2,.34);
+    side=sm([[-.12,.40,.47,.165],[.02,.33,.62,.195],[.16,.31,.80,.215],[.30,.33,.90,.225],[.43,.41,.94,.222],[.55,.56,.955,.205],[.64,.71,.95,.180]]),W=t=>.70+.30*Math.sin(PI*Math.pow(t,.72)),wht=std('#eceae4',.2,.34),vin=std('#14151a',.2,.55);vin.side=2;vin._mi='s';
   for(const q of[-1,1]){const at=(s,t,e=0)=>[q*(s[3]*W(t)+e),s[1]+(s[2]-s[1])*t,-s[0]];
-    loft(g,side,black,8,(s,t)=>at(s,t*.36));loft(g,side,paint,14,(s,t)=>at(s,.36+t*.64));loft(g,side.slice(3,23),wht,3,(s,t)=>at(s,.36+t*.055,.0025));
+    loft(g,side,vin,8,(s,t)=>at(s,t*.36));loft(g,side,paint,14,(s,t)=>at(s,.36+t*.64));loft(g,side.slice(3,23),wht,3,(s,t)=>at(s,.36+t*.055,.0025));
     for(let i=0;i<3;i++){const o=mesh(new T.BoxGeometry(.012,.022,.115),dark,g,q*.226,.66+i*.045,-.30-i*.012);o.rotation.x=.32}
     // unión con el vientre
-    loft(g,side.slice(2,20),black,5,(s,t)=>[q*s[3]*W(0)*(1-t),s[1]-.03*Math.sin(t*PI/2),-s[0]]);
+    loft(g,side.slice(2,20),vin,5,(s,t)=>[q*s[3]*W(0)*(1-t),s[1]-.03*Math.sin(t*PI/2),-s[0]]);
     const L=mesh(new T.SphereGeometry(1,20,12),new T.MeshStandardMaterial({color:0xffffff,emissive:0xdfeaff,emissiveIntensity:1.5}),steer,q*.098,.893,-.748);L.scale.set(.050,.014,.046);L.rotation.set(.10,q*-.62,q*.34)}
   // morro: secciones elípticas que se afilan hacia delante
   const nose=sm([[.50,.945,.095,.182],[.58,.935,.098,.180],[.66,.915,.088,.160],[.74,.888,.066,.124],[.81,.862,.038,.076],[.845,.848,.008,.016]],20);
   loft(steer,nose,paint,28,(s,t)=>{const a=-PI*.12+t*PI*1.24,c=Math.cos(a),e=Math.sin(a);return[s[3]*Math.sign(c)*Math.pow(Math.abs(c),.75),s[1]+s[2]*(e>0?.92:1.15)*Math.sign(e)*Math.pow(Math.abs(e),.8),-s[0]]});
   {const o=mesh(new T.SphereGeometry(1,18,10),dark,steer,0,.822,-.735);o.scale.set(.062,.026,.055)}
   loft(steer,sm([[.735,.945,.045],[.66,1.010,.100],[.57,1.085,.122],[.47,1.150,.112],[.42,1.170,.085]],14),glass,12,(s,t)=>{const a=(t-.5)*2;return[a*s[2]*1.12,s[1]-a*a*s[2]*.62,-s[0]+a*a*.075]})}
-const amber=std('#e88a12',.2,.3);
+const amber=std('#e88a12',.2,.3);amber._np=red._np=1;
 prof(g,[[-.1,.4],[-.72,.29],[-.74,.35],[-.1,.52]],.03,dark,.012).position.x=.1;prof(g,[[-.1,.4],[-.72,.29],[-.74,.35],[-.1,.52]],.03,dark,.012).position.x=-.1;
 mesh(new T.BoxGeometry(.3,.3,.04),black,g,0,.62,-.37).rotation.x=.18;for(let i=0;i<12;i++)mesh(new T.BoxGeometry(.28,.005,.008),dark,g,0,.49+i*.023,-.394+i*.0042);
 tube(g,[[0,.42,.22],[0,.76,.3]],.028,chrome);for(let i=0;i<8;i++)mesh(new T.TorusGeometry(.045,.01,8,20),blue,g,0,.48+i*.03,.232+i*.0071).rotation.x=PI/2+.23;
@@ -3009,7 +3009,7 @@ function rig(g,content,PIV=PIV0,A=.42){const o=new T.Group(),st=new T.Group(),i=
 function buildRoja(){
   const g=new T.Group(),front=new T.Group(),low=new T.Group(),swing=new T.Group(),wf=new T.Group(),wr=new T.Group(),shock=new T.Group();
   front.add(low);low.add(wf);wf.position.set(0,.32,-.72);g.add(swing);swing.position.set(0,.45,.18);swing.add(wr);wr.position.set(0,-.13,.52);
-  const red=addFresnelRim(std('#a8070d',.55,.2),0x9bc8ff,2.8,.3),silver=std('#c4c8cc',1,.3),blk=std('#0d0e10',.5,.38),mat=std('#17181a',.15,.72),
+  const red=addFresnelRim(std('#a8070d',.55,.2),0x9bc8ff,2.8,.3),silver=std('#c4c8cc',1,.3),blk=std('#0d0e10',.5,.38),mat=std('#17181a',.15,.72),fra=std('#c4c8cc',.98,.3),
     rub=std('#0b0b0b',0,.94),eng=std('#34363a',.85,.48),alu=std('#9da1a6',1,.34),chr=std('#e4e6e8',1,.14),
     lens=std('#fff4d8',0,.1,{emissive:new T.Color('#fff0c8'),emissiveIntensity:1.6}),tail=std('#800000',0,.3,{emissive:new T.Color('#ff1010'),emissiveIntensity:1.2}),amber=std('#d87000',0,.3,{emissive:new T.Color('#803800'),emissiveIntensity:.6});
   const L=(p,sec,m,x=0)=>{const o=loft(p,sec,m);o.position.x=x;return o};
@@ -3050,7 +3050,7 @@ function buildRoja(){
     for(const n of[H,P,R,F,M])ball(g,...n,.025,blk)}
   // depósito con lomo afilado y franjas plateadas; tapón
   L(g,[[-.43,.93,.03,.025],[-.37,.975,.105,.065,2.6],[-.22,1.005,.165,.095,2.8],[-.04,.99,.145,.095,2.6],[.09,.93,.095,.065],[.15,.89,.03,.025]],red);
-  for(const s of[-1,1]){L(g,[[-.37,.965,.006,.012],[-.27,.975,.018,.042,4],[-.1,.965,.02,.036,4],[.08,.925,.006,.012]],silver,s*.155)}
+  for(const s of[-1,1]){L(g,[[-.37,.965,.006,.012],[-.27,.975,.018,.042,4],[-.1,.965,.02,.036,4],[.08,.925,.006,.012]],fra,s*.155)}
   disc(g,0,1.1,-.2,.038,.014,chr).rotation.z=0;
   // asiento, colín, guardabarros, piloto trasero y portapatente
   L(g,[[.13,.90,.04,.025,3],[.22,.875,.12,.04,3],[.45,.885,.11,.04,3],[.62,.925,.105,.042,3],[.74,.95,.045,.028]],mat);
@@ -3074,7 +3074,7 @@ function buildRoja(){
   pipe(g,[[.06,.72,-.27],[.12,.6,-.37],[.16,.38,-.32],[.18,.29,-.12],[.19,.31,.15],[.2,.43,.38]],.027,alu);
   pipe(g,[[-.05,.72,-.27],[0,.55,-.39],[.1,.34,-.3],[.18,.29,-.12]],.023,alu);
   L(g,[[.34,.42,.03,.03,2],[.42,.45,.058,.066,3],[.72,.55,.062,.07,3],[.8,.57,.045,.05,2]],blk,.215);
-  L(g,[[.45,.49,.008,.025],[.5,.50,.012,.048,4],[.68,.56,.012,.048,4],[.73,.575,.008,.025]],silver,.278);
+  L(g,[[.45,.49,.008,.025],[.5,.50,.012,.048,4],[.68,.56,.012,.048,4],[.73,.575,.008,.025]],fra,.278);fra._mi='s';tail._np=amber._np=1;
   for(const[y,z]of[[.475,.47],[.54,.7]])ring(g,.071,.006,chr,.215,y,z);disc(g,.215,.575,.805,.032,.012,eng).rotation.set(PI/2,0,0);
   // estriberas, pedales
   for(const s of[-1,1]){pipe(g,[[s*.13,.45,.18],[s*.2,.4,.2]],.017,alu);pipe(g,[[s*.19,.4,.2],[s*.28,.4,.2]],.022,rub);pipe(g,[[s*.18,.36,.18],[s*.21,.33,.02],[s*.25,.34,-.01]],.01,alu)}
@@ -3104,7 +3104,7 @@ function loadModel(name){return modelCache[name]||(modelCache[name]=getBin(name)
     if(m.map!==undefined)o.map=tex(m.map,true);if(m.nor!==undefined)o.normalMap=tex(m.nor);if(m.mr!==undefined)o.roughnessMap=o.metalnessMap=tex(m.mr);
     if(m.e){o.emissive=new T.Color(...m.e);if(m.emap!==undefined)o.emissiveMap=tex(m.emap,true)}
     if(m.b){o.transparent=true;o.depthWrite=false;o.opacity=m.glass?Math.min(m.o??.5,.5):(m.o??1)}
-    const M_=new T.MeshStandardMaterial(o);M_._np=m.np;M_._h2=name==='ninja_h2'&&H.mats.indexOf(m)===2;
+    const M_=new T.MeshStandardMaterial(o);M_._np=m.np;M_._mi=H.mats.indexOf(m);M_._h2=name==='ninja_h2'&&H.mats.indexOf(m)===2;
     // faro central de la H2: óptica con proyector LED en el morro (se enciende con las luces)
     if(name==='ninja_h2'&&H.mats.indexOf(m)===5)M_.onBeforeCompile=sh=>{sh.uniforms.uFar=H2_LAMP;sh.vertexShader='varying vec3 vLp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');sh.fragmentShader='varying vec3 vLp;uniform float uFar;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       if(vLp.z<-.7){vec2 q=vLp.xy-vec2(-.002,.783);float r=length(q);diffuseColor.rgb*=.35;totalEmissiveRadiance+=uFar*(vec3(1.,1.02,1.08)*(6.*exp(-r*r*5200.)+1.1*smoothstep(.034,.028,abs(r-.004))*.35)+vec3(.8,.9,1.1)*(1.6*smoothstep(.004,.0,abs(abs(q.x)+q.y*.55-.045))));}`)};
@@ -3141,7 +3141,7 @@ function buildModel(b){
   g.add(swing);swing.position.set(0,...D.arm);swing.add(sIn);sIn.position.set(0,-D.arm[0],-D.arm[1]);sIn.add(wr);wr.position.set(0,...D.wr);
   const piv=V(0,...D.piv),to={g,f,l:low,s:sIn,wf,wr};
   g.userData={wf,wr,low,swing,grip:D.grip,peg:b.peg,piv,axis:V(0,Math.cos(D.ang),Math.sin(D.ang)),tan:Math.tan(D.ang),arm:D.wr[1]-D.arm[1],rf:D.rf,rr:D.rr,fz:D.wf[1],adv:b.adv,steer:rig(g,f,piv,D.ang),flames:addExhaustFlames(g,...b.flame,-.2)};
-  g.userData.ready=loadModel(b.model).then(({meshes})=>{meshes.forEach(([k,geo,mt])=>{const o=new T.Mesh(geo,mt);o.castShadow=!mt.transparent;o.receiveShadow=true;to[k].add(o)})}).catch(()=>{});
+  g.userData.ready=loadModel(b.model).then(({meshes})=>{meshes.forEach(([k,geo,mt])=>{const o=new T.Mesh(geo,mt);o._mk=k+mt._mi;o.castShadow=!mt.transparent;o.receiveShadow=true;to[k].add(o)})}).catch(()=>{});
   return g}
 // MIA_DATA y MIA_MATS (modelo de la RTW T1000RR) están en moto_t1000rr.js
 let miaCache=null;
@@ -3149,7 +3149,7 @@ function miaGeos(){if(miaCache)return miaCache;const bin=(s,C)=>new C(Uint8Array
   for(const[k,e]of Object.entries(MIA_MATS)){const o={metalness:e.metal?.8:.3,roughness:e.metal?.35:.42,envMap,envMapIntensity:.8,side:T.DoubleSide};
     if(e.map){o.map=tl.load(e.map);o.map.flipY=false;o.map.encoding=T.sRGBEncoding;o.map.wrapS=o.map.wrapT=T.RepeatWrapping}
     if(e.glass){o.transparent=true;o.opacity=.45;o.depthWrite=false}else if(e.blend)o.alphaTest=.45;
-    mats[k]=new T.MeshStandardMaterial(o)}
+    (mats[k]=new T.MeshStandardMaterial(o))._mi=k}
   miaCache=[];MIA_DATA.forEach(([part,m,p,n,u,i])=>{const g=new T.BufferGeometry(),P=bin(p,Int16Array),N=bin(n,Int8Array);
     g.setAttribute('position',new T.BufferAttribute(Float32Array.from(P,v=>v/10000),3));g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(N,v=>v/127),3));
     g.setAttribute('uv',new T.BufferAttribute(bin(u,Float32Array),2));g.setIndex(new T.BufferAttribute(bin(i,Uint32Array),1));g.computeBoundingSphere();
@@ -3437,17 +3437,20 @@ Promise.all([1,2,3,4].map(i=>getBin('rider_'+i))).then(A=>{const u=new Uint8Arra
   rigTmp=null;if(window._dwlReady)for(const pr of MP.peers.values()){pr.body.remove(pr.rider);pr.rider=mkRemoteRider(pr.color,pr.st);pr.body.add(pr.rider)}
 }).catch(e=>{console.warn('piloto no disponible:',e);const m=document.querySelector('.menu-ver');if(m)m.textContent+=' · Faltan archivos del piloto ('+e.message+')'});
 // === COLORES: pintura de la moto y ropa del piloto. Se recolorea en el sombreador solo la pintura, conservando dibujos, luces y suciedad
-var HLC=new T.Color(0xf2f7ff),WHC=new T.Color(0xffffff);const HEX=/^#[0-9a-f]{6}$/i,STYLE=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('dwl_style')||'{}')||{}}catch{}const c=v=>HEX.test(v)?v:'';const B=k=>BIKES.map((_,i)=>c(o[k]&&o[k][i]));return{b:B('b'),r:B('r'),s:B('s'),x:BIKES.map((_,i)=>clamp(o.x&&o.x[i]|0,0,3)),l:B('l'),n:B('n'),j:c(o.j),d:c(o.d),h:c(o.h),v:c(o.v),p:c(o.p),g:c(o.g),f:c(o.f),k:BIKES.map((_,i)=>clamp(o.k&&o.k[i]|0,0,4))}})();
+var HLC=new T.Color(0xf2f7ff),WHC=new T.Color(0xffffff);const HEX=/^#[0-9a-f]{6}$/i,STYLE=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('dwl_style')||'{}')||{}}catch{}const c=v=>HEX.test(v)?v:'';const B=k=>BIKES.map((_,i)=>c(o[k]&&o[k][i]));return{b:B('b'),r:B('r'),s:B('s'),x:BIKES.map((_,i)=>clamp((o.x&&o.x[i])|0,0,3)),l:B('l'),n:B('n'),j:c(o.j),d:c(o.d),h:c(o.h),v:c(o.v),p:c(o.p),g:c(o.g),f:c(o.f),k:BIKES.map((_,i)=>clamp(o.k&&o.k[i]|0,0,4))}})();
 const myStyle=()=>[STYLE.b[bikeIdx]||'',STYLE.j,STYLE.d,STYLE.h,STYLE.r[bikeIdx],STYLE.l[bikeIdx],STYLE.n[bikeIdx],STYLE.v,STYLE.p,STYLE.g,STYLE.f,STYLE.k[bikeIdx]||'',STYLE.s[bikeIdx],STYLE.x[bikeIdx]||''].join(',');
-const paintCache=new Map();
-function paintMat(m,b,col){const id=m.uuid+b.n+col;if(paintCache.has(id))return paintCache.get(id);const c=m.clone(),k=b.key,U={pC:{value:new T.Color(col).convertSRGBToLinear()}},prev=m.onBeforeCompile;
-  const code=Array.isArray(k)?`float mx=max(p.r,max(p.g,p.b)),mn=min(p.r,min(p.g,p.b)),sa=(mx-mn)/max(mx,.001),hu=mx-mn<.0001?0.:mx==p.r?mod((p.g-p.b)/(mx-mn),6.)/6.:mx==p.g?((p.b-p.r)/(mx-mn)+2.)/6.:((p.r-p.g)/(mx-mn)+4.)/6.;float dh=abs(hu-${k[0].toFixed(3)});dh=min(dh,1.-dh);
+// las 200 mezclas usadas más recientemente; las viejas se sueltan (si alguna siguiera puesta, three la recompila sola)
+const paintCache=new Map(),cacheMat=(M,id,c)=>{M.delete(id);M.set(id,c);if(M.size>200){const [k,o]=M.entries().next().value;M.delete(k);o.dispose()}return c};
+// col: color principal ('' = de serie); sec y sw: color secundario y su zona (1 = pieza entera, texto = máscara GLSL)
+function paintMat(m,b,col,sec='',sw=''){const id=m.uuid+b.n+col+'/'+sec+sw;if(paintCache.has(id))return cacheMat(paintCache,id,paintCache.get(id));const c=m.clone(),k=b.key,lin=q=>({value:new T.Color(q||'#000').convertSRGBToLinear()}),U={pC:lin(col),sC:lin(sec)},prev=m.onBeforeCompile;
+  let code=!col?'':Array.isArray(k)?`float mx=max(p.r,max(p.g,p.b)),mn=min(p.r,min(p.g,p.b)),sa=(mx-mn)/max(mx,.001),hu=mx-mn<.0001?0.:mx==p.r?mod((p.g-p.b)/(mx-mn),6.)/6.:mx==p.g?((p.b-p.r)/(mx-mn)+2.)/6.:((p.r-p.g)/(mx-mn)+4.)/6.;float dh=abs(hu-${k[0].toFixed(3)});dh=min(dh,1.-dh);
       float w=(1.-smoothstep(${k[1].toFixed(3)},${(k[1]*1.6).toFixed(3)},dh))*smoothstep(${(k[2]-.12).toFixed(3)},${k[2].toFixed(3)},sa)*smoothstep(.02,.07,mx);diffuseColor.rgb=mix(p,pC*clamp(mx/${k[3].toFixed(3)},0.,1.6),w);`
     :k==='w'?`float mx=max(p.r,max(p.g,p.b)),mn=min(p.r,min(p.g,p.b));float w=smoothstep(.30,.46,mn)*(1.-smoothstep(.12,.25,(mx-mn)/max(mx,.001)));diffuseColor.rgb=mix(p,pC*(mn*1.25),w);`
     :k==='z'?`float mx=max(p.r,max(p.g,p.b)),mn=min(p.r,min(p.g,p.b));float w=smoothstep(.0,.004,p.b-p.r)*(1.-smoothstep(.10,.2,mx));w*=step(p.g,p.b+.004);diffuseColor.rgb=mix(p,pC*clamp(.35+mx*18.,0.,1.3),w);`
     :`diffuseColor.rgb=pC*(.55+.9*max(p.r,max(p.g,p.b)));`;
-  c.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 pC;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-    {vec3 p=diffuseColor.rgb;${code}}`)};c.customProgramCacheKey=()=>'pint'+b.n+(m.customProgramCacheKey?m.customProgramCacheKey():'');c.userData={};c._pm=m;paintCache.set(id,c);return c}
+  if(sec)code+=`diffuseColor.rgb=mix(diffuseColor.rgb,sC,${sw===1?'1.':sw});`;
+  c.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 pC,sC;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    {vec3 p=diffuseColor.rgb;${code}}`)};c.customProgramCacheKey=()=>'pint'+(col?b.n:'')+(sec?'/'+sw:'')+(m.customProgramCacheKey?m.customProgramCacheKey():'');c.userData={};c._pm=m;return cacheMat(paintCache,id,c)}
 // === ACABADO DIBUJADO de las motos: luz en bandas, color plano y brillo recortado. La alfa .5 marca la moto para el contorno a tinta de la composición
 const TOON_PARS=T.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometry.normal, directLight.direction ) );','float qNL=dot(geometry.normal,directLight.direction);float dotNL=smoothstep(.0,.05,qNL)*.46+smoothstep(.36,.43,qNL)*.36+smoothstep(.80,.86,qNL)*.18;');
 // SUCIEDAD: hasta 6 motos a la vez [x, y del suelo, z, cantidad + tono de barro]; se pega de abajo arriba con ruido fijo a cada pieza
@@ -3463,7 +3466,7 @@ let dirtTip=0,_dirtKey='';const DIRTS=(()=>{let a=[];try{a=JSON.parse(localStora
 const saveDirt=()=>{const t=JSON.stringify(DIRTS,(k,q)=>typeof q==='number'?+q.toFixed(3):q);if(t!==_dirtKey){_dirtKey=t;try{localStorage.setItem('dwl_dirt',t)}catch{}}},dirtCode=o=>+(Math.min(.999,o.k)+Math.round(o.m*9)*10).toFixed(3);
 setInterval(saveDirt,5000);addEventListener('pagehide',saveDirt);
 function dirtSync(){const B=DIRTU.value,put=(i,X,Y,Z,o)=>B[i].set(X,Y,Z,dirtCode(o));put(0,x,root.position.y,z,DIRTS[bikeIdx]);let i=1;for(const p of MP.peers.values())if(i<6&&p.dirt&&!p.car)put(i++,p.cur.x,p.cur.y,p.cur.z,p.dirt);for(;i<6;i++)B[i].x=1e6}
-function toonify(m){if(m._tn||m.isMeshStandardMaterial!==true)return;m._tn=1;const prev=m.onBeforeCompile,key=m.customProgramCacheKey,k0=key?key.call(m):'';m.metalness=Math.min(m.metalness,.30);m.roughness=Math.max(m.roughness,.36);m.envMapIntensity=Math.min(m.envMapIntensity,.42);if(m.normalScale)m.normalScale.multiplyScalar(.35);
+function toonify(m){if(m._tn||m.isMeshStandardMaterial!==true)return;m._tn=1;m._m0=[m.metalness,m.roughness];const prev=m.onBeforeCompile,key=m.customProgramCacheKey,k0=key?key.call(m):'';m.metalness=Math.min(m.metalness,.30);m.roughness=Math.max(m.roughness,.36);m.envMapIntensity=Math.min(m.envMapIntensity,.42);if(m.normalScale)m.normalScale.multiplyScalar(.35);
   m.onBeforeCompile=function(s,rr){if(prev)prev.call(this,s,rr);
     if(!m.transparent){s.uniforms.uDB=DIRTU;s.vertexShader=DIRT_V+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
 {vec3 dW=(modelMatrix*vec4(transformed,1.)).xyz;vDL=transformed;vDk=0.;vDm=0.;vDh=0.;for(int i=0;i<6;i++){vec3 e=dW-uDB[i].xyz;if(dot(e.xz,e.xz)<2.7){float t=floor(uDB[i].w/10.);vDm=t/9.;vDk=uDB[i].w-t*10.;vDh=e.y;}}}`);
@@ -3475,13 +3478,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.086,.062,.040),vec3(.036,.022,.0
 vec3 outgoingLight =`);if(!m.transparent)s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=.5;')};
   m.customProgramCacheKey=()=>'dibujo'+(m.transparent?1:0)+k0+(k0?'':prev.toString().length);m.needsUpdate=true}
 // llantas: la pieza de cada rueda con diámetro de llanta (ni goma, ni disco, ni buje), pintada con brillo de laca
-const rimCache=new Map();function rimMat(m,col){const id=m.uuid+col;let c=rimCache.get(id);if(c)return c;c=m.clone();const U={pC:{value:new T.Color(col).convertSRGBToLinear()}},prev=m.onBeforeCompile;c.metalness=Math.min(m.metalness,.45);c.roughness=Math.min(m.roughness,.42);
-  c.onBeforeCompile=(sh,rr)=>{if(prev)prev.call(m,sh,rr);Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 pC;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float q=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=pC*(.72+.5*min(q,.8));}')};c.customProgramCacheKey=()=>'llanta'+(m.customProgramCacheKey?m.customProgramCacheKey():'');c.userData={};c._pm=m;rimCache.set(id,c);return c}
-function isRim(g,o,m){if(o._rim!==undefined)return o._rim;let p=o.parent,w=false;while(p&&p!==g){if(p===g.userData.wf||p===g.userData.wr)w=true;p=p.parent}if(!w||m.metalness<.4||m.roughness<.2)return o._rim=false;const G=o.geometry;if(!G.boundingBox)G.computeBoundingBox();const s=G.boundingBox.getSize(new T.Vector3()).toArray().sort((a,b)=>b-a);return o._rim=s[0]>.38&&s[0]<.555&&s[1]>.38&&s[2]<.32}
-function paintBike(g,b,col,rim=''){g._col=col=HEX.test(col)?col:b.dc||'';g._rimC=rim=HEX.test(rim)?rim:'';const f=()=>{if(g._col!==col||g._rimC!==rim)return;g.traverse(o=>{let m=o.isMesh&&o.material;if(!m||Array.isArray(m)||!m.isMeshStandardMaterial)return;const m0=m._pm||m;toonify(m0);if(isRim(g,o,m0)){if(rim){o.material=rimMat(m0,rim);return}}if(m0.transparent||m0.emissiveMap)return;if(b.key==='h'&&!m0._h2||m0._np)return;o.material=col?paintMat(m0,b,col):m0})};g.userData.ready?g.userData.ready.then(f):f()}
-function styleChanged(){try{localStorage.setItem('dwl_style',JSON.stringify(STYLE))}catch{}if(bike){paintBike(bike,spec,STYLE.b[bikeIdx],STYLE.r[bikeIdx]);setLug(bike,spec,STYLE.k[bikeIdx])}myLight();dressMe();if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({type:'style',style:myStyle()}))}
+const rimCache=new Map();function rimMat(m,col){const id=m.uuid+col;let c=rimCache.get(id);if(c)return cacheMat(rimCache,id,c);c=m.clone();const U={pC:{value:new T.Color(col).convertSRGBToLinear()}},prev=m.onBeforeCompile;c.metalness=Math.min(m.metalness,.45);c.roughness=Math.min(m.roughness,.42);
+  c.onBeforeCompile=(sh,rr)=>{if(prev)prev.call(m,sh,rr);Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 pC;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float q=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=pC*(.72+.5*min(q,.8));}')};c.customProgramCacheKey=()=>'llanta'+(m.customProgramCacheKey?m.customProgramCacheKey():'');c.userData={};c._pm=m;return cacheMat(rimCache,id,c)}
+function isRim(g,o,m){if(o._rim!==undefined)return o._rim;let p=o.parent,w=false;while(p&&p!==g){if(p===g.userData.wf||p===g.userData.wr)w=true;p=p.parent}const [me,ro]=m._m0||[m.metalness,m.roughness];if(!w||me<.4||ro<.2)return o._rim=false;const G=o.geometry;if(!G.boundingBox)G.computeBoundingBox();const s=G.boundingBox.getSize(new T.Vector3()).toArray().sort((a,b)=>b-a);return o._rim=s[0]>.38&&s[0]<.565&&s[1]>.38&&s[2]<.32}
+function paintBike(g,b,col,rim='',sec=''){g._col=col=HEX.test(col)?col:b.dc||'';g._rimC=rim=HEX.test(rim)?rim:'';g._secC=sec=HEX.test(sec)?sec:'';const f=()=>{if(g._col!==col||g._rimC!==rim||g._secC!==sec)return;g.traverse(o=>{let m=o.isMesh&&o.material;if(!m||Array.isArray(m)||!m.isMeshStandardMaterial)return;const m0=m._pm||m;toonify(m0);if(isRim(g,o,m0)){if(rim){o.material=rimMat(m0,rim);return}}if(m0.transparent||m0.emissiveMap)return;const pr=col&&!(b.key==='h'&&!m0._h2||m0._np)?col:'',sw=sec&&b.sk?b.sk[o._mk]||b.sk[m0._mi]||'':'';o.material=pr||sw?paintMat(m0,b,pr,sw?sec:'',sw):m0})};g.userData.ready?g.userData.ready.then(f):f()}
+function styleChanged(){try{localStorage.setItem('dwl_style',JSON.stringify(STYLE))}catch{}if(bike){paintBike(bike,spec,STYLE.b[bikeIdx],STYLE.r[bikeIdx],STYLE.s[bikeIdx]);setLug(bike,spec,STYLE.k[bikeIdx])}myLight();dressMe();if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({type:'style',style:myStyle()}))}
 function myLight(){if(typeof HLC!=='undefined')HLC.set(STYLE.l[bikeIdx]||'#f2f7ff').lerp(WHC,STYLE.l[bikeIdx]?.18:0)}
-function stylePeer(pr,st){pr.st=st||'';const q=pr.st.split(',');paintBike(pr.bike,BIKES[pr.bikeIdx],q[0],q[4]);setLug(pr.bike,BIKES[pr.bikeIdx],clamp(+q[11]||0,0,4));if(pr.hl){const L=HEX.test(q[5])?new T.Color(q[5]).convertSRGBToLinear():null;pr.hl.material.uniforms.uC.value.setRGB(...(L?[.5+L.r*3.4,.5+L.g*3.4,.5+L.b*3.4]:[3.2,3.5,4.0]))}pr.neo=q[6]||'';tintRider(pr.rider,riderCols(pr.color,pr.st));const c=q[1]||pr.color;if(pr.tagC!==c){pr.tagC=c;const t=mkNameSprite(pr.name||('Piloto '+pr.id),c);t.position.copy(pr.tag.position);pr.root.remove(pr.tag);pr.tag.material.map.dispose();pr.tag.material.dispose();pr.root.add(pr.tag=t)}}
+function stylePeer(pr,st){pr.st=st||'';const q=pr.st.split(',');paintBike(pr.bike,BIKES[pr.bikeIdx],q[0],q[4],q[12]);setLug(pr.bike,BIKES[pr.bikeIdx],clamp(+q[11]||0,0,4));if(pr.hl){const L=HEX.test(q[5])?new T.Color(q[5]).convertSRGBToLinear():null;pr.hl.material.uniforms.uC.value.setRGB(...(L?[.5+L.r*3.4,.5+L.g*3.4,.5+L.b*3.4]:[3.2,3.5,4.0]))}pr.neo=q[6]||'';tintRider(pr.rider,riderCols(pr.color,pr.st));const c=q[1]||pr.color;if(pr.tagC!==c){pr.tagC=c;const t=mkNameSprite(pr.name||('Piloto '+pr.id),c);t.position.copy(pr.tag.position);pr.root.remove(pr.tag);pr.tag.material.map.dispose();pr.tag.material.dispose();pr.root.add(pr.tag=t)}}
 const J=[],sitOf=g=>g.userData.sit||(g.userData.sit=(BIKES[bikeCache.indexOf(g)]||(window._dwlReady&&[...MP.peers.values()].map(p=>p.bike===g&&BIKES[p.bikeIdx]).find(Boolean))||{}).sit);
 function pose(tuck,hang){
   const PIV=bike.userData.piv||PIV0,AXIS=bike.userData.axis||AXIS0,adv=bike.userData.adv;
@@ -3590,7 +3593,7 @@ let spec,bike,bikeIdx=0;
 const bikeCache=[];
 function setBike(i){const prev=bike;bikeIdx=i;if(bike){body.remove(bike);bike.userData.flames?.hide()}spec=BIKES[i];
   if(!bikeCache[i]){bikeCache[i]=build(spec);bikeCache[i].traverse(o=>{if(o.isMesh)o.receiveShadow=true})}
-  bike=bikeCache[i];body.add(bike);paintBike(bike,spec,STYLE.b[i],STYLE.r[i]);setLug(bike,spec,STYLE.k[i]);myLight();if(window._dwlReady&&prev!==bike)styleChanged();
+  bike=bikeCache[i];body.add(bike);paintBike(bike,spec,STYLE.b[i],STYLE.r[i],STYLE.s[i]);setLug(bike,spec,STYLE.k[i]);myLight();if(window._dwlReady&&prev!==bike)styleChanged();
   // mientras llega el modelo 3D se sigue viendo la moto anterior: nunca un piloto flotando
   const g=bike;if(g.userData.ready&&!g.userData.loaded&&prev&&prev!==g){g.add(prev);g.userData.ready.then(()=>{g.userData.loaded=true;if(prev.parent===g)g.remove(prev)})}}
 function pick(i){setBike(i);{const g=bike,f=()=>{if(!g.userData.maxLean)g.userData.maxLean=maxLeanOf(g)};g.userData.ready?g.userData.ready.then(f):f()}if(typeof updateGarageUI==='function')updateGarageUI()}
@@ -4381,6 +4384,7 @@ const GPTS=[null,[
   {n:'Frenos',t:'Reparto de la frenada hacia la rueda delantera.',F:[-.02,.06],r:1,get:()=>LFS.S0().bb,set:q=>{LFS.S0().bb=q;LFS.saveSu()}},
   {n:'Suspensión',t:'Dureza de horquilla y amortiguador.',F:[.33,.10],...GSET('sus',[[-1,'Blanda','Traga mejor baches y tierra'],[0,'Normal','Equilibrada'],[1,'Firme','Más precisa en asfalto liso']])},
   {n:'Carrocería',t:'Color de la pintura.',p:[.88,-.16],...GPAINT('b')},
+  {n:'Color secundario',t:'Franjas y piezas de contraste.',p:[.72,-.30],...GPAINT('s')},
   {n:'Mapa de motor',t:'Entrega de potencia y consumo.',p:[.47,-.06],...GSET('mp',[[0,'Calle','Potencia de serie'],[1,'Lluvia','−28 % de fuerza, gasta menos'],[2,'Carrera','+5 % de fuerza, gasta más']])},
   {n:'Transmisión',t:'Relación entre el motor y la rueda.',p:[.30,.40],...GSET('gr',[[1,'Corta','Más aceleración, menos punta'],[0,'Normal','De serie'],[-1,'Larga','Más velocidad punta']])},
   {n:'Escape',t:'Sonido y petardeo al cortar gas.',ex:1,...GSET('ex',[[0,'De serie','Sonido original'],[1,'Deportivo','Más fuerte y con más petardeo'],[2,'Silencioso','Discreto, casi sin petardeo']])},
