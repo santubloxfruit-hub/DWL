@@ -251,7 +251,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   <button id="tHorn" class="tc sm" type="button" data-k="h" aria-label="Bocina">BOC.</button>
   <button id="tWave" class="tc sm" type="button" data-k="g" aria-label="Saludar">HOLA</button>
   <button id="tCam" class="tc sm" type="button">CÁM</button>
-  <button id="tSafe" class="tc sm" type="button" aria-label="Volver a la carretera">VOLVER</button>
+  <button id="tSafe" class="tc sm" type="button" aria-label="Reaparecer aquí cerca">VOLVER</button>
   <button id="tPause" class="tc sm" type="button" aria-label="Pausa">II</button>
 </div>
 <div id="onlinePanel" hidden>
@@ -302,7 +302,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.3.0 · 30 dic 2026</p>
+    <p class="menu-ver">Versión 1.3.1 · 30 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -3906,7 +3906,7 @@ function skyTick(){
 let sayTxt='',sayEnd=0;const say=t=>{sayTxt=t;sayEnd=performance.now()+1900};
 const _eyeOff=V(),camRig={pos:V(0,2,4),off:V(0,1.2,3.3),look:V(0,1,0),dir:V(0,0,1),init:false,headP:0,headY:0,headR:0,lookYaw:0,lookPitch:0,sens:.0024,locked:false};
 function startFall(d,imp){
-  state='fall';fallT=0;fs=imp&&imp.leanV?Math.sign(imp.leanV):(lean<0?-1:1);
+  fallAt=[x,z];state='fall';fallT=0;fs=imp&&imp.leanV?Math.sign(imp.leanV):(lean<0?-1:1);
   vx=imp?imp.vx:-Math.sin(h)*v;vz=imp?imp.vz:-Math.cos(h)*v;
   fPitch=wh;fPitchV=imp?imp.pitchV:0;if(imp)lv=imp.leanV;
   camShake=Math.max(camShake,imp?imp.shake:.16);ay=ground(x,z)+.08*Math.abs(Math.sin(lean));
@@ -4179,6 +4179,18 @@ function footStep(d,I){
 // reaparecer siempre en firme: si el punto cae en barro, se busca el tramo seco más cercano de la misma pista
 function firm(p){if(p[3])return p;const t=nearTrail(p[0],p[1]);if(!t||t.d>4||surf(p[0],p[1]).d<6.5||mudAmt(t.t,t.s)<.2)return p;const P=t.t.P;
   for(let o=4;o<400;o+=4)for(const s of [t.s-o,t.s+o]){const i=Math.floor(s/t.t.ds);if(i<1||i>P.length-3||[-6,0,6,12].some(e=>mudAmt(t.t,s+e)>.15))continue;const a=P[i],b=P[i+1];let H=Math.atan2(a.x-b.x,a.z-b.z);if(Math.cos(H-p[2])<0)H+=PI;return[a.x,a.z,H]}return p}
+// reaparecer junto a la caída: carril derecho si hay carretera a mano; si no, el hueco libre y llano más cercano
+let fallAt=null,respT=-1e9,respP=null;
+function nearSafe(X,Z,H){const y0=ground(X,Z,LV,0),
+  ok=(a,b,g)=>{if(Math.max(Math.abs(a),Math.abs(b))>ER_HALF-80)return false;const s=Math.sin(g),c=Math.cos(g);if([-1,0,1,2.5,4.5].some(k=>hit(a-s*k,b-c*k,.6)))return false;
+    const Y=[[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].map(q=>ground(a+q[0],b+q[1],LV,0));if(Math.abs(Y[0]-y0)>7||Math.max(...Y)-Math.min(...Y)>1.2)return false;if(LV||surf(a,b).d<6.5)return true;if(river(a,b))return false;const t=nearTrail(a,b);return!(t&&t.d<4&&mudAmt(t.t,t.s)>.2)},P=(a,b,g)=>LV?[a,b,g,1]:[a,b,g];
+  if(!LV){const n=near(X,Z);if(n.d<11&&(n.d<6.5||!onPaved(X,Z)))for(let o=0;o<=24;o+=3)for(const k of o?[o,-o]:[0]){const m=near(X-Math.sin(H)*k,Z-Math.cos(H)*k);if(m.d>14||!m.s)continue;const A=m.s.a,B=m.s.b,dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,t=clamp(((X-Math.sin(H)*k-A.x)*dx+(Z-Math.cos(H)*k-A.z)*dz)/(l*l),0,1);let g=Math.atan2(-dx,-dz);if(Math.cos(g-H)<0)g+=PI;const a=A.x+dx*t+Math.cos(g)*2.6,b=A.z+dz*t-Math.sin(g)*2.6;if(ok(a,b,g))return P(a,b,g)}
+    const t=nearTrail(X,Z);if(t&&t.d<4){const Q=t.t.P,i=clamp(Math.floor(t.s/t.t.ds),0,Q.length-2);H=Math.atan2(Q[i].x-Q[i+1].x,Q[i].z-Q[i+1].z)+(Math.cos(Math.atan2(Q[i].x-Q[i+1].x,Q[i].z-Q[i+1].z)-H)<0?PI:0)}}
+  for(let R=0;R<=42;R+=1.5)for(let i=0,N=R?12:1;i<N;i++){const a=X+Math.cos(i*PI/6)*R,b=Z+Math.sin(i*PI/6)*R;for(const e of[0,.8,-.8,1.6,-1.6,PI])if(ok(a,b,H+e))return P(a,b,H+e)}
+  return null}
+// segunda pulsación sin haberte movido: último punto bueno de la carretera, por si el sitio no tiene salida
+function respawn(){const t=performance.now(),again=state==='ride'&&respP&&t-respT<6000&&Math.hypot(x-respP[0],z-respP[1])<6;let p=null;if(!again){const f=state!=='ride'&&state!=='foot'&&fallAt,drop=f&&Math.abs(ground(x,z)-ground(f[0],f[1]))>5;p=!drop&&nearSafe(x,z,h)||f&&nearSafe(f[0],f[1],h)}
+  if(!p)p=safe=firm(safe);place([...p]);respT=t;respP=p}
 function place(p){footReset();setStand(bike,standK=0);LV=BLV=p[3]?1:0;shX=shZ=bogT=mudSink=dig=vPv=airT=slideT=wSlip=0;vP=NaN;state='ride';doll=null;pushing=false;engineOn=true;neutral=false;starterT=0;bikeY=ground(p[0],p[1]);bikeVy=0;airborne=false;prevGy=bikeY;surfVy=0;revWalk=0;revPhase=0;inp=lv=ptk=phg=fPitch=fPitchV=camShake=scrapeT=tankSlap=wobPhase=wob=0;wasOffRoad=false;lastImp=null;bikeRB=null;ghostPeers();camRig.init=false;camRig.headP=camRig.headY=camRig.headR=0;camRig.lookYaw=camRig.lookPitch=0;
   if(rider.parent!==body){body.add(rider);rider.position.set(0,0,0);rider.quaternion.identity();rider.rotation.set(0,0,0);torso.quaternion.identity();head.quaternion.identity()}
   body.position.set(0,0,0);body.rotation.set(0,0,0);[x,z,h]=p;v=lean=leanV=leanG=crash=wh=wv=ax=0;gear=1;stall=false;if(window._dwlReady&&typeof bikeHL!=='undefined')bikeHL.intensity=[0,3.2,5.6][cfg.light]??4.8;
@@ -4277,7 +4289,7 @@ const closeSettings=()=>{
 };
 // la moto se lleva a la plataforma del garaje y al salir vuelve exactamente a donde estaba
 let garSnap=null,garSel=null,garArm=true;const garT={x:0,y:.7,z:0,yaw:.68,pitch:.2,d:3.4,X:0,Y:.7,Z:0};
-function garEnter(){if(garSnap||!window._dwlReady)return;const ok=state==='ride'||state==='foot';if(!ok)place([...safe]);garSnap={p:[x,z,h,LV],v:ok&&state==='ride'?v:0,gear,engineOn,neutral,foot:state==='foot'?[footX,footZ,footH,lean]:null};garPlace()}
+function garEnter(){if(garSnap||!window._dwlReady)return;const ok=state==='ride'||state==='foot';if(!ok)respawn();garSnap={p:[x,z,h,LV],v:ok&&state==='ride'?v:0,gear,engineOn,neutral,foot:state==='foot'?[footX,footZ,footH,lean]:null};garPlace()}
 function garPlace(){const q=garW(-6.5,0),H=Math.atan2(GARAGE.nx,GARAGE.nz)+.62;place([q[0],q[1],H]);v=0;engineOn=false;state='foot';lean=.05;body.rotation.set(0,0,lean);const f=[x-Math.cos(h)*1.25-Math.sin(h)*.35,z+Math.sin(h)*1.25-Math.cos(h)*.35];footX=f[0];footZ=f[1];footH=h+.9;footV=0;S.add(rider);rider.rotation.order='YXZ';rider.position.set(footX,ground(footX,footZ),footZ);rider.rotation.set(0,footH,0);footTurn=footAcc=footLook=footRev=0;poseFoot(0,0,false);updateWorldChunks(C,x,z,h,0,0,true)}
 function garLeave(){const s=garSnap;if(!s)return;garSnap=null;place([...s.p]);v=s.v;gear=s.gear;engineOn=s.engineOn;neutral=s.neutral;if(s.foot){dismountBike();[footX,footZ,footH,lean]=s.foot;body.rotation.z=lean;rider.position.set(footX,ground(footX,footZ),footZ);rider.rotation.set(0,footH,0);msg=''}updateWorldChunks(C,x,z,h,0,0,true)}
 // parar en la plataforma abre el taller; hay que alejarse para que vuelva a abrirse
@@ -4619,7 +4631,7 @@ const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,
  wSlip+=(bog-wSlip)*Math.min(1,d*(bog>wSlip?2.6:5))}
 // el barro cede bajo el peso: a poca velocidad la moto se hunde más
 mudSink+=((onTr&&!airborne?(.018+mud*.15*(1-.55*clamp(v/17,0,1)))*Math.sqrt(m/270):0)-mudSink)*Math.min(1,d*5);
-if(once.r){safe=firm(safe);place(safe);once.r=0}
+if(once.r){respawn();once.r=0}
 if(state==='foot'){beta=betaV=swV=washT=tankSlap=wob=0;wheelAir=false;wasOffRoad=false;footStep(d,I);footPeers(d);return}if(state!=='ride'){beta=betaV=swV=washT=tankSlap=wob=0;wheelAir=false;wasOffRoad=false;fallStep(d);return}
 const gas=Math.max(K.w?1:0,I.gas||0);thr+=(gas-thr)*Math.min(1,d*14);fb+=(Math.max(K.s?1:0,I.front||0)-fb)*Math.min(1,d*12);rb+=(Math.max(K.x?1:0,I.rear||0)-rb)*Math.min(1,d*12);
 const clutch=K.shift||I.clutch||neutral,old=gear;if(starterT>0){starterT=Math.max(0,starterT-d);if(starterT===0)say('MOTOR ENCENDIDO')}if(auto){if(engineOn&&!neutral){stall=false;st-=d;if(st<0){if(rpm>spec.red*.85&&gear<6&&thr>.3&&wh<.05){gear++;st=.4}else if(rpm<spec.red*.33&&gear>1){gear--;st=.4}}}}else{if(once.e&&clutch&&gear<6){if(neutral)neutral=false;else gear++}if(once.q&&clutch&&gear>1){if(neutral)neutral=false;else gear--}}if(neutral&&v>4)neutral=false;once.e=once.q=0;

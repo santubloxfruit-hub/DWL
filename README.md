@@ -28,7 +28,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | Girar | A, D | Palanca izquierda |
 | Embrague, bajar y subir marcha | Shift, Q, E | LB, X, B |
 | Caballito | Espacio | RB |
-| Cámara / punto seguro | C / R | Y / View |
+| Cámara / reaparecer | C / R | Y / View |
 | Bajar o subir de la moto / empujar | F / P | Cruceta arriba / izquierda |
 | A pie, dar gas con la mano | V, y luego W (S para soltar) | |
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
@@ -57,7 +57,8 @@ En pantallas táctiles los botones aparecen solos.
 - **Equipaje** (Garaje Nakamura): rulo, baúl, maletas laterales o todo. Lo ven los demás jugadores.
 - **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
-- **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. El punto seguro (R) siempre está en suelo firme.
+- **Reaparecer** (R): la moto vuelve a pocos metros de la caída, en tu carril si hay carretera cerca. Si la pulsas otra vez sin moverte, te lleva al último punto bueno de la carretera.
+- **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. Nunca reapareces en barro.
 - **Resolución automática** (Ajustes): si el equipo baja de 50 FPS, el juego reduce el antialiasing, la oclusión ambiental y la resolución interna (nunca por debajo del 75 %); los recupera cuando sobra margen.
 
 ## Archivos
