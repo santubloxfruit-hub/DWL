@@ -262,7 +262,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   <label for="mpRoom">Sala (compártela)</label>
   <input id="mpRoom" maxlength="12" value="LIBRE" />
   <label for="mpServer">Servidor (auto en web / URL en app)</label>
-  <input id="mpServer" placeholder="wss://.../ws" />
+  <input id="mpServer" placeholder="Automático (el de todos)" />
   <button id="onlineGo" type="button">Conectar y jugar</button>
   <div id="onlineStatus">Desconectado</div>
 </div>
@@ -911,35 +911,50 @@ const slabW=(s,a,b)=>[s.x-s.nx*a+s.tx*b,s.z-s.nz*a+s.tz*b];
 const inGar=(x,z)=>{const s=GARAGE,X=x-s.x,Z=z-s.z,w=-(X*s.nx+Z*s.nz);return w>-17&&w<4&&Math.abs(X*s.tx+Z*s.tz)<20},garW=(a,b)=>{const s=GARAGE,q=Math.atan2(s.nz,-s.nx),c=Math.cos(q),e=Math.sin(q);return[s.x+c*a+e*b,s.z-e*a+c*b]};
 const driveAt=(x,z)=>SLABS.some(s=>{const X=x-s.x,Z=z-s.z,w=-(X*s.nx+Z*s.nz),u=Math.abs(X*s.tx+Z*s.tz);return w>s.hw&&w<s.D&&u<driveW(s,w)}),driveW=(s,w)=>{const e=Math.max(0,w-(s.D-13));return 8+e*e*.07};
 const surf=(x,z)=>{const n=near(x,z);return n.d<6.5||!(onPaved(x,z)||n.d<16&&apronAt(x,z)||driveAt(x,z))?n:{...n,d:5}};
+const CROSS_J=[[-434,-120.5,'mesa',1.7],[-382,-121.5,'doble',2.0],[-330,-118,'mesa',1.2],[-352,-71,'dub',.42],[-352,-29.5,'mesa',1.6],[-350,18.5,'doble',2.2],[-405,21,'mesa',1.9],[-458,17,'dub',.38]];
 // === PISTAS DE BARRO: trazado propio sobre el terreno, con baches, roderas y charcos ===
 const TRAILS=[
   ['PISTA DEL BARRO',[[-500,80],[-470,190],[-560,300],[-720,330],[-820,430],[-700,560],[-540,520],[-430,590],[-400,700]]],
   ['BOSQUE DEL NORTE',[[-330,-745],[-260,-930],[-420,-1130],[-280,-1330],[-20,-1360],[220,-1180],[110,-1010],[190,-880],[185,-715]]],
   ['BARRANCO DE LA COSTA',[[1010,240],[1190,190],[1370,340],[1260,560],[1420,730],[1600,620],[1790,700]]],
-  ['LOS PANTANOS',[[-90,1200],[-290,1240],[-440,1430],[-640,1340],[-800,1540],[-1000,1470],[-1270,1560]]]
-].map(([n,p],ti)=>{
-  [0,p.length-1].forEach(e=>{const q={x:p[e][0],z:p[e][1],y:0};let b=null;for(const l of lines){const r=nearestOnArr(q,l);if(!b||r.d<b.d)b=r}p[e]=[b.x,b.z]});
-  const cv=new T.CatmullRomCurve3(p.map(([x,z])=>V(x,0,z)),false,'centripetal'),len=cv.getLength(),N=Math.round(len/2.5),P=cv.getSpacedPoints(N);
+  ['LOS PANTANOS',[[-90,1200],[-290,1240],[-440,1430],[-640,1340],[-800,1540],[-1000,1470],[-1270,1560]]],
+  // circuito de cross cerrado, todo barro: los saltos van en CROSS_J como [x, z, tipo, altura]
+  ['CIRCUITO DE CROSS',[[-480,-118],[-400,-122],[-322,-118],[-290,-95],[-315,-72],[-388,-70],[-416,-50],[-388,-29],[-320,-30],[-290,-8],[-318,16],[-400,21],[-478,15],[-508,-10],[-488,-40],[-508,-78]],'c'],
+  ['ACCESO AL CROSS',[],'a']
+].reduce((A,[n,p,kind],ti)=>{const cross=kind==='c',acc=kind==='a';let yEnd=0;
+  if(acc){let b=null;for(const q of A[ti-1].P)for(const l of lines){const r=nearestOnArr(q,l);if(!b||r.d<b.d)b={...r,q}}p=[[b.x,b.z],[b.q.x,b.q.z]];yEnd=b.q.y}
+  else if(!cross)[0,p.length-1].forEach(e=>{const q={x:p[e][0],z:p[e][1],y:0};let b=null;for(const l of lines){const r=nearestOnArr(q,l);if(!b||r.d<b.d)b=r}p[e]=[b.x,b.z]});
+  const cv=new T.CatmullRomCurve3(p.map(([x,z])=>V(x,0,z)),cross,'centripetal'),len=cv.getLength(),N=Math.round(len/2.5),P=cv.getSpacedPoints(N);
   P.forEach(q=>{const r=near(q.x,q.z),w=clamp((r.d-9)/55,0,1);q.y=hills(q.x,q.z);if(w<1)q.y=r.y+(q.y-r.y)*w*w*(3-2*w)});
-  const lock=P.map((q,i)=>i===0||i===N||near(q.x,q.z).d<9);
+  if(acc)P[N].y=yEnd;const lock=P.map((q,i)=>i===0||i===N||near(q.x,q.z).d<9);
   for(let it=0;it<70;it++){const y=P.map(q=>q.y);for(let i=1;i<N;i++)if(!lock[i])P[i].y=.25*y[i-1]+.5*y[i]+.25*y[i+1]}
   // pendiente máxima 17 %: la pista excava o rellena el terreno donde haga falta
   for(let it=0;it<400;it++){let mv=0;for(let i=1;i<=N;i++){const d=P[i].y-P[i-1].y,e=Math.abs(d)-.43;if(e>.002){const s=Math.sign(d)*e,a=lock[i-1]?0:lock[i]?1:.5,b=lock[i]?0:lock[i-1]?1:.5;P[i-1].y+=s*a;P[i].y-=s*b;mv+=e}}if(mv<.01)break}
   for(let it=0;it<6;it++){const y=P.map(q=>q.y);for(let i=1;i<N;i++)if(!lock[i])P[i].y=.25*y[i-1]+.5*y[i]+.25*y[i+1]}
-  return{n,P,ti,len,ds:len/N,pd:new Map(),ch:[]}});
+  const t={n,P,ti,len,ds:len/N,pd:new Map(),ch:[],cross,acc};
+  if(cross){t.J=CROSS_J.map(([X,Z,k,H])=>{let b=0,d=1e9;P.forEach((q,i)=>{const e=Math.hypot(q.x-X,q.z-Z);if(e<d){d=e;b=i}});return[b*t.ds,k,H]});
+    // peraltes: curvatura con signo de cada punto, suavizada
+    t.K=P.map((q,i)=>{const a=P[(i+N-4)%N],b=P[(i+4)%N],x1=q.x-a.x,z1=q.z-a.z,x2=b.x-q.x,z2=b.z-q.z;return Math.atan2(x1*z2-z1*x2,x1*x2+z1*z2)/(4*len/N)})}
+  A.push(t);return A},[]);
+// perfil de los saltos: mesa, doble y dubbies; u = metros desde el centro
+function jumpY(t,s){let y=0;for(const [c,k,H] of t.J){let u=s-c;if(u>t.len/2)u-=t.len;else if(u<-t.len/2)u+=t.len;if(Math.abs(u)>24)continue;const up=(a,b)=>u>=a&&u<b?H*Math.pow((u-a)/(b-a),1.35):0,dn=(a,b)=>{if(u<a||u>=b)return 0;const w=(u-a)/(b-a);return H*(1-w*w*(3-2*w))};
+    if(k==='mesa')y+=u<-4?up(-11,-4):u<4?H:dn(4,14);
+    else if(k==='doble')y+=u<-5.5?up(-12.5,-5.5):u<-5.5+1.2?H:u<-2?dn(-4.3,-2):u<3?0:u<6?H*.92*Math.sin((u-3)/3*PI/2):u<6.6?H*.92:dn(6.6,16)*.92;
+    else if(Math.abs(u)<17)y+=H*(.5-.5*Math.cos((u+17)*2*PI/4.25))}return y}
 const thash=new Map();TRAILS.forEach(t=>t.P.forEach((q,i)=>{if(i){const k=HK(Math.floor(q.x/30),Math.floor(q.z/30));(thash.get(k)||thash.set(k,[]).get(k)).push([t,i])}}));
 const TB=TRAILS.map(t=>{const X=t.P.map(q=>q.x),Z=t.P.map(q=>q.z);return[Math.min(...X)-33,Math.max(...X)+33,Math.min(...Z)-33,Math.max(...Z)+33]}),tOwn=new Map();
 // celdas de 6 m con solo los tramos que pueden ser el más próximo
 function trCell(x,z){const i=Math.floor(x/6),j=Math.floor(z/6),k=HK(i,j);let l=tOwn.get(k);if(l)return l;l=[];const cx=i*6+3,cz=j*6+3,a=Math.floor(cx/30),b=Math.floor(cz/30);let m=1e9;const c=[];for(let u=-2;u<3;u++)for(let w=-2;w<3;w++)for(const e of thash.get(HK(a+u,b+w))||[]){const q=e[0].P[e[1]],d=Math.hypot(q.x-cx,q.z-cz);c.push([d,e]);if(d<m)m=d}for(const [d,e] of c)if(d<m+12.5&&d<42)l.push(e);if(tOwn.size>60000)tOwn.clear();tOwn.set(k,l);return l}
 function nearTrail(x,z){if(!TB.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]))return null;let b=null,bd=32;{for(const [t,k] of trCell(x,z)){const a=t.P[k-1],c=t.P[k],dx=c.x-a.x,dz=c.z-a.z,f=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1),ex=x-a.x-dx*f,ez=z-a.z-dz*f,d=Math.hypot(ex,ez);if(d<bd){bd=d;b={t,d,s:(k-1+f)*t.ds,o:ex*-dz+ez*dx>0?d:-d,y:a.y+(c.y-a.y)*f}}}}return b}
-const mudAmt=(t,s)=>{const n=clamp((vnoise(s*.014+t.ti*7.3,t.ti*3.1+.5)-(t.ti%3?.42:.26))/.2,0,1);return n*n*(3-2*n)*clamp(Math.min(s,t.len-s)/25-.4,0,1)};
-TRAILS.forEach(t=>{for(let s=30,k=0;s<t.len-30;s+=11,k++){const i=Math.floor(s/t.ds),a=t.P[i],b=t.P[i+1];if(mudAmt(t,s)<.5||hash2(k,t.ti+3)>.75||Math.abs(t.P[i+1].y-t.P[Math.max(i-1,0)].y)>t.ds*2*.05)continue;const l=Math.hypot(b.x-a.x,b.z-a.z),o=(hash2(k,t.ti+9)-.5)*2.6,r=1.3+hash2(k,t.ti+5)*1.3,p={x:a.x-(b.z-a.z)/l*o,z:a.z+(b.x-a.x)/l*o,y:a.y-.06,r,s};[-1,0,1].forEach(q=>{const c=Math.floor(s/8)+q;(t.pd.get(c)||t.pd.set(c,[]).get(c)).push(p)});(t.puddles||(t.puddles=[])).push(p)}});
+const mudAmt=(t,s)=>{if(t.cross)return .66+.34*vnoise(s*.045,9.5);if(t.acc)return .12;const n=clamp((vnoise(s*.014+t.ti*7.3,t.ti*3.1+.5)-(t.ti%3?.42:.26))/.2,0,1);return n*n*(3-2*n)*clamp(Math.min(s,t.len-s)/25-.4,0,1)};
+TRAILS.forEach(t=>{for(let s=30,k=0;s<t.len-30;s+=11,k++){if(t.cross&&t.J.some(j=>Math.abs(j[0]-s)<22))continue;const i=Math.floor(s/t.ds),a=t.P[i],b=t.P[i+1];if(mudAmt(t,s)<.5||hash2(k,t.ti+3)>.75||Math.abs(t.P[i+1].y-t.P[Math.max(i-1,0)].y)>t.ds*2*.05)continue;const l=Math.hypot(b.x-a.x,b.z-a.z),o=(hash2(k,t.ti+9)-.5)*2.6,r=1.3+hash2(k,t.ti+5)*1.3,p={x:a.x-(b.z-a.z)/l*o,z:a.z+(b.x-a.x)/l*o,y:a.y-.06,r,s};[-1,0,1].forEach(q=>{const c=Math.floor(s/8)+q;(t.pd.get(c)||t.pd.set(c,[]).get(c)).push(p)});(t.puddles||(t.puddles=[])).push(p)}});
 const sst=(a,b,v)=>{const u=clamp((v-a)/(b-a),0,1);return u*u*(3-2*u)};
 // relieve fino de la pista: dos roderas viejas, baches, ondulaciones y cubetas de los charcos
 function trailRelief(x,z,base,t){
-  const o=Math.abs(t.o),f=1-sst(3.3,4.3,o);if(f<=0)return base;
+  const o=Math.abs(t.o),cr=t.t.cross,f=cr?1-sst(3.6,6.4,o):1-sst(3.3,4.3,o);if(f<=0)return base;
   const g=u=>Math.exp(-u*u*9),who=clamp(vnoise(t.s*.02,t.t.ti+40)*4-2.4,0,1);
   let y=base+f*(-.09*(g(t.o-.85)+g(t.o+.85))+.09*(vnoise(x*.55,z*.55)-.5)+.03*(vnoise(x*1.7,z*1.7)-.5)+.085*Math.sin(t.s*.52)*who);
+  if(cr){y+=f*jumpY(t.t,t.s);const k=t.t.K[Math.round(t.s/t.t.ds)]||0;y+=f*Math.min(1,Math.abs(k)*22)*1.15*sst(.6,3.7,-t.o*Math.sign(k))}
   const l=t.t.pd.get(Math.floor(t.s/8));if(l)for(const p of l){const r=Math.hypot(x-p.x,z-p.z)/p.r;if(r<1.5){const w=1-sst(1,1.5,r);y=y*(1-w)+(p.y+(r<1?-.10*(1-r*r)*(1-r*r):0))*w}}
   return y}
 const land=(x,z)=>landRaw(x,z,1);
@@ -965,7 +980,7 @@ function landRaw(x,z,sink){
   if(t){const far=sst(8.8,20,n.d);h+=(t.y-h)*(1-sst(4.5,26,t.d))*far;if(sink)h-=.55*(1-sst(6.5,10,t.d))*sst(8.8,11,n.d)}
   return h;
 }
-const ground=(x,z,lv=LV,ms=mudSink)=>{if(inCity(x,z))return cityGround(x,z,lv);const n=nearBlend(x,z),roadY=n.y+.03;if(n.d<14){const p=apronAt(x,z);if(p)return p.Y(x,z)+.032}if(n.d<=6.35)return roadY+n.b;let l=landRaw(x,z,0);const tr=nearTrail(x,z);if(tr&&tr.d<4.4)l=trailRelief(x,z,l,tr)-(tr.d<3.6?ms:0);if(n.d>=8.8)return l;const t=clamp((n.d-6.35)/2.45,0,1),s=t*t*(3-2*t);return river(x,z)&&n.d<7.6?roadY:roadY*(1-s)+l*s};
+const ground=(x,z,lv=LV,ms=mudSink)=>{if(inCity(x,z))return cityGround(x,z,lv);const n=nearBlend(x,z),roadY=n.y+.03;if(n.d<14){const p=apronAt(x,z);if(p)return p.Y(x,z)+.032}if(n.d<=6.35)return roadY+n.b;let l=landRaw(x,z,0);const tr=nearTrail(x,z);if(tr&&tr.d<(tr.t.cross?6.6:4.4))l=trailRelief(x,z,l,tr)-(tr.d<3.6?ms:0);if(n.d>=8.8)return l;const t=clamp((n.d-6.35)/2.45,0,1),s=t*t*(3-2*t);return river(x,z)&&n.d<7.6?roadY:roadY*(1-s)+l*s};
 // empaquetado RGBA 1536x1536 (RG=altura 16-bit, B=flujo erosión, A=sedimento aluvial) para máxima precisión en bordes de vía
 const HT_N=1536,H_MIN=-30,H_RANGE=580,htBytes=new Uint8Array(HT_N*HT_N*4);
 for(let j=0;j<HT_N;j++)for(let i=0;i<HT_N;i++){
@@ -1933,7 +1948,7 @@ const rocks=spots(480,10,55,.3,1.4);
 const vSpots=(n,min,max,sc0,sc1)=>{const l=[];let guard=0;while(l.length<n&&guard++<n*8){const a=lines[grnd()*lines.length|0],i=grnd()*a.length|0,q=side(a,i,(grnd()<.5?-1:1)*(min+grnd()*grnd()*max));if(near(q.x,q.z).d<min-.5||river(q.x,q.z)||inFlatPad(q.x,q.z,6)||(nearTrail(q.x,q.z)||{d:99}).d<5.2)continue;l.push([q.x,landRaw(q.x,q.z,0),q.z,grnd()*6.28,sc0+grnd()*sc1])}return l};
 const extraPine=vSpots(3300,18,220,.75,1.25);
 // bosque pegado a las pistas y árboles de los parques de la ciudad
-TRAILS.forEach(t=>{for(let k=0;k<t.len/7;k++){const i=grnd()*(t.P.length-1)|0,a=t.P[i],b=t.P[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,o=(grnd()<.5?-1:1)*(6.5+grnd()*grnd()*38),X=a.x-(b.z-a.z)/l*o,Z=a.z+(b.x-a.x)/l*o;if(near(X,Z).d<13||(nearTrail(X,Z)||{d:99}).d<5.8||river(X,Z))continue;(k%3?extraPine:oak).push([X,landRaw(X,Z,0),Z,grnd()*6.28,.7+grnd()*1.1])}});
+TRAILS.forEach(t=>{if(t.cross||t.acc)return;for(let k=0;k<t.len/7;k++){const i=grnd()*(t.P.length-1)|0,a=t.P[i],b=t.P[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,o=(grnd()<.5?-1:1)*(6.5+grnd()*grnd()*38),X=a.x-(b.z-a.z)/l*o,Z=a.z+(b.x-a.x)/l*o;if(near(X,Z).d<13||(nearTrail(X,Z)||{d:99}).d<5.8||river(X,Z))continue;(k%3?extraPine:oak).push([X,landRaw(X,Z,0),Z,grnd()*6.28,.7+grnd()*1.1])}});
 [[1,4],[4,1],[0,0]].forEach(([i,j])=>{const A=CITY.blocks[i],B=CITY.blocks[j];for(let k=0;k<26;k++)oak.push([CITY.x+A[0]+7+grnd()*(A[1]-A[0]-14),CITY.y+.16,CITY.z+B[0]+7+grnd()*(B[1]-B[0]-14),grnd()*6.28,.7+grnd()*.7])});
 // bosque de las carreteras nuevas: cerrado a ambos lados, abierto en las vistas
 {const N=[[17,760],[18,480],[19,260],[20,230],[21,200],[18,330],[0,1050]];for(const [id,n] of N){const a=lines[id];for(let g=0,m=0;m<n&&g<n*5;g++){const i=1+grnd()*(a.length-3)|0,q=side(a,i,(grnd()<.5?-1:1)*(11.5+grnd()*grnd()*52));if(near(q.x,q.z).d<11||river(q.x,q.z)||apronAt(q.x,q.z)||inFlatPad(q.x,q.z,7)||(nearTrail(q.x,q.z)||{d:99}).d<5.2)continue;m++;(m%4?extraPine:oak).push([q.x,landRaw(q.x,q.z,0),q.z,grnd()*6.28,.65+grnd()*.75])}}}
@@ -2437,7 +2452,15 @@ pine.concat(oak,extraPine).forEach(t=>addCol(t[0],t[2],t[0],t[2],.3*t[4],t[1],t[
   {const [,g1,g2,m]=FLAT_PADS;totem(g1.x-12,g1.z+21,PI/2,'GASOLINERA NORTE','24 HORAS · LAVADERO','#7a1414');totem(g2.x+20,g2.z-15,0,'GASOLINERA SUR','24 HORAS · LAVADERO','#7a1414');totem(m.x+13,m.z-16,PI/2,'MIRADOR','SIERRA ALTA · 82 m','#5a3b12',9);
    const q=tun[0],r=tun[tun.length-1];[[q,lines[0].indexOf(q)-6,1],[r,lines[0].indexOf(r)+6,-1]].forEach(([,i,s])=>{const a=lines[0],k=(i+a.length)%a.length;gantry(a[k],a[(k+s+a.length)%a.length],'TÚNEL DE LA SIERRA','ENCIENDE LAS LUCES')});
    const b=lines[0].findIndex(p=>river(p.x,p.z));if(b>8)gantry(lines[0][b-7],lines[0][b-6],'RÍO SUR','PUENTE')}
-  TRAILS.forEach(t=>[0,1].forEach(e=>{const s=e?t.len-26:26,i=Math.floor(s/t.ds),a=t.P[i],b=t.P[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,o=6.4;totem(a.x-(b.z-a.z)/l*o,a.z+(b.x-a.x)/l*o,Math.atan2(b.x-a.x,b.z-a.z)+PI,t.n,'OFF-ROAD · BARRO','#5a3b12',10)}));
+  TRAILS.forEach(t=>[0,1].forEach(e=>{if(t.cross||t.acc&&e)return;const s=e?t.len-26:26,i=Math.floor(s/t.ds),a=t.P[i],b=t.P[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,o=6.4;totem(a.x-(b.z-a.z)/l*o,a.z+(b.x-a.x)/l*o,Math.atan2(b.x-a.x,b.z-a.z)+PI,t.acc?'CIRCUITO DE CROSS':t.n,t.acc?'SALTOS · BARRO':'OFF-ROAD · BARRO','#5a3b12',10)}));
+  // --- CIRCUITO DE CROSS: arco de salida, estacas, neumáticos en las curvas, balas de paja en los saltos y focos ---
+  {const t=TRAILS.find(q=>q.cross),N=t.P.length-1,o0=t.P[0],k=kit(o0.x,o0.y,o0.z,0),At=(s,e)=>{const u=((s%t.len)+t.len)%t.len/t.ds,i=Math.min(u|0,N-1),a=t.P[i],b=t.P[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,X=a.x+(b.x-a.x)*(u-i)-(b.z-a.z)/l*e,Z=a.z+(b.z-a.z)*(u-i)+(b.x-a.x)/l*e;return[X-o0.x,ground(X,Z,0,0)-o0.y,Z-o0.z,Math.atan2(a.x-b.x,a.z-b.z)]};
+    for(let s=0,i=0;s<t.len;s+=9,i++)for(const e of[-1,1]){const [X,Y,Z]=At(s,e*5.6);if(nearTrail(X+o0.x,Z+o0.z).d<4.6)continue;k.box(i%2?Re:Wh,X,Y+.42,Z,.07,1.0,.07)}
+    t.P.forEach((q,i)=>{if(i%2||i>=N||Math.abs(t.K[i])<.028)return;const [X,Y,Z]=At(i*t.ds,-Math.sign(t.K[i])*6.9);if(nearTrail(X+o0.x,Z+o0.z).d<5.6)return;for(let q=0;q<3;q++)k.add(new T.TorusGeometry(.30,.13,6,14),q===1?Wh:Blk,X,Y+.13+q*.25,Z,0,PI/2);k.col(X,Z,.8,.8,.9)});
+    t.J.forEach(([s,kd])=>{if(kd==='dub')return;for(const e of[-1,1]){const [X,Y,Z,H]=At(s-9,e*6.6);k.box(Ye,X,Y+.3,Z,.6,.62,1.3,H);k.col(X,Z,.6,1.3,.7,H)}});
+    {const A=At(8,-6.4),B=At(8,6.4),H=A[3],Mx=(A[0]+B[0])/2,Mz=(A[2]+B[2])/2,My=Math.max(A[1],B[1]);for(const q of[A,B]){k.box(Mt,q[0],q[1]+2.6,q[2],.3,5.6,.3,H);k.col(q[0],q[2],.4,.4,5)}k.box(Mt,Mx,My+5.2,Mz,13,.22,.3,H);for(const f of[0,PI])k.pl(mkPlaceMat('CIRCUITO DE CROSS','SALIDA','#8a3d10'),Mx+Math.sin(H+f)*.18,My+4.4,Mz+Math.cos(H+f)*.18,10,1.5,H+f)}
+    for(const s of[60,170,300,430,560,690]){const [X,Y,Z]=At(s,8.6);if(nearTrail(X+o0.x,Z+o0.z).d<7)continue;k.cyl(Mt,X,Y+3.2,Z,.08,.12,6.6,8);k.box(Lm,X,Y+6.5,Z,.9,.18,.4);k.col(X,Z,.3,.3,5);k.light(X,Y+6.2,Z,0xfff0d0,2.2,46)}
+    k.done()}
   // --- GARAJE NAKAMURA: nave de preparación junto a la ruta del Paso del Río (x local hacia la carretera, z a lo largo) ---
   {const s=GARAGE,k=kit(s.x,s.y,s.z,Math.atan2(s.nz,-s.nx)),L=20,B=-17,Fx=4,H=6.4,
     Nw=std('#ffffff',.35,.55,{side:2,map:mkTex(128,64,(c,w,h)=>{c.fillStyle='#343a43';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){const g=c.createLinearGradient(x,0,x+16,0);g.addColorStop(0,'#20242a');g.addColorStop(.35,'#454c57');g.addColorStop(.65,'#3b424c');g.addColorStop(1,'#1c2025');c.fillStyle=g;c.fillRect(x,0,16,h)}},true)}),
@@ -2590,8 +2613,8 @@ function trNormals(c,r0,r1){const p=c.pos,n=c.nor;for(let r=r0;r<=r1;r++)for(let
 function buildTrailChunk(t,ci){
   const N=(TR_R+1)*TR_C,pos=new Float32Array(N*3),nor=new Float32Array(N*3),at=new Float32Array(N*3),uv=new Float32Array(N*2),c={t,ci,pos,nor,at};
   for(let r=0;r<=TR_R;r++){const s=Math.min(ci*TR_LEN+r*TR_ROW,t.len),q=trailAt(t,s),m=mudAmt(t,s);
-    for(let k=0;k<TR_C;k++){const o=TR_OFF[k],x=q.x+q.nx*o,z=q.z+q.nz*o,i=r*TR_C+k,d=near(x,z).d;let y=ground(x,z,0,0);if(Math.abs(o)>9)y-=.2;if(d<8.8)y+=d<5.9?-.5:.015;
-      pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;at[i*3+1]=m;at[i*3+2]=o;uv[i*2]=x*.32;uv[i*2+1]=z*.32}}
+    for(let k=0;k<TR_C;k++){const o=TR_OFF[k],x=q.x+q.nx*o,z=q.z+q.nz*o,i=r*TR_C+k,d=near(x,z).d;let y=ground(x,z,0,0);if(Math.abs(o)>9)y-=.2;if(t.acc&&s>t.len-14){const c=TRAILS[t.ti-1].P;if(c.some(q=>Math.hypot(q.x-x,q.z-z)<6))y-=.9}if(d<8.8)y+=d<5.9?-.5:.015;
+      pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;at[i*3+1]=m;at[i*3+2]=t.cross?o*.66:o;uv[i*2]=x*.32;uv[i*2+1]=z*.32}}
   trNormals(c,0,TR_R);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('aT',new T.BufferAttribute(at,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));
   ['position','normal','aT'].forEach(k=>g.attributes[k].setUsage(T.DynamicDrawUsage));g.setIndex(TR_I0);g.computeBoundingSphere();
@@ -2605,6 +2628,11 @@ function trailPress(X,Z,amt,w){
     for(let k=4;k<TR_C-4;k++){const i=(lr*TR_C+k)*3,d=Math.hypot(c.pos[i]-X,c.pos[i+2]-Z);if(d>w*3.4)continue;const u=d/w,g=Math.exp(-u*u),want=amt*(g-.34*Math.exp(-(u-1.9)*(u-1.9)*2.2)),old=c.at[i],nw=want>0?Math.max(old,want):old<=0?Math.min(old,want):old;if(nw!==old){c.at[i]=nw;c.pos[i+1]-=nw-old;hit1=true}}
     if(hit1){trNormals(c,Math.max(lr-1,0),Math.min(lr+1,TR_R));trailDirty.add(c)}}}
 }
+// profundidad de la huella que ya hay en un punto (la tuya o la de otro jugador)
+function rutAt(X,Z,n=nearTrail(X,Z)){if(!n||n.d>3.4)return 0;const r=n.s/TR_ROW,c=n.t.ch[Math.floor(r/TR_R)];if(!c)return 0;const lr=Math.min(Math.round(r%TR_R),TR_R);let b=0,w=0;const q=trailAt(n.t,n.s),o=(X-q.x)*q.nx+(Z-q.z)*q.nz,k=clamp((o+3.52)/.22,0,31.999),i=k|0,f=k-i;b=c.at[(lr*TR_C+i+4)*3]*(1-f)+c.at[(lr*TR_C+i+5)*3]*f;return b}
+// las ruedas de los demás también dejan su rodada y levantan barro
+function peerTracks(d){for(const pr of MP.peers.values()){const c=pr.cur,t=pr.tgt;if(t.foot||t.fall||pr.hid||Math.abs(c.v)<.4&&!(t.thr>.6)||(c.off||0)>.35||Math.hypot(c.x-C.position.x,c.z-C.position.z)>260)continue;const n=nearTrail(c.x,c.z);if(!n||n.d>3.6||surf(c.x,c.z).d<6.5)continue;const m=mudAmt(n.t,n.s),s=Math.abs(c.v),sx=Math.sin(c.h)*.71,sz=Math.cos(c.h)*.71,A=.03+m*.20*(1-.4*clamp(s/20,0,1));trailPress(c.x-sx,c.z-sz,A*.8,.15);trailPress(c.x+sx,c.z+sz,A,.17);
+  if(!paused&&m>.2&&Math.hypot(c.x-C.position.x,c.z-C.position.z)<60){pr.clA=Math.min((pr.clA||0)+m*(s*9+(t.thr>.6?25:0))*d,8);while(pr.clA>=1){pr.clA--;const a=Math.random,sp=Math.max(s,(t.thr||0)*9)*(.2+a()*.35);clod(0,c.x+sx+(a()-.5)*.14,c.y+.08,c.z+sz+(a()-.5)*.14,-Math.sin(c.h)*s*.4+Math.sin(c.h)*sp*.6+(a()-.5)*1.8,.5+sp*.5,-Math.cos(c.h)*s*.4+Math.cos(c.h)*sp*.6+(a()-.5)*1.8,1.6)}}}}
 function updateTrails(px,pz){
   let b=null,bd=1e9,made=0;
   for(const t of TRAILS){const nc=Math.ceil(t.len/TR_LEN);for(let ci=0;ci<nc;ci++){const q=t.P[Math.min(t.P.length-1,Math.round((ci+.5)*TR_LEN/t.ds))],d=Math.hypot(q.x-px,q.z-pz);let c=t.ch[ci];
@@ -3391,7 +3419,7 @@ Promise.all([1,2,3,4].map(i=>getBin('rider_'+i))).then(A=>{const u=new Uint8Arra
     A('position',Float32Array.from(at(Int16Array,e.p,e.nv*3),v=>v/20000),3);A('normal',at(Int8Array,e.n,e.nv*3),3,true);A('uv',at(Float32Array,e.u,e.nv*2),2);
     if(e.w!==undefined){A('skinIndex',Uint16Array.from(at(Uint8Array,e.j,e.nv*4)),4);A('skinWeight',at(Uint8Array,e.w,e.nv*4),4,true);}
     if(e.c!==undefined)A('color',at(Uint8Array,e.c,e.nv*3),3,true);if(e.m!==undefined)A('mr',at(Uint8Array,e.m,e.nv*2),2,true);
-    if(e.w!==undefined)trimBack(g);
+    if(e.w!==undefined){const j=g.attributes.skinIndex.array;for(let i=0;i<j.length;i++)if(j[i]===11)j[i]=0;trimBack(g)}// el cuello de la chaqueta va con el tronco: atado a la cabeza se estiraba en pico
     const ix=at(e.nv>65535?Uint32Array:Uint16Array,e.i,e.ni);g.setIndex(new T.BufferAttribute(ix,1));g.computeBoundingSphere();
     if(e.nt!==undefined){const l=go[e.k+'L']=new T.BufferGeometry();for(const k in g.attributes)l.setAttribute(k,g.attributes[k]);l.setIndex(new T.BufferAttribute(ix.slice(e.nt),1));g.setIndex(new T.BufferAttribute(ix.slice(0,e.nt),1))}
     if(e.mn){const M=at(e.nv>65535?Uint32Array:Uint16Array,e.mi,e.mn),mk=(k,a)=>{const l=go[k+'M']=new T.BufferGeometry();for(const q in g.attributes)l.setAttribute(q,g.attributes[q]);l.setIndex(new T.BufferAttribute(a,1))};if(e.nt!==undefined){mk(e.k,M.slice(0,e.mt));mk(e.k+'L',M.slice(e.mt))}else mk(e.k,M)}}
@@ -3409,8 +3437,8 @@ Promise.all([1,2,3,4].map(i=>getBin('rider_'+i))).then(A=>{const u=new Uint8Arra
   rigTmp=null;if(window._dwlReady)for(const pr of MP.peers.values()){pr.body.remove(pr.rider);pr.rider=mkRemoteRider(pr.color,pr.st);pr.body.add(pr.rider)}
 }).catch(e=>{console.warn('piloto no disponible:',e);const m=document.querySelector('.menu-ver');if(m)m.textContent+=' · Faltan archivos del piloto ('+e.message+')'});
 // === COLORES: pintura de la moto y ropa del piloto. Se recolorea en el sombreador solo la pintura, conservando dibujos, luces y suciedad
-var HLC=new T.Color(0xf2f7ff),WHC=new T.Color(0xffffff);const HEX=/^#[0-9a-f]{6}$/i,STYLE=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('dwl_style')||'{}')||{}}catch{}const c=v=>HEX.test(v)?v:'';const B=k=>BIKES.map((_,i)=>c(o[k]&&o[k][i]));return{b:B('b'),r:B('r'),l:B('l'),n:B('n'),j:c(o.j),d:c(o.d),h:c(o.h),v:c(o.v),p:c(o.p),g:c(o.g),f:c(o.f),k:BIKES.map((_,i)=>clamp(o.k&&o.k[i]|0,0,4))}})();
-const myStyle=()=>[STYLE.b[bikeIdx]||'',STYLE.j,STYLE.d,STYLE.h,STYLE.r[bikeIdx],STYLE.l[bikeIdx],STYLE.n[bikeIdx],STYLE.v,STYLE.p,STYLE.g,STYLE.f,STYLE.k[bikeIdx]||''].join(',');
+var HLC=new T.Color(0xf2f7ff),WHC=new T.Color(0xffffff);const HEX=/^#[0-9a-f]{6}$/i,STYLE=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('dwl_style')||'{}')||{}}catch{}const c=v=>HEX.test(v)?v:'';const B=k=>BIKES.map((_,i)=>c(o[k]&&o[k][i]));return{b:B('b'),r:B('r'),s:B('s'),x:BIKES.map((_,i)=>clamp(o.x&&o.x[i]|0,0,3)),l:B('l'),n:B('n'),j:c(o.j),d:c(o.d),h:c(o.h),v:c(o.v),p:c(o.p),g:c(o.g),f:c(o.f),k:BIKES.map((_,i)=>clamp(o.k&&o.k[i]|0,0,4))}})();
+const myStyle=()=>[STYLE.b[bikeIdx]||'',STYLE.j,STYLE.d,STYLE.h,STYLE.r[bikeIdx],STYLE.l[bikeIdx],STYLE.n[bikeIdx],STYLE.v,STYLE.p,STYLE.g,STYLE.f,STYLE.k[bikeIdx]||'',STYLE.s[bikeIdx],STYLE.x[bikeIdx]||''].join(',');
 const paintCache=new Map();
 function paintMat(m,b,col){const id=m.uuid+b.n+col;if(paintCache.has(id))return paintCache.get(id);const c=m.clone(),k=b.key,U={pC:{value:new T.Color(col).convertSRGBToLinear()}},prev=m.onBeforeCompile;
   const code=Array.isArray(k)?`float mx=max(p.r,max(p.g,p.b)),mn=min(p.r,min(p.g,p.b)),sa=(mx-mn)/max(mx,.001),hu=mx-mn<.0001?0.:mx==p.r?mod((p.g-p.b)/(mx-mn),6.)/6.:mx==p.g?((p.b-p.r)/(mx-mn)+2.)/6.:((p.r-p.g)/(mx-mn)+4.)/6.;float dh=abs(hu-${k[0].toFixed(3)});dh=min(dh,1.-dh);
@@ -3474,7 +3502,7 @@ function pose(tuck,hang){
   const tq=torso.quaternion,sh=V(0,T0,0).applyQuaternion(tq).add(hip);
   // Cabeza: en 1ª persona se mantiene ligeramente elevada para evitar clipping contra el tanque/cuello
   const fpLift=((cam===1||cam===2)&&!paused&&!garageOpen)?.068:0;
-  {const nk=V(0,.62,.01).applyQuaternion(tq).add(hip);head.position.set(nk.x-hang*.05,nk.y+.108-Math.max(0,tuckEff)*.02+(cam===0||paused||garageOpen?.034:fpLift),nk.z-.032-Math.max(0,tuckEff)*.03)}
+  {const nk=V(0,.62,.01).applyQuaternion(tq).add(hip);head.position.set(nk.x-hang*.05,nk.y+.108-Math.max(0,tuckEff)*.02+(cam===0||paused||garageOpen?.018:fpLift),nk.z-.032-Math.max(0,tuckEff)*.03)}
   if(cam===0||paused||garageOpen){
     head.rotation.order='YXZ';
     head.rotation.set(clamp(-.62+ln0*.18+Math.max(0,tuckEff)*.36+ke*.14-brk*.06,-.70,.30),hang*.34,-hang*.36);
@@ -3874,7 +3902,7 @@ let hTh=0,leanG=0,leanV=0,ptk=0,phg=0,pThr=0,pBrakeF=0,pBrakeR=0,pClutch=0,pShif
 // aviso puntual: se mantiene un momento aunque la física recalcule msg en cada paso
 // clima: lluvia (0..1) y agua acumulada en el asfalto; suspensión: altura, cabeceo y contacto de cada rueda
 const MP={ws:null,on:false,wantOn:false,selfId:null,room:'LIBRE',name:'Piloto',serverUrl:'',lastSend:0,retryT:null,failCount:0,note:'',peers:new Map()};
-let rain=0,wet=0,pool=0,wxT=0;const wPrev=[0,0],wGd=[0,0];let vP=NaN,vPv=0,airT=0,slideT=0,spinPh=0,wSlip=0,dig=0,digX=0,digZ=0,bogT=0,shX=0,shZ=0,bumpT=0;
+let rain=0,wet=0,pool=0,wxT=0;const wPrev=[0,0],wGd=[0,0];let vP=NaN,vPv=0,airT=0,slideT=0,spinPh=0,wSlip=0,dig=0,digX=0,digZ=0,bogT=0,shX=0,shZ=0,bumpT=0;const rutD=[0,0];
 // reloj común: sale de la hora real, así todos los de la sala ven el mismo cielo y el mismo tiempo sin sincronizar nada
 let clockOff=0,fogK=.12;const DAY_S=2400,WX_S=840,clockT=()=>Date.now()/1000+clockOff;
 // hora del juego (0-24): un día completo dura 40 min, unos 25 de luz y 15 de noche
@@ -4054,7 +4082,7 @@ const wvD=V(-1,0,0),_wvP=V(),_wvQ=new T.Quaternion(),_wvM=new T.Matrix4(),peace=
 const hangHand=(i,a)=>{const h=riderHands[i];if(h&&h.pivot)h.pivot.rotation.set(a,0,0)},curlHand=(i,k,t=.7)=>{const h=riderHands[i];if(h&&h.fingers)h.fingers.forEach(f=>{f.base.rotation.x=-k;f.tip.rotation.x=-k*t})};
 // el casco va fijo al torso, en el mismo sitio y con el mismo ángulo que lleva montado; solo el cuello gira un poco para mirar
 const HEADAT=V(0,.728,-.020),_hE=new T.Euler(-.22,0,0,'YXZ'),_hQ=new T.Quaternion();
-const HEADUP=V(0,.772,-.008);// visto desde fuera el casco va más alto, con el cuello libre; en 1ª persona los ojos no se mueven
+const HEADUP=V(0,.758,-.012);// visto desde fuera el casco va más alto, con el cuello libre; en 1ª persona los ojos no se mueven
 function headOn(yw){head.position.copy(cam===0||paused||garageOpen?HEADUP:HEADAT).applyQuaternion(torso.quaternion).add(torso.position);if(cam===0||paused||garageOpen){head.rotation.order='YXZ';_hE.y=yw;head.quaternion.copy(torso.quaternion).multiply(_hQ.setFromEuler(_hE))}}
 function poseFoot(spd,turn,push,E={}){
   const [gX,gZ,gH,bX,bZ,bH]=footAt||[footX,footZ,footH,x,z,h],g0=ground(gX,gZ),gc=Math.cos(gH),gs=Math.sin(gH),gd=(a,b)=>clamp(ground(gX+a*gc+b*gs,gZ-a*gs+b*gc)-g0,-.3,.3);
@@ -4186,13 +4214,15 @@ function footStep(d,I){
 // reaparecer siempre en firme: si el punto cae en barro, se busca el tramo seco más cercano de la misma pista
 function firm(p){if(p[3])return p;const t=nearTrail(p[0],p[1]);if(!t||t.d>4||surf(p[0],p[1]).d<6.5||mudAmt(t.t,t.s)<.2)return p;const P=t.t.P;
   for(let o=4;o<400;o+=4)for(const s of [t.s-o,t.s+o]){const i=Math.floor(s/t.t.ds);if(i<1||i>P.length-3||[-6,0,6,12].some(e=>mudAmt(t.t,s+e)>.15))continue;const a=P[i],b=P[i+1];let H=Math.atan2(a.x-b.x,a.z-b.z);if(Math.cos(H-p[2])<0)H+=PI;return[a.x,a.z,H]}return p}
-// reaparecer junto a la caída: carril derecho si hay carretera a mano; si no, el hueco libre y llano más cercano
+// reaparecer cerca de la caída y siempre donde se puede seguir andando
 let fallAt=null,respT=-1e9,respP=null;
 function nearSafe(X,Z,H){const y0=ground(X,Z,LV,0),
   ok=(a,b,g)=>{if(Math.max(Math.abs(a),Math.abs(b))>ER_HALF-80)return false;const s=Math.sin(g),c=Math.cos(g);if([-1,0,1,2.5,4.5].some(k=>hit(a-s*k,b-c*k,.6)))return false;
-    const Y=[[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].map(q=>ground(a+q[0],b+q[1],LV,0));if(Math.abs(Y[0]-y0)>7||Math.max(...Y)-Math.min(...Y)>1.2)return false;if(LV||surf(a,b).d<6.5)return true;if(river(a,b))return false;const t=nearTrail(a,b);return!(t&&t.d<4&&mudAmt(t.t,t.s)>.2)},P=(a,b,g)=>LV?[a,b,g,1]:[a,b,g];
-  if(!LV){const n=near(X,Z);if(n.d<11&&(n.d<6.5||!onPaved(X,Z)))for(let o=0;o<=24;o+=3)for(const k of o?[o,-o]:[0]){const m=near(X-Math.sin(H)*k,Z-Math.cos(H)*k);if(m.d>14||!m.s)continue;const A=m.s.a,B=m.s.b,dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,t=clamp(((X-Math.sin(H)*k-A.x)*dx+(Z-Math.cos(H)*k-A.z)*dz)/(l*l),0,1);let g=Math.atan2(-dx,-dz);if(Math.cos(g-H)<0)g+=PI;const a=A.x+dx*t+Math.cos(g)*2.6,b=A.z+dz*t-Math.sin(g)*2.6;if(ok(a,b,g))return P(a,b,g)}
-    const t=nearTrail(X,Z);if(t&&t.d<4){const Q=t.t.P,i=clamp(Math.floor(t.s/t.t.ds),0,Q.length-2);H=Math.atan2(Q[i].x-Q[i+1].x,Q[i].z-Q[i+1].z)+(Math.cos(Math.atan2(Q[i].x-Q[i+1].x,Q[i].z-Q[i+1].z)-H)<0?PI:0)}}
+    const Y=[[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].map(q=>ground(a+q[0],b+q[1],LV,0));if(LV&&Math.abs(Y[0]-y0)>7||Math.max(...Y)-Math.min(...Y)>1.2)return false;if(LV||surf(a,b).d<6.5)return true;if(river(a,b))return false;const t=nearTrail(a,b);return!(t&&t.d<4&&(t.t.cross?jumpY(t.t,t.s)>.1:mudAmt(t.t,t.s)>.2))},P=(a,b,g)=>LV?[a,b,g,1]:[a,b,g];
+  // en la calle, siempre sobre una vía: el punto más cercano de cualquier carretera (carril derecho) o pista de tierra, mirando hacia donde ibas
+  if(!LV){const L=[],put=(P,o)=>{for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz);if(l<.01||Math.abs(A.x-X)>400+l||Math.abs(A.z-Z)>400+l)continue;const n=Math.max(1,Math.ceil(l/5)),t0=clamp(((X-A.x)*dx+(Z-A.z)*dz)/(l*l),0,1);for(let k=-1;k<n;k++){const t=k<0?t0:(k+.5)/n,a=A.x+dx*t,b=A.z+dz*t,d=Math.hypot(a-X,b-Z);if(d>420)continue;let g=Math.atan2(-dx,-dz);if(Math.cos(g-H)<0)g+=PI;L.push([d+(Math.abs(A.y+(B.y-A.y)*t-y0)>7?70:0),a+Math.cos(g)*o,b-Math.sin(g)*o,g])}}};
+    lines.forEach(P=>put(P,2.6));TRAILS.forEach(t=>put(t.P,0));L.sort((a,b)=>a[0]-b[0]);
+    for(const q of L)if(ok(q[1],q[2],q[3]))return[q[1],q[2],q[3]];return null}
   for(let R=0;R<=42;R+=1.5)for(let i=0,N=R?12:1;i<N;i++){const a=X+Math.cos(i*PI/6)*R,b=Z+Math.sin(i*PI/6)*R;for(const e of[0,.8,-.8,1.6,-1.6,PI])if(ok(a,b,H+e))return P(a,b,H+e)}
   return null}
 // segunda pulsación sin haberte movido: último punto bueno de la carretera, por si el sitio no tiene salida
@@ -4701,18 +4731,18 @@ const simRev=(r,tgt,d)=>Math.min(spec.red,r+clamp((tgt-r)*Math.min(1,d*8),-7300*
 const showRpm=()=>spec.sim&&engineOn&&rpm>spec.red*.985&&thr>.5?spec.red-500+500*Math.sin(performance.now()*.06):rpm;
 function step(d,G_){
 if(state==='foot'){BLV=setLV(root.position.y,x,z);setLV(rider.position.y,footX,footZ)}else if(state==='ride')BLV=setLV(bikeY,x,z);
-const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,mud=onTr?mudAmt(tr0.t,tr0.s):0,G=9.81,m=spec.kg+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.80:.70)-mud*.16-wet*.05:.62-wet*.07),I=G_||{};
+const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.36:mud0,G=9.81,m=spec.kg+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.80:.70)-mud*.16-wet*.05:.62-wet*.07),I=G_||{};
 // rueda girando en el barro: si insistes con gas a fondo casi parado, cava un hoyo y la moto se queda atascada
 {const bog0=onTr&&!airborne&&engineOn&&!neutral&&!stall?clamp((mud-.3)/.45,0,1)*clamp((thr-.5)/.35,0,1)*clamp((4.6-Math.abs(v))/2,0,1):0;
  // un segundo largo patinando sin avanzar empieza a cavar; al soltar gas la rueda vuelve a agarrar y sales
- bogT=bog0>0&&Math.abs(v)<.8?Math.min(bogT+d,2.4):Math.max(0,bogT-d*5);const bog=bog0*sst(1.2,2.2,bogT);
+ bogT=bog0>0&&Math.abs(v)<1.2?Math.min(bogT+d,1.8):Math.max(0,bogT-d*1.6);const bog=bog0*sst(.5,1.3,bogT);
  if(bog>0&&dig<.02){digX=x;digZ=z}
- if(bog>.05)dig=Math.min(.24,dig+bog*(spec.adv?.07:.09)*d);
- const away=Math.hypot(x-digX,z-digZ);if(dig>0&&away>.5)dig=Math.max(0,dig-(away-.5)*.35*d-Math.abs(v)*.12*d);
- if(!bog)dig=Math.max(0,dig-.09*d);// el barro vuelve a cerrar el hoyo
+ if(bog>.05)dig=Math.min(.24,dig+bog*(spec.adv?.075:.10)*d);
+ const away=Math.hypot(x-digX,z-digZ);if(dig>0&&away>.5)dig=Math.max(0,dig-(away-.5)*.16*d-Math.abs(v)*.05*d);
+ if(!bog)dig=Math.max(0,dig-.03*d);// el barro vuelve a cerrar el hoyo
  wSlip+=(bog-wSlip)*Math.min(1,d*(bog>wSlip?2.6:5))}
 // el barro cede bajo el peso: a poca velocidad la moto se hunde más
-mudSink+=((onTr&&!airborne?(.018+mud*.15*(1-.55*clamp(v/17,0,1)))*Math.sqrt(m/270):0)-mudSink)*Math.min(1,d*5);
+mudSink+=((onTr&&!airborne?(.018+mud*.27*(1-.60*clamp(v/17,0,1)))*Math.sqrt(m/270):0)-mudSink)*Math.min(1,d*(mud>.3?2.2:5));
 if(once.r){respawn();once.r=0}
 if(state==='foot'){beta=betaV=swV=washT=tankSlap=wob=0;wheelAir=false;wasOffRoad=false;footStep(d,I);footPeers(d);return}if(state!=='ride'){beta=betaV=swV=washT=tankSlap=wob=0;wheelAir=false;wasOffRoad=false;fallStep(d);return}
 const gas=Math.max(K.w?1:0,I.gas||0);thr+=(gas-thr)*Math.min(1,d*14);fb+=(Math.max(K.s?1:0,I.front||0)-fb)*Math.min(1,d*12);rb+=(Math.max(K.x?1:0,I.rear||0)-rb)*Math.min(1,d*12);
@@ -4861,15 +4891,17 @@ if(impCrashed)return;
 const gy=ground(x,z);if(Math.max(Math.abs(x),Math.abs(z))>ER_HALF-60||(n0.d>6.6&&gy-ground(oldX,oldZ)>2.2+v*d)||gy<-8){x=oldX;z=oldZ;v=0;crash=crash||1.5}else if(!hitAny&&v>0)km+=v*d/1000;
 if(crash){crash=0;startFall(d);return}
 else if((n0.d<=5||onTr&&tr0.d<2&&mud<.25)&&!LV&&!airborne&&dig<.05&&wh===0&&Math.abs(lean)<.2&&v>3&&frame%45===0)safe=[x,z,h];
-if(onTr&&!airborne&&(v>.4||thr>.5)){const w=(spec.mia||spec.fair?.17:.15),A=(.03+mud*.13*(1-.4*clamp(v/20,0,1)))*(1+(spin?.35:0));if(dig>.01)trailPress(x+Math.sin(h)*.71,z+Math.cos(h)*.71,A+dig,w*1.5);const sx=Math.sin(h)*.71,sz=Math.cos(h)*.71;trailPress(x-sx,z-sz,A*.8,w);trailPress(x+sx,z+sz,A,w*1.12)}
+if(onTr&&!airborne&&(v>.4||thr>.5)){const w=(spec.mia||spec.fair?.17:.15),A=(.03+mud0*.20*(1-.4*clamp(v/20,0,1)))*(1+(spin?.35:0));if(dig>.01)trailPress(x+Math.sin(h)*.71,z+Math.cos(h)*.71,A+dig,w*1.5);const sx=Math.sin(h)*.71,sz=Math.cos(h)*.71;trailPress(x-sx,z-sz,A*.8,w);trailPress(x+sx,z+sz,A,w*1.12)}
 camShake*=Math.exp(-7*d);scrapeT=Math.max(0,scrapeT-d);
 // SUSPENSIÓN: chasis con altura y cabeceo propios sobre dos ruedas con muelle y amortiguador.
 // Los saltos salen solos: si el suelo cae más deprisa que el chasis, las ruedas dejan de tocar.
+// rodada cruzada: tira del manillar hacia el surco y sacude
+if(onTr&&!airborne&&v>1.5){const n=trailAt(tr0.t,tr0.s),e=.24,L=rutAt(x+Math.cos(h)*-e,z+Math.sin(h)*e),Rr=rutAt(x+Math.cos(h)*e,z-Math.sin(h)*e),q=clamp((Rr-L)*2.6,-.5,.5)*clamp(v/8,.2,1);h-=q*d*.55;lv-=q*d*1.2;if(Math.abs(q)>.12)camShake=Math.max(camShake,Math.min(.018,Math.abs(q)*.04))}
 const onRoad=n0.d<6.5,sh0=Math.sin(h),ch0=Math.cos(h),camb=.065*(1-Math.cos(leanV)),ZF=-(bike.userData.fz||-.71),ZS=ZF+.71;
 const w0=(spec.adv?10.4:spec.fair?14:12.2)*LFS.sus(),kS=w0*w0*.5,sag=G*.5/kS,travel=spec.adv?.125:.092,RG=.40;
 const rough=(onRoad?.0016:onTr?.008:.012)*Math.min(1,v/7),fresh=!Number.isFinite(vP);let fT=0,fM=0,touch=0;
 for(let i=0;i<2;i++){const off=i?-.71:ZF,px=x-sh0*off,pz=z-ch0*off;
-  let g=(onRoad?ground(px,pz):(ground(px-sh0*.3,pz-ch0*.3)+ground(px+sh0*.3,pz+ch0*.3)+ground(px,pz)*2)*.25)+camb+(Math.sin(px*1.7+pz*2.1)+.4*Math.sin(px*4.3-pz*3.9))*rough;if(dig>0)g-=dig*(i?1:.25);
+  let g=(onRoad?ground(px,pz):(ground(px-sh0*.3,pz-ch0*.3)+ground(px+sh0*.3,pz+ch0*.3)+ground(px,pz)*2)*.25)+camb+(Math.sin(px*1.7+pz*2.1)+.4*Math.sin(px*4.3-pz*3.9))*rough;if(dig>0)g-=dig*(i?1:.25);if(onTr){rutD[i]=Math.max(0,rutAt(px,pz)-mudSink*.8);g-=rutD[i]*.75}
   if(fresh){wPrev[i]=g;wGd[i]=0;sus[i]=0;sv[i]=0}
   if(d>0){const gd=clamp((g-wPrev[i])/d,-v*.45-1,v*.45+1);wGd[i]+=(gd-wGd[i])*Math.min(1,d*36)}wPrev[i]=g}
 if(fresh){bikeY=(wPrev[0]*.71+wPrev[1]*ZF)/ZS;vP=Math.atan((wPrev[0]-wPrev[1])/ZS);bikeVy=vPv=airT=0;airborne=false}
@@ -5303,7 +5335,7 @@ const LFS=(()=>{
   $('pauseSetup').onclick=()=>openGarage(false,1);$('pauseTele').onclick=()=>toggleTele();
   function toggleTele(){cfg.tele=cfg.tele?0:1;saveCfg();refresh()}
   refresh();
-  return{mu,phys,power,step,draw,start,stop,refresh,toggleTele,EV,best,su,T0,W,D,get run(){return run},get fuel(){return fuel},set fuel(q){fuel=q},bb:()=>S0().bb,sus:()=>1+S0().sus*.16,gear:()=>1+S0().gr*.10,ex:()=>S0().ex,S0,saveSu}})();
+  return{mu,phys,power,step,draw,start,stop,refresh,toggleTele,EV,best,su,T0,W,D,get run(){return run},get fuel(){return fuel},set fuel(q){fuel=q},bb:()=>S0().bb,sus:()=>1+S0().sus*.16,gear:()=>1+S0().gr*.10,ex:()=>STYLE.x[bikeIdx],S0,saveSu}})();
 window._dwlReady=true;weather(0,true);
 // --- progreso, viaje rápido, táctil ---
 function saveProgress(){try{localStorage.setItem('dwl_progress',JSON.stringify({bike:selectedBikeIdx,cam,auto,snd:wantSnd,km:+km.toFixed(2),pos:safe.slice(0,3).map(n=>+n.toFixed(2))}))}catch{}}
@@ -5321,7 +5353,7 @@ const PLACES=(()=>{
   const at=(a,f)=>{const i=a.length*f|0;return[a[i].x,a[i].z,Math.atan2(a[i].x-a[i+1].x,a[i].z-a[i+1].z)]};
   const c=lines[5].findIndex(q=>q.x>FLAT_PADS[0].x-FLAT_PADS[0].rx+12),a=lines[5][c],b=lines[5][c+1],[,g1,g2,m]=FLAT_PADS;
   return[['Inicio',HOME],['Ciudad',[a.x,a.z+3,Math.atan2(a.x-b.x,a.z-b.z)]],['Gasolinera norte',[14,g1.z,-PI/2]],['Gasolinera sur',[g2.x,1062,PI]],['Café del mirador',[m.x+3,m.z,PI/2]],['Autódromo',(()=>{const p=PIS.P(PIS.S-9),q=PIS.P(PIS.S-8);return[p.x,p.z,Math.atan2(p.x-q.x,p.z-q.z)]})()],['Recta de arrancones',(()=>{const p=slabW(PARR,7.5,0);return[p[0],p[1],Math.atan2(PARR.tx,PARR.tz)]})()],['Área de la cima',[REST[0].x-REST[0].nx*10,REST[0].z-REST[0].nz*10,Math.atan2(REST[0].nx,REST[0].nz)]],
-    ['Subnivel −1',[CITY.x-150,CITY.z+86.6,-PI/2]],['Autovía',at(lines[11],.5)],['Paso de las horquillas',at(lines[17],.03)],['Cima de las horquillas',at(lines[17],.60)],['Sierra del Dragón',at(lines[18],.05)],['Comarcal vieja',at(lines[19],.1)],['Vía de hormigón',at(lines[20],.1)],['Carretera roja',at(lines[21],.1)],...TRAILS.map(t=>[t.n[0]+t.n.slice(1).toLowerCase(),at(t.P,16/t.P.length)])];
+    ['Subnivel −1',[CITY.x-150,CITY.z+86.6,-PI/2]],['Autovía',at(lines[11],.5)],['Paso de las horquillas',at(lines[17],.03)],['Cima de las horquillas',at(lines[17],.60)],['Sierra del Dragón',at(lines[18],.05)],['Comarcal vieja',at(lines[19],.1)],['Vía de hormigón',at(lines[20],.1)],['Carretera roja',at(lines[21],.1)],...TRAILS.filter(t=>!t.acc).map(t=>[t.n[0]+t.n.slice(1).toLowerCase(),at(t.P,16/t.P.length)])];
 })();
 function travel(p){safe=firm([...p]);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say('');pause(false);saveProgress()}
 PLACES.forEach(([n,p])=>{const b=document.createElement('button');b.type='button';b.className='ui-btn';b.textContent=n;b.onclick=()=>{b.blur();travel(p)};$('travel').appendChild(b)});
@@ -5746,7 +5778,7 @@ const TRAF=(()=>{
     return[best,who]}
   const seg=(px,pz,x,z,h,l)=>{const s=Math.sin(h),c=Math.cos(h),t=clamp(-(px-x)*s-(pz-z)*c,-l,l);return Math.hypot(px-x+s*t,pz-z+c*t)};
   function mkObs(){const l=[];const add=(id,X,Z,H,vel,len,w)=>l.push({x:X,z:Z,v:vel,stop:Math.abs(vel)<1.5,who:id,near:(a,b,f)=>{let d=seg(a,b,X,Z,H,len)-w;if(f)for(const t of[f-.8,f,f+.8])d=Math.min(d,Math.hypot(a-X+Math.sin(H)*vel*t,b-Z+Math.cos(H)*vel*t)-1.6);return d}});
-    if(!LV){const down=state!=='ride'&&state!=='foot';add('yo',root.position.x,root.position.z,h,state==='ride'?v:0,.95,.4);if(state==='foot')add('yo',footX,footZ,0,0,0,.35);if(down&&doll&&doll.p&&doll.p[0])add('yo',camRig.look.x,camRig.look.z,0,0,.6,.5)}
+    if(!LV){const down=state!=='ride'&&state!=='foot';add('yo',root.position.x,root.position.z,h,state==='ride'?v:0,.95,.4);if(state==='foot')add('yo',footX,footZ,0,0,0,.35);if(down&&doll)add('yo',camRig.look.x,camRig.look.z,0,0,.6,.5)}
     for(const pr of MP.peers.values()){const q=pr.cur;add(pr,q.x,q.z,q.h,pr.tgt.v||0,.95,.4);if(pr.tgt.foot)add(pr,q.fx,q.fz,0,0,0,.35)}return l}
   let sndN=null;
   function sound(d){if(!au||!au.x)return;const now=au.c.currentTime;if(!sndN||sndN.c!==au.c){const c=au.c,b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),a=b.getChannelData(0);let y=0;for(let i=0;i<a.length;i++){y=y*.92+(Math.random()*2-1)*.35;a[i]=y}const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';const g=c.createGain();g.gain.value=0;const p=c.createStereoPanner();s.connect(f);f.connect(g);g.connect(p);p.connect(c._out);s.start();sndN={c,s,f,g,p}}
@@ -5915,12 +5947,10 @@ function loop(t){
 
 // === MULTIJUGADOR ONLINE REAL (WebSocket /ws) ===
 const DEFAULT_REMOTE_WS='wss://ais-pre-piodiv6or3xttihon3lmq2-576009498324.us-west2.run.app/ws';
-// en el EXE la página la sirve Electron (sin multijugador): ahí se usa el servidor remoto; en web, el mismo que sirve el juego
-const IS_ELECTRON=/Electron\//.test(navigator.userAgent);
-function defaultWsUrl(){
-  if(location.protocol==='file:'||IS_ELECTRON)return DEFAULT_REMOTE_WS;
-  return (location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';
-}
+// móvil, PC y aplicación entran todos al mismo servidor, vengan del enlace que vengan. Si no responde, la web prueba el del propio enlace
+const IS_ELECTRON=/Electron\//.test(navigator.userAgent),OWN_WS=location.protocol==='file:'||IS_ELECTRON?'':(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';
+const wsAuto=()=>/^(localhost|127\.|192\.168\.|10\.|\[::1)/.test(location.hostname)&&OWN_WS?[OWN_WS]:OWN_WS&&OWN_WS!==DEFAULT_REMOTE_WS?[DEFAULT_REMOTE_WS,OWN_WS]:[DEFAULT_REMOTE_WS];
+const defaultWsUrl=()=>wsAuto()[0];
 MP.serverUrl=defaultWsUrl();
 let _actSig='';
 function updateActionBar(){
@@ -5963,9 +5993,9 @@ function updateActionBar(){
     }
   });
 }
-try{MP.name=localStorage.getItem('rl_mp_name')||'Piloto '+Math.floor(100+Math.random()*899);MP.room=localStorage.getItem('rl_mp_room')||'LIBRE';const sv=localStorage.getItem('rl_mp_server');if(sv)MP.serverUrl=sv}catch{}
+try{MP.name=localStorage.getItem('rl_mp_name')||'Piloto '+Math.floor(100+Math.random()*899);MP.room=localStorage.getItem('rl_mp_room')||'LIBRE';const sv=localStorage.getItem('rl_mp_server');if(sv&&!/\.run\.app\//.test(sv))MP.custom=sv}catch{}
 const _mpNameEl=$('mpName'),_mpRoomEl=$('mpRoom'),_mpServerEl=$('mpServer'),_mpBtn=$('onlineBtn'),_mpMenuBtn=$('btnOnline'),_mpClose=$('onlineClose'),_mpPanel=$('onlinePanel'),_mpGo=$('onlineGo'),_mpStatus=$('onlineStatus'),_mpTxt=$('onlineTxt');
-if(_mpNameEl)_mpNameEl.value=MP.name;if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=MP.serverUrl;
+if(_mpNameEl)_mpNameEl.value=MP.name;if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=MP.custom||'';
 [_mpNameEl,_mpRoomEl,_mpServerEl].forEach(el=>{if(el)el.addEventListener('keydown',e=>e.stopPropagation())});
 function mkNameSprite(name,col){
   const cv=document.createElement('canvas');cv.width=256;cv.height=64;
@@ -6076,10 +6106,12 @@ function updateMpUI(){
   if(_mpMenuBtn){_mpMenuBtn.classList.toggle('on',MP.on);_mpMenuBtn.classList.toggle('err',MP.wantOn&&!MP.on)}
   if(_mpTxt)_mpTxt.textContent=MP.on?('ONLINE · '+n):'ONLINE';
   if(_mpGo){_mpGo.textContent=MP.on?'Desconectar':MP.wantOn?'Cancelar':(menuOpen?'Conectar y jugar':'Conectar');_mpGo.classList.toggle('leave',MP.wantOn)}
-  if(_mpStatus)_mpStatus.textContent=MP.on?('Conectado en sala '+MP.room+' ('+n+' pilotos)'):MP.wantOn?(MP.failCount?'Sin conexión al servidor. Reintentando…':'Conectando…'):(MP.note||'Desconectado (modo solo)');
+  if(_mpStatus)_mpStatus.textContent=MP.on?('Conectado en sala '+MP.room+' ('+n+' pilotos)'+(MP.serverUrl===defaultWsUrl()||MP.custom?'':'. Servidor de este enlace: aquí no salen los de otros enlaces ni los de la aplicación')):MP.wantOn?(MP.failCount?'Sin conexión al servidor. Reintentando…':'Conectando…'):(MP.note||'Desconectado (modo solo)');
 }
+// la hora del servidor manda: mismo tráfico, misma luz y mismo tiempo para toda la sala aunque el reloj del aparato vaya mal
+let syncB=1e9;function clockSync(now,rtt,first){if(!Number.isFinite(now)||!(rtt>=0))return;if(first)syncB=1e9;if(rtt>syncB*1.15+5)return;syncB=rtt;clockOff=(now+rtt/2-Date.now())/1000}
 function mpDisconnect(){
-  MP.wantOn=false;MP.on=false;MP.failCount=0;MP.note='';clearTimeout(MP.retryT);mySuit();
+  MP.srv=0;MP.wantOn=false;MP.on=false;MP.failCount=0;MP.note='';clearTimeout(MP.retryT);mySuit();
   if(MP.ws){try{MP.ws.close()}catch{}MP.ws=null}
   clearPeers();updateMpUI();
 }
@@ -6089,37 +6121,42 @@ function mpConnect(autoLaunch){
   if(MP.ws){try{MP.ws.close()}catch{}MP.ws=null}
   MP.name=((_mpNameEl?.value||MP.name).trim()||'Piloto').slice(0,16);
   MP.room=((_mpRoomEl?.value||MP.room).toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,12))||'LIBRE';
-  let sv=((_mpServerEl?.value||'').trim())||defaultWsUrl();
+  let sv=(_mpServerEl?.value||'').trim();
   if(sv&&!/^wss?:\/\//i.test(sv))sv=(sv.startsWith('localhost')||sv.startsWith('127.')?'ws://':'wss://')+sv;
   if(sv&&!sv.endsWith('/ws'))sv=sv.replace(/\/+$/,'')+'/ws';
-  MP.serverUrl=sv;
-  if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=sv;
-  try{localStorage.setItem('rl_mp_name',MP.name);localStorage.setItem('rl_mp_room',MP.room);if(sv===defaultWsUrl())localStorage.removeItem('rl_mp_server');else localStorage.setItem('rl_mp_server',sv)}catch{}
+  if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=sv;MP.custom=sv;
+  const auto=wsAuto();if(!sv)sv=auto[MP.srv=(MP.srv||0)%auto.length];else MP.srv=0;MP.serverUrl=sv;
+  try{localStorage.setItem('rl_mp_name',MP.name);localStorage.setItem('rl_mp_room',MP.room);if(MP.custom)localStorage.setItem('rl_mp_server',MP.custom);else localStorage.removeItem('rl_mp_server')}catch{}
   MP.wantOn=true;updateMpUI();
   let ws;
   try{ws=new WebSocket(sv)}catch{MP.wantOn=false;MP.note='Dirección de servidor no válida';updateMpUI();return}
   MP.ws=ws;
   // los eventos de un socket ya sustituido se ignoran: no deben tocar la conexión nueva
-  const stale=()=>MP.ws!==ws;
+  const stale=()=>MP.ws!==ws;let up=false;const t0=setTimeout(()=>{if(!stale()&&!up)try{ws.close()}catch{}},7000);
   ws.onopen=()=>{
-    if(stale())return;
+    clearTimeout(t0);if(stale())return;MP.joinT=Date.now();
     ws.send(JSON.stringify({type:'join',room:MP.room,name:MP.name,style:myStyle(),bikeIdx,x,y:root.position.y,z,h:wrapH(h),lean,wh,v,gear,rpm,steer:bike?.userData?.steer?.rotation?.y||0,sus0:sus[0],sus1:sus[1],fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,foot:state==='foot',fx:state==='foot'?footX:x,fz:state==='foot'?footZ:z,fh:wrapH(state==='foot'?footH:h)}));
     if(autoLaunch&&menuOpen)startGame();
   };
   ws.onmessage=ev=>{
     if(stale())return;
     let m;try{m=JSON.parse(ev.data)}catch{return}
-    if(m.type==='init'){MP.on=true;MP.failCount=0;MP.selfId=m.selfId;MP.room=m.room;mySuit(m.color);clearPeers();(m.players||[]).forEach(addOrUpdatePeer);updateMpUI()}
+    if(m.type==='init'){up=true;clockSync(m.now,Date.now()-MP.joinT,1);MP.on=true;MP.failCount=0;MP.selfId=m.selfId;MP.room=m.room;mySuit(m.color);clearPeers();(m.players||[]).forEach(addOrUpdatePeer);updateMpUI()}
     else if(m.type==='player:joined'&&m.player&&m.player.id!==MP.selfId){addOrUpdatePeer(m.player)}
     else if(m.type==='player:state'&&m.id!==MP.selfId){addOrUpdatePeer(m)}
     else if(m.type==='player:style'){const pr=MP.peers.get(m.id);if(pr)stylePeer(pr,m.style)}
     else if(m.type==='player:left'){removePeer(m.id)}
+    else if(m.type==='pong')clockSync(m.now,Date.now()-m.t)
+    else if(m.type==='traf')TRAF.net(m)
     else if(String(m.type).startsWith('race:'))RACE.on(m)
     else if(m.type==='full'){mpDisconnect();MP.note='Sala '+m.room+' llena (máx. '+m.max+')';updateMpUI()}
   };
   ws.onclose=()=>{
     if(stale())return;
-    MP.on=false;MP.ws=null;MP.failCount++;clearPeers();updateMpUI();
+    clearTimeout(t0);MP.on=false;MP.ws=null;clearPeers();
+    // sin respuesta: se prueba enseguida el siguiente servidor de la lista; si se cortó estando dentro, se empieza otra vez por el común
+    const more=!up&&!MP.custom&&MP.wantOn&&(MP.srv||0)+1<wsAuto().length;MP.srv=more?MP.srv+1:0;if(more){updateMpUI();return mpConnect(autoLaunch)}
+    MP.failCount++;updateMpUI();
     // reintenta siempre, cada vez más espaciado (3 s → 30 s)
     if(MP.wantOn)MP.retryT=setTimeout(()=>mpConnect(autoLaunch),Math.min(30000,3000*2**Math.min(MP.failCount-1,4)));
   };
@@ -6162,7 +6199,7 @@ function mpTick(nowSec,dt){
     c.steer+=((t.steer||0)-c.steer)*k;c.sus0+=((t.sus0||0)-c.sus0)*k;c.sus1+=((t.sus1||0)-c.sus1)*k;
     // altura: la del suelo que pisa ahora más lo que él se separa del suyo (así no se retrasa ni se hunde en las cuestas)
     const lv=t.y<CITY.y-1.2&&ugAt(t.x,t.z)!==null?1:0,axg=(X,Z,H)=>{const fx=Math.sin(H)*.71,fz=Math.cos(H)*.71;return[ground(X-fx,Z-fz,lv,0),ground(X+fx,Z+fz,lv,0)]};
-    if(pr.offT!==pr.rt){pr.offT=pr.rt;const q=axg(t.x,t.z,t.h);pr.off=clamp(t.y-(q[0]+q[1])/2,-.25,30)}
+    if(pr.offT!==pr.rt){pr.offT=pr.rt;const q=axg(t.x,t.z,t.h);pr.off=clamp(t.y-(q[0]+q[1])/2,-.55,30)}
     const gw=axg(c.x,c.z,c.h),g0=(gw[0]+gw[1])/2;c.off=c.off===undefined?pr.off:c.off+(pr.off-c.off)*k;c.y=g0+c.off;if(t.fall)c.y=Math.max(c.y,g0+fallLift(pr.bike));
     pr.root.position.set(c.x,c.y,c.z);
     c.pitch+=(clamp(Math.atan((gw[0]-gw[1])/1.42),-.6,.6)-c.pitch)*k;c.rpm+=((t.rpm||0)-c.rpm)*k;
@@ -6206,7 +6243,7 @@ function mpTick(nowSec,dt){
       if(!t.fall&&c.off<.3)seatWheels(U,pr.body,c.lean,lv,pr.off<-.02?-pr.off:0,0);
     }
   }
-  hornTick(dt);peerAudio(dt);
+  peerTracks(dt);hornTick(dt);peerAudio(dt);
 }
 const openMpPanel=()=>{if(!_mpPanel)return;_mpPanel.classList.toggle('in-menu',menuOpen);_mpPanel.hidden=!_mpPanel.hidden;updateMpUI()};
 if(_mpBtn)_mpBtn.onclick=openMpPanel;

@@ -116,7 +116,7 @@ function cleanName(raw: unknown, id: string): string {
 
 // Colores elegidos: «moto,chaqueta,detalles,casco», cada uno vacío o #rrggbb.
 function cleanStyle(raw: unknown): string {
-  return typeof raw === 'string' && /^(#[0-9a-f]{6})?(,(#[0-9a-f]{6})?){3,10}(,[0-4]?)?$/i.test(raw) ? raw.toLowerCase() : ',,,';
+  return typeof raw === 'string' && /^(#[0-9a-f]{6})?(,(#[0-9a-f]{6})?){3,10}(,[0-4]?(,(#[0-9a-f]{6})?(,[0-3]?)?)?)?$/i.test(raw) ? raw.toLowerCase() : ',,,';
 }
 
 function getRoom(roomId: string): Map<string, PlayerState> {
@@ -442,7 +442,7 @@ export class ErrorOverlay extends HTMLElement {}
       if (!msg || typeof msg.type !== 'string') return;
 
       if (msg.type === 'ping') {
-        sendJson(ws, {type: 'pong', t: msg.t ?? Date.now()});
+        sendJson(ws, {type: 'pong', t: msg.t ?? Date.now(), now: Date.now()});
         return;
       }
 
@@ -514,7 +514,7 @@ export class ErrorOverlay extends HTMLElement {}
         room.set(id, state);
 
         const existing = Array.from(room.values()).filter((p) => p.id !== id);
-        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing});
+        sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing, now: Date.now()});
         broadcastRoom(nextRoom, {type: 'player:joined', player: state}, ws);
         return;
       }
