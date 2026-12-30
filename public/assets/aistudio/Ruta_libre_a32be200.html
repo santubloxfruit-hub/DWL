@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Drive With Lag</title>
-<meta name="claude:search" content="Drive With Lag — Simulador 3D nocturno de motos de mundo abierto con siete motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y físicas realistas.">
+<meta name="claude:search" content="Drive With Lag — Simulador 3D nocturno de motos de mundo abierto con ocho motos elegibles, carreteras de montaña con túnel y puente, cambios, embrague y físicas realistas.">
 <style>
 :root{color-scheme:dark;--accent:#e11d1d;--accent-glow:rgba(225,29,29,.55);--panel:rgba(8,11,17,.80);--panel-strong:rgba(7,9,14,.92);--line:rgba(255,255,255,.16);--line-red:rgba(235,45,45,.62);--txt:#eef2f7;--muted:#9fb0c4}
 *{box-sizing:border-box}
@@ -302,7 +302,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.3.1 · 30 dic 2026</p>
+    <p class="menu-ver">Versión 1.4.0 · 30 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -349,7 +349,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   <div class="gar-bottom">
     <div id="bikeCards" class="bike-list"></div>
     <div class="gar-detail">
-      <div id="gdName" class="gd-name">Naked Roja 700</div>
+      <div id="gdName" class="gd-name">Naked Roja 700</div><small id="gdCred" style="display:block;color:#93a0b0;font:500 11px/1.3 system-ui,sans-serif"></small>
       <div class="gd-specs">
         <div class="gd-spec"><span>Peso</span><b id="gdKg">185 kg</b></div>
         <div class="gd-spec"><span>Par motor</span><b id="gdNm">68 Nm</b></div>
@@ -2651,7 +2651,11 @@ const BIKES=[
   {n:'Kawasaki Ninja H2',sit:[.98,.31,1.06],key:'h',dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
     gr:[3.188,2.526,2.045,1.727,1.524,1.348],prim:1.551,fd:2.03,tr:.326,L:1.455,H:.60,lean:.78,
     // afinada tipo H2R: más soplado arriba, relación final larga y punta de 400 km/h; a cambio, geometría estable que gira menos
-    tq:[[1300,66],[2500,86],[4000,108],[6000,136],[7500,154],[9000,166],[10500,176],[11500,176],[12500,168],[14000,150]]}
+    tq:[[1300,66],[2500,86],[4000,108],[6000,136],[7500,154],[9000,166],[10500,176],[11500,176],[12500,168],[14000,150]]},
+  // Yamaha XJ6N: 600 cc, 78 CV a 10000, 59,7 Nm a 8500; primaria 86/44, final 46/16, batalla 1440 mm
+  {n:'Yamaha XJ6N',sit:[.93,.26,.56],key:[0,.04,.55,.40],model:'xj6n',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.15,.25,.30],peg:[.21,.38,.20],pk:.65,w:1,c:'#a80f12',cyl:4,kg:205,nm:60,red:11500,mode:'STD',cd:1.0,cg:.66,
+    gr:[2.846,1.947,1.556,1.333,1.19,1.083],prim:1.955,fd:2.875,tr:.31,L:1.44,H:.59,lean:.87,
+    tq:[[1300,38],[3000,50],[4500,55],[6000,57],[7500,58.6],[8500,59.7],[10000,54.8],[11500,45]]}
 ];
 const black=std('#14151a',.2,.55),dark=std('#34373d',.8,.45),chrome=std('#d5d8dc',1,.22),rubber=std('#0b0b0c',0,.95),gold=std('#c99a2e',1,.3),blue=std('#1558d6',.8,.3),red=std('#c41e1e',.2,.4),white=std('#e8e8e8',.1,.4),glass=std('#05070a',1,.05),lamp=new T.MeshBasicMaterial({color:new T.Color(3,3.3,3.6)});
 // Reloj redondo: esfera negra con el cuentavueltas de rayas alrededor, marcha en ámbar, velocidad, parcial y gasolina
@@ -2872,7 +2876,7 @@ function build(b){return addKit(addStand(build0(b),b),b)}
 // ACCESORIOS del manillar: reloj redondo, móvil con GPS y retrovisores que reflejan de verdad
 const kitMat=std('#141518',.25,.5),kitRim=std('#3a3d42',.6,.35),mirOff=std('#aebccb',.3,.36),MIRT=new T.WebGLRenderTarget(384,192,{type:T.HalfFloatType}),mirCam=new T.PerspectiveCamera(33,2,.5,3200),
   mirMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:{value:MIRT.texture}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 q;void main(){gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(4.))*.94+.004,1.);}'}),
-  KIT=[[1.235,-.44],[1.100,-.435],[1.030,-.430,-.92],[1.205,-.44],[1.065,-.440],[1.235,-.49],[1.045,-.520]];
+  KIT=[[1.235,-.44],[1.100,-.435],[1.030,-.430,-.92],[1.205,-.44],[1.065,-.440],[1.235,-.49],[1.045,-.520],[1.085,-.445,-.80]];
 // cada cristal enseña su lado de la vista trasera, invertida como en un espejo
 const mirUV=(s,x,y,a)=>[1-((s<0?0:.5)+.5*(.5+(x-.5)*Math.min(1,a))),.5+(y-.5)*Math.min(1,1/a)];
 function rrect(w,h,q){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+q,y);s.lineTo(x+w-q,y);s.quadraticCurveTo(x+w,y,x+w,y+q);s.lineTo(x+w,y+h-q);s.quadraticCurveTo(x+w,y+h,x+w-q,y+h);s.lineTo(x+q,y+h);s.quadraticCurveTo(x,y+h,x,y+h-q);s.lineTo(x,y+q);s.quadraticCurveTo(x,y,x+q,y);return s}
@@ -2884,7 +2888,7 @@ function addKit(g,b){const i=BIKES.indexOf(b),[ky,kz,kr=-.62]=KIT[i],U=g.userDat
   mesh(kitGeo.ph,kitMat,k,-.052,.012,.004);mesh(kitGeo.sc,phone.m,k,-.052,.012,.0098);
   tube(k,[[-.052,-.01,-.004],[-.045,-.04,-.03],[-.02,-.085,-.045]],.009,kitMat);tube(k,[[.05,0,-.024],[.035,-.04,-.036],[.015,-.085,-.045]],.011,kitMat);
   g.add(k);
-  const mg=[k];if(i<4)for(const s of[-1,1]){const m=new T.Group(),X=s*(gr[0]+.035),Y=gr[1]+.185,Z=gr[2]-.085;m.position.set(X,Y,Z);m.rotation.set(-.20,-s*.30,0,'YXZ');
+  const mg=[k];if(i<4||i===7)for(const s of[-1,1]){const m=new T.Group(),X=s*(gr[0]+.035),Y=gr[1]+.185,Z=gr[2]-.085;m.position.set(X,Y,Z);m.rotation.set(-.20,-s*.30,0,'YXZ');
     mesh(kitGeo.mh,kitMat,m,0,0,-.012).rotation.x=PI/2;mesh(kitGeo.mr,kitRim,m,0,0,.0);const q=new T.CircleGeometry(.053,34),a=q.attributes.uv;for(let n=0;n<a.count;n++)a.setXY(n,...mirUV(s,a.getX(n),a.getY(n),1));U.mir.push(mesh(q,mirOff,m,0,0,.0012));
     const t=new T.Group();tube(t,[[s*(gr[0]-.10),gr[1]+.012,gr[2]-.035],[s*(gr[0]-.085),gr[1]+.07,gr[2]-.07],[X-s*.01,Y-.075,Z-.02],[X,Y-.01,Z-.014]],.0065,kitMat);g.add(m);g.add(t);mg.push(m,t)}
   g.updateMatrixWorld(true);mg.forEach(o=>{if(!(fix&&o===k))st.attach(o);o.traverse(q=>{if(q.isMesh){q.castShadow=true;q.userData.std=1}})});fc.castShadow=false;
@@ -3089,6 +3093,7 @@ const MODEL_DIM={
   mt09_sp:{wf:[.2991,-.72],wr:[.3138,.71],rf:.2996,rr:.3134,piv:[.913,-.4031],ang:.4395,grip:[.37,1.053,-.247],arm:[.4221,.2355]},
   africa_twin:{wf:[.3425,-.865],wr:[.3288,.71],rf:.3407,rr:.3306,piv:[.9988,-.4362],ang:.5,grip:[.369,1.143,-.235],arm:[.4553,.1476]},
   ninja_h2:{wf:[0.3083,-0.7449],wr:[0.3373,0.71],rf:0.3083,rr:0.3373,piv:[0.88,-0.4521],ang:0.4423,grip:[0.327,0.846,-0.413],arm:[0.413,0.144]},
+  xj6n:{wf:[.2969,-.7330],wr:[.3053,.71],rf:.2835,rr:.2796,piv:[.95,-.3775],ang:.4572,grip:[.317,1.048,-.317],arm:[.41,.12]},
   z1000:{wf:[0.2985,-0.7249],wr:[0.3191,0.71],rf:0.2985,rr:0.3191,piv:[0.95,-0.4068],ang:0.4167,grip:[.325,.975,-.34],arm:[0.42,0.12]}
 };
 // Apoya las dos ruedas en el suelo. Al inclinar, el eje baja: la rueda pisa con el flanco (sección de 6,5 cm), no con el centro.
@@ -3584,7 +3589,7 @@ const BIKE_PTS=[
   [.36,1.22,-.45,.06,.22,.34]  // espejo der
 ];
 // medidas reales de cada modelo: morro, colín, manillar (medio ancho, alto, fondo) y estribos (medio ancho, alto)
-const BDIM=[[1.05,1.10,.45,1.24,-.42,.30,.40],[1.02,1.02,.47,1.06,-.24,.29,.35],[1.02,1.03,.40,.98,-.28,.32,.45],[1.20,1.20,.44,1.23,-.45,.25,.46],[1.00,1.02,.40,1.09,-.51,.32,.41],[1.21,1.12,.48,1.35,-.27,.42,.52],[1.05,1.06,.43,1.02,-.60,.29,.50]],bikeL=i=>(BDIM[i][0]+BDIM[i][1])/2-.27;
+const BDIM=[[1.05,1.10,.45,1.24,-.42,.30,.40],[1.02,1.02,.47,1.06,-.24,.29,.35],[1.02,1.03,.40,.98,-.28,.32,.45],[1.20,1.20,.44,1.23,-.45,.25,.46],[1.00,1.02,.40,1.09,-.51,.32,.41],[1.21,1.12,.48,1.35,-.27,.42,.52],[1.05,1.06,.43,1.02,-.60,.29,.50],[1.02,1.00,.41,1.05,-.32,.30,.38]],bikeL=i=>(BDIM[i][0]+BDIM[i][1])/2-.27;
 const bikePts=i=>{const [f,r,b,by,bz,p,py]=BDIM[i],P=BIKE_PTS.map(q=>q.slice()),st=(k,x,y,z)=>{P[k][0]=Math.sign(P[k][0])*x;P[k][1]=y;P[k][2]=z};st(0,0,.30,.29-f);st(1,0,.30,r-.29);for(const k of[2,3])st(k,b-.05,by-.05,bz);for(const k of[4,5])st(k,p-.04,py,.20);st(10,0,.96,.26-f);st(11,0,.99,r-.16);for(const k of[12,13])st(k,b-.10,by+.05,bz-.06);return P};
 function gNorm(px,pz,out){const e=.25,hx=ground(px+e,pz)-ground(px-e,pz),hz=ground(px,pz+e)-ground(px,pz-e);out.set(-hx,2*e,-hz).normalize();if(out.y<.45)out.set(out.x,.45,out.z).normalize();return out}
 function applyInvI(vIn,q,invI,out){_q3.copy(q).invert();out.copy(vIn).applyQuaternion(_q3);out.set(out.x*invI.x,out.y*invI.y,out.z*invI.z);return out.applyQuaternion(q)}
@@ -4325,7 +4330,7 @@ function updateGarageUI(){
   }
   const b=BIKES[previewIdx];
   [...cont.children].forEach((el,i)=>{el.classList.toggle('sel',i===previewIdx);const bg=el.querySelector('[data-badge]');if(bg)bg.hidden=i!==selectedBikeIdx});
-  $('gdName').textContent=b.n;
+  $('gdName').textContent=b.n;$('gdCred').textContent=b.cr||'';
   $('gdKg').textContent=b.kg+' kg';
   $('gdNm').textContent=b.nm+' Nm';
   $('gdCyl').textContent=b.cyl;
@@ -4443,6 +4448,7 @@ function mkTunnelIR(ctx){
 const ENGINE_SYN={
   mt09_sp:{ang:[0,240,480],cyl:[1,.9,1.06],tau:.0021,noise:.34,pipe:.0036,fb:-.60,damp:.34,res:[[310,5,.55],[860,4,.5],[2300,3,.20]],refs:[1500,3600,6200,9200]},
   africa_twin:{ang:[0,270],cyl:[1,.88],tau:.0042,noise:.24,pipe:.0058,fb:-.64,damp:.55,res:[[125,4,.8],[330,4,.5],[980,3,.14]],refs:[1300,2800,4800,7200]},
+  xj6n:{ang:[0,180,360,540],cyl:[1,.95,.98,1.03],tau:.0020,noise:.30,pipe:.0038,fb:-.58,damp:.42,res:[[260,4,.6],[740,4,.5],[2000,3,.2]],refs:[1400,3600,6800,10000]},
   z1000:{ang:[0,180,360,540],cyl:[1,.93,.97,1.05],tau:.0023,noise:.30,pipe:.0043,fb:-.60,damp:.40,res:[[215,4,.65],[610,4,.5],[1650,3,.2]],refs:[1400,3300,6000,9200]},
   ninja_h2:{ang:[0,180,360,540],cyl:[1,.95,.97,1.03],tau:.0018,noise:.36,pipe:.0034,fb:-.62,damp:.34,res:[[260,4,.5],[880,4,.55],[2700,3,.26]],refs:[1400,4000,7600,11800]}
 };

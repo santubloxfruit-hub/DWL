@@ -1,6 +1,6 @@
 # Drive With Lag
 
-Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Siete motos, 16 rutas con nombre en 44 km de vías (puertos, costa, autovía, avenidas), una ciudad de 500 × 500 m con túnel y aparcamiento subterráneo, y cuatro pistas de barro (5,8 km) donde las ruedas dejan huella, modo a pie y multijugador por salas.
+Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Ocho motos, 16 rutas con nombre en 44 km de vías (puertos, costa, autovía, avenidas), una ciudad de 500 × 500 m con túnel y aparcamiento subterráneo, y cuatro pistas de barro (5,8 km) donde las ruedas dejan huella, modo a pie y multijugador por salas.
 
 ## Ejecutar
 
@@ -67,6 +67,7 @@ En pantallas táctiles los botones aparecen solos.
 - `public/assets/aistudio/moto_t1000rr.js`: modelo 3D de la T1000RR. `three.r128.min.js`: motor gráfico, incluido para jugar sin conexión.
 - `public/assets/aistudio/mt09_sp.bin` y `africa_twin.bin`: modelos de [VTX_car](https://sketchfab.com/VTX_car) modificados, licencia CC BY-NC-SA 4.0 (uso no comercial, con crédito al autor).
 - `public/assets/aistudio/ninja_h2.bin`: «[Kawashaki ninja H2](https://sketchfab.com/3d-models/kawashaki-ninja-h2-73eebe213a3043d1a1eb277c8ce05b5f)» de Jonrss, modificado, CC BY 4.0.
+- `public/assets/aistudio/xj6n.bin`: Yamaha XJ6N a partir de «[2011 Yamaha XJ6F](https://sketchfab.com/3d-models/2011-yamaha-xj6f-cc14ac89d6b14f94b72ee98ae76b1328)» de VTX_car, modificado (sin carenado, con faro y cúpula propios, sin logos y aligerado), CC BY-NC-SA 4.0 (uso no comercial, con crédito al autor y misma licencia).
 - `public/assets/aistudio/z1000.bin`: «[Z1000 2014](https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9)» de e-restrepo1114, modificado, CC BY 4.0.
 - `public/assets/aistudio/rider_1.bin` a `rider_4.bin` (un solo modelo en cuatro partes): piloto a partir de «[Motorcyclist](https://sketchfab.com/3d-models/motorcyclist-3dcc1ec7cb404f8d902f5677095cfd57)» de BUY AND PRINT (licencia Sketchfab Standard) y casco «[Racing Helmet - SC04™](https://sketchfab.com/3d-models/racing-helmet-sc04tm-d6f200597f0f4c748a2f30f07a2793d8)» de SDC PERFORMANCE™ (CC BY-NC-ND 4.0), ambos adaptados.
 - `server.ts`: servidor web y salas multijugador (`/ws`).
