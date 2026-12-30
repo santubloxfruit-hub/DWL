@@ -36,6 +36,12 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 
 En pantallas táctiles los botones aparecen solos.
 
+## Clima, barro y calidad
+
+- **Clima** (Ajustes): automático, seco o lluvia. En mojado hay menos agarre: frena antes y dosifica el gas al tumbar.
+- **Barro**: si aceleras a fondo casi parado en barro profundo, la rueda cava y la moto se atasca. Suelta gas o sal marcha atrás con S.
+- **Resolución automática** (Ajustes): si el equipo baja de 50 FPS, el juego reduce la resolución interna y el antialiasing; los recupera cuando sobra margen.
+
 ## Archivos
 
 - `public/assets/aistudio/Ruta_libre_a32be200.html`: el juego completo (mundo, física, sonido, interfaz).
