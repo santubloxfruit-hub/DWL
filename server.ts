@@ -3,6 +3,8 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
+import {promisify} from 'util';
+import zlib from 'zlib';
 import {WebSocket, WebSocketServer} from 'ws';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -46,6 +48,7 @@ interface PlayerState {
   push: boolean;
   mnt: number;
   wave: boolean;
+  dirt: number;
   fx: number;
   fz: number;
   fh: number;
@@ -152,59 +155,67 @@ function broadcastRoom(roomId: string, payload: unknown, exceptWs?: WebSocket): 
   }
 }
 
-// Carreras: el primero que entra en el círculo abre una sala de 30 s y los demás se suman.
-// Al salir la parrilla la sala queda vacía y la siguiente persona abre otra.
+// Carreras: dos circuitos (1 km de autovía y una vuelta al autódromo), cada uno con su círculo.
+// El primero que entra en un círculo abre su sala de 30 s y los demás se suman. Al salir la
+// parrilla la sala queda vacía y la siguiente persona abre otra.
 const RACE_WAIT = 30000;
+const TRACKS = ['km', 'pista'] as const;
+type Track = (typeof TRACKS)[number];
 interface Lobby {
   ids: string[];
-  dist: number;
   startAt: number;
   timer: NodeJS.Timeout;
 }
 const lobbies = new Map<string, Lobby>();
 const races = new Map<string, {room: string; ids: string[]; done: Set<string>}>();
 let nextRace = 1;
+const lobbyKey = (roomId: string, track: Track) => `${track}|${roomId}`;
 
-function lobbyMsg(roomId: string) {
-  const l = lobbies.get(roomId);
+function lobbyMsg(roomId: string, track: Track) {
+  const l = lobbies.get(lobbyKey(roomId, track));
   return {
     type: 'race:lobby',
+    track,
     ids: l ? l.ids : [],
-    dist: l ? l.dist : 1000,
     left: l ? Math.max(0, l.startAt - Date.now()) : 0,
   };
 }
 
-function startRace(roomId: string): void {
-  const l = lobbies.get(roomId);
+function startRace(roomId: string, track: Track): void {
+  const l = lobbies.get(lobbyKey(roomId, track));
   if (!l) return;
-  lobbies.delete(roomId);
+  lobbies.delete(lobbyKey(roomId, track));
   const race = `r${nextRace++}`;
   races.set(race, {room: roomId, ids: l.ids, done: new Set()});
-  setTimeout(() => races.delete(race), 180000).unref();
-  broadcastRoom(roomId, {type: 'race:go', race, ids: l.ids, dist: l.dist, tree: 3 + Math.random() * 1.6});
-  broadcastRoom(roomId, lobbyMsg(roomId));
+  setTimeout(() => races.delete(race), 600000).unref();
+  broadcastRoom(roomId, {type: 'race:go', race, track, ids: l.ids, tree: 3 + Math.random() * 1.6});
+  broadcastRoom(roomId, lobbyMsg(roomId, track));
 }
 
-function joinRace(roomId: string, id: string): void {
-  let l = lobbies.get(roomId);
+function joinRace(roomId: string, id: string, track: Track): void {
+  leaveRace(roomId, id, track);
+  const key = lobbyKey(roomId, track);
+  let l = lobbies.get(key);
   if (!l) {
-    l = {ids: [], dist: 1000, startAt: Date.now() + RACE_WAIT, timer: setTimeout(() => startRace(roomId), RACE_WAIT)};
-    lobbies.set(roomId, l);
+    l = {ids: [], startAt: Date.now() + RACE_WAIT, timer: setTimeout(() => startRace(roomId, track), RACE_WAIT)};
+    lobbies.set(key, l);
   }
   if (!l.ids.includes(id)) l.ids.push(id);
-  broadcastRoom(roomId, lobbyMsg(roomId));
+  broadcastRoom(roomId, lobbyMsg(roomId, track));
 }
 
-function leaveRace(roomId: string, id: string): void {
-  const l = lobbies.get(roomId);
-  if (!l || !l.ids.includes(id)) return;
-  l.ids = l.ids.filter((q) => q !== id);
-  if (!l.ids.length) {
-    clearTimeout(l.timer);
-    lobbies.delete(roomId);
+function leaveRace(roomId: string, id: string, except?: Track): void {
+  for (const track of TRACKS) {
+    const key = lobbyKey(roomId, track);
+    const l = lobbies.get(key);
+    if (track === except || !l || !l.ids.includes(id)) continue;
+    l.ids = l.ids.filter((q) => q !== id);
+    if (!l.ids.length) {
+      clearTimeout(l.timer);
+      lobbies.delete(key);
+    }
+    broadcastRoom(roomId, lobbyMsg(roomId, track));
   }
-  broadcastRoom(roomId, lobbyMsg(roomId));
 }
 
 function removeClient(ws: WebSocket): void {
@@ -305,6 +316,34 @@ export class ErrorOverlay extends HTMLElement {}
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    // Modelos, código y página se envían comprimidos (la mitad de descarga). Cada archivo se
+    // comprime una sola vez y queda en memoria; si algo falla, sigue el envío normal de abajo.
+    const gzip = promisify(zlib.gzip);
+    const packed = new Map<string, Promise<Buffer>>();
+    app.get(/\.(?:html|js|css|bin|svg|webmanifest)$/i, async (req, res, next) => {
+      try {
+        if (!req.acceptsEncodings('gzip')) return next();
+        const file = path.join(distDir, decodeURIComponent(req.path));
+        if (!file.startsWith(distDir + path.sep)) return next();
+        const stat = await fs.promises.stat(file);
+        const key = `${file}|${stat.size}|${stat.mtimeMs}`;
+        let body = packed.get(key);
+        if (!body) {
+          body = fs.promises.readFile(file).then((raw) => gzip(raw, {level: 6}));
+          packed.set(key, body);
+          body.catch(() => packed.delete(key));
+        }
+        const data = await body;
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('ETag', `"${stat.size.toString(16)}-${Math.round(stat.mtimeMs).toString(16)}-gz"`);
+        if (!res.getHeader('Cache-Control')) res.setHeader('Cache-Control', 'public, max-age=0');
+        res.type(path.extname(file));
+        res.send(data);
+      } catch {
+        next();
+      }
+    });
     app.use(
       express.static(distDir, {
         etag: true,
@@ -444,6 +483,7 @@ export class ErrorOverlay extends HTMLElement {}
           push: Boolean(msg.push),
           mnt: clamp(msg.mnt, -1, 2, -1),
           wave: Boolean(msg.wave),
+          dirt: clamp(msg.dirt, 0, 91, 0),
           fx: clamp(msg.fx, -2700, 2700, clamp(msg.x, -2700, 2700, 0)),
           fz: clamp(msg.fz, -2700, 2700, clamp(msg.z, -2700, 2700, 0)),
           fh: wrapAngle(msg.fh, wrapAngle(msg.h, 0)),
@@ -467,15 +507,9 @@ export class ErrorOverlay extends HTMLElement {}
 
       if (currentRoom && typeof msg.type === 'string' && msg.type.startsWith('race:')) {
         if (!rooms.get(currentRoom)?.has(id)) return;
-        if (msg.type === 'race:join') joinRace(currentRoom, id);
+        if (msg.type === 'race:join') joinRace(currentRoom, id, msg.track === 'pista' ? 'pista' : 'km');
         else if (msg.type === 'race:leave') leaveRace(currentRoom, id);
-        else if (msg.type === 'race:dist') {
-          const l = lobbies.get(currentRoom);
-          if (l && l.ids[0] === id) {
-            l.dist = msg.dist === 402 ? 402 : 1000;
-            broadcastRoom(currentRoom, lobbyMsg(currentRoom));
-          }
-        } else if (msg.type === 'race:fin') {
+        else if (msg.type === 'race:fin') {
           const r = typeof msg.race === 'string' ? races.get(msg.race) : undefined;
           const t = clamp(msg.t, 0, 600, 0);
           if (!r || r.room !== currentRoom || !r.ids.includes(id) || r.done.has(id) || t <= 0) return;
@@ -519,6 +553,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.push = Boolean(msg.push);
         player.mnt = clamp(msg.mnt, -1, 2, -1);
         player.wave = Boolean(msg.wave);
+        player.dirt = clamp(msg.dirt, 0, 91, player.dirt);
         player.fx = clamp(msg.fx, -2700, 2700, player.x);
         player.fz = clamp(msg.fz, -2700, 2700, player.z);
         player.fh = wrapAngle(msg.fh, player.h);
@@ -556,6 +591,7 @@ export class ErrorOverlay extends HTMLElement {}
             push: player.push,
             mnt: player.mnt,
             wave: player.wave,
+            dirt: player.dirt,
             fx: player.fx,
             fz: player.fz,
             fh: player.fh,

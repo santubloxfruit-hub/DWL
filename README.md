@@ -47,14 +47,13 @@ En pantallas táctiles los botones aparecen solos.
 - **Charcos**: el asfalto mojado agarra casi como el seco. Donde se resbala es en los charcos, y son los mismos que se ven.
 - **Inclinación**: cuanto más gas, más se tumba la moto en la curva, hasta el límite en que rozaría el chasis de cada modelo.
 - **Garaje Nakamura**: taller en el mapa (y en Pausa → Taller). Tocas un punto de la moto o del piloto y cambias esa pieza: pintura, llantas, faro, neón, escape, neumáticos, suspensión, ropa, casco y visera. Los colores se guardan en el navegador y los ven los demás jugadores. Sin elegir, los detalles llevan el color del nombre.
-- **Tráfico** (Ajustes): apagado, normal o denso. Los coches van por su carril, frenan, ceden el paso y llevan luces; un golpe fuerte te tira. Se retiran durante las pruebas contra el crono.
-- **Pruebas contra el crono** (Pausa): siete recorridos con parciales, récord y fantasma de tu mejor vuelta.
-- **Autódromo y recta de arrancones**: circuito con curvas de los dos lados y, en la autovía, un aparcamiento con un círculo. Al entrar empieza una cuenta de 30 segundos; quien entre después se apunta a esa carrera (402 m o 1 km).
+- **Tráfico** (Ajustes): apagado, normal o denso. Los coches van por su carril, frenan, ceden el paso y llevan luces; un golpe fuerte te tira. Se retiran durante las carreras.
+- **Carreras**: hay dos, 1 km en la autovía y una vuelta al autódromo, y cada una tiene su círculo (en el aparcamiento de la autovía y frente a los boxes). Solo se corre entrando en el círculo con la moto: empieza una cuenta de 30 segundos y quien entre después se apunta.
 - **Subir y bajar**: el piloto despliega o recoge la pata de cabra y pasa la pierna por encima. Para dar gas a pie va al lado del acelerador y gira la muñeca según se mantiene W.
 - **Motos**: acabado dibujado (luz por bandas y contorno a tinta), sin logotipos.
 - **Manillar en primera persona**: reloj redondo con marcha, velocidad, revoluciones, parcial y gasolina; móvil con GPS (carretera actual en azul, gasolineras, amigos y kilómetros recorridos de esa carretera) y retrovisores que reflejan. Los espejos se apagan en Ajustes.
 - **Desenfoque de velocidad** (Ajustes): no, suave o como en el vídeo.
-- **Suciedad**: la moto coge polvo y barro fuera del asfalto; la lluvia o parar en una gasolinera la limpian.
+- **Suciedad**: la moto coge polvo y barro fuera del asfalto; al rodar por asfalto o con lluvia se va quitando, pero quedan manchas hasta pasar por el **lavadero** (uno en cada gasolinera): para dentro del box y pulsa LIMPIAR (Intro) para dejar limpias todas tus motos.
 - **Equipaje** (Garaje Nakamura): rulo, baúl, maletas laterales o todo. Lo ven los demás jugadores.
 - **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
@@ -68,7 +67,7 @@ En pantallas táctiles los botones aparecen solos.
 - `public/assets/aistudio/mt09_sp.bin` y `africa_twin.bin`: modelos de [VTX_car](https://sketchfab.com/VTX_car) modificados, licencia CC BY-NC-SA 4.0 (uso no comercial, con crédito al autor).
 - `public/assets/aistudio/ninja_h2.bin`: «[Kawashaki ninja H2](https://sketchfab.com/3d-models/kawashaki-ninja-h2-73eebe213a3043d1a1eb277c8ce05b5f)» de Jonrss, modificado, CC BY 4.0.
 - `public/assets/aistudio/z1000.bin`: «[Z1000 2014](https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9)» de e-restrepo1114, modificado, CC BY 4.0.
-- `public/assets/aistudio/rider.bin`: piloto a partir de «[Motorcyclist](https://sketchfab.com/3d-models/motorcyclist-3dcc1ec7cb404f8d902f5677095cfd57)» de BUY AND PRINT (licencia Sketchfab Standard) y casco «[Racing Helmet - SC04™](https://sketchfab.com/3d-models/racing-helmet-sc04tm-d6f200597f0f4c748a2f30f07a2793d8)» de SDC PERFORMANCE™ (CC BY-NC-ND 4.0), ambos adaptados.
+- `public/assets/aistudio/rider_1.bin` a `rider_4.bin` (un solo modelo en cuatro partes): piloto a partir de «[Motorcyclist](https://sketchfab.com/3d-models/motorcyclist-3dcc1ec7cb404f8d902f5677095cfd57)» de BUY AND PRINT (licencia Sketchfab Standard) y casco «[Racing Helmet - SC04™](https://sketchfab.com/3d-models/racing-helmet-sc04tm-d6f200597f0f4c748a2f30f07a2793d8)» de SDC PERFORMANCE™ (CC BY-NC-ND 4.0), ambos adaptados.
 - `server.ts`: servidor web y salas multijugador (`/ws`).
 - `src/`: página contenedora e instalación como app.
 - `electron/`: versión de Windows. Usa el servidor multijugador indicado en `DEFAULT_REMOTE_WS`, dentro del HTML del juego.
