@@ -43,6 +43,7 @@ interface PlayerState {
   fall: boolean;
   eng: boolean;
   foot: boolean;
+  push: boolean;
   fx: number;
   fz: number;
   fh: number;
@@ -108,7 +109,7 @@ function cleanName(raw: unknown, id: string): string {
 
 // Colores elegidos: «moto,chaqueta,detalles,casco», cada uno vacío o #rrggbb.
 function cleanStyle(raw: unknown): string {
-  return typeof raw === 'string' && /^(#[0-9a-f]{6})?(,(#[0-9a-f]{6})?){3}$/i.test(raw) ? raw.toLowerCase() : ',,,';
+  return typeof raw === 'string' && /^(#[0-9a-f]{6})?(,(#[0-9a-f]{6})?){3,10}$/i.test(raw) ? raw.toLowerCase() : ',,,';
 }
 
 function getRoom(roomId: string): Map<string, PlayerState> {
@@ -149,10 +150,66 @@ function broadcastRoom(roomId: string, payload: unknown, exceptWs?: WebSocket): 
   }
 }
 
+// Carreras: el primero que entra en el círculo abre una sala de 30 s y los demás se suman.
+// Al salir la parrilla la sala queda vacía y la siguiente persona abre otra.
+const RACE_WAIT = 30000;
+interface Lobby {
+  ids: string[];
+  dist: number;
+  startAt: number;
+  timer: NodeJS.Timeout;
+}
+const lobbies = new Map<string, Lobby>();
+const races = new Map<string, {room: string; ids: string[]; done: Set<string>}>();
+let nextRace = 1;
+
+function lobbyMsg(roomId: string) {
+  const l = lobbies.get(roomId);
+  return {
+    type: 'race:lobby',
+    ids: l ? l.ids : [],
+    dist: l ? l.dist : 1000,
+    left: l ? Math.max(0, l.startAt - Date.now()) : 0,
+  };
+}
+
+function startRace(roomId: string): void {
+  const l = lobbies.get(roomId);
+  if (!l) return;
+  lobbies.delete(roomId);
+  const race = `r${nextRace++}`;
+  races.set(race, {room: roomId, ids: l.ids, done: new Set()});
+  setTimeout(() => races.delete(race), 180000).unref();
+  broadcastRoom(roomId, {type: 'race:go', race, ids: l.ids, dist: l.dist, tree: 3 + Math.random() * 1.6});
+  broadcastRoom(roomId, lobbyMsg(roomId));
+}
+
+function joinRace(roomId: string, id: string): void {
+  let l = lobbies.get(roomId);
+  if (!l) {
+    l = {ids: [], dist: 1000, startAt: Date.now() + RACE_WAIT, timer: setTimeout(() => startRace(roomId), RACE_WAIT)};
+    lobbies.set(roomId, l);
+  }
+  if (!l.ids.includes(id)) l.ids.push(id);
+  broadcastRoom(roomId, lobbyMsg(roomId));
+}
+
+function leaveRace(roomId: string, id: string): void {
+  const l = lobbies.get(roomId);
+  if (!l || !l.ids.includes(id)) return;
+  l.ids = l.ids.filter((q) => q !== id);
+  if (!l.ids.length) {
+    clearTimeout(l.timer);
+    lobbies.delete(roomId);
+  }
+  broadcastRoom(roomId, lobbyMsg(roomId));
+}
+
 function removeClient(ws: WebSocket): void {
   const meta = clients.get(ws);
   if (!meta) return;
   clients.delete(ws);
+  leaveRace(meta.room, meta.id);
   const room = rooms.get(meta.room);
   if (room) {
     room.delete(meta.id);
@@ -348,6 +405,7 @@ export class ErrorOverlay extends HTMLElement {}
         }
 
         if (currentRoom && currentRoom !== nextRoom) {
+          leaveRace(currentRoom, id);
           const prev = rooms.get(currentRoom);
           if (prev) {
             prev.delete(id);
@@ -381,6 +439,7 @@ export class ErrorOverlay extends HTMLElement {}
           fall: Boolean(msg.fall),
           eng: msg.eng !== false,
           foot: Boolean(msg.foot),
+          push: Boolean(msg.push),
           fx: clamp(msg.fx, -2700, 2700, clamp(msg.x, -2700, 2700, 0)),
           fz: clamp(msg.fz, -2700, 2700, clamp(msg.z, -2700, 2700, 0)),
           fh: wrapAngle(msg.fh, wrapAngle(msg.h, 0)),
@@ -399,6 +458,26 @@ export class ErrorOverlay extends HTMLElement {}
         const existing = Array.from(room.values()).filter((p) => p.id !== id);
         sendJson(ws, {type: 'init', selfId: id, room: nextRoom, color, players: existing});
         broadcastRoom(nextRoom, {type: 'player:joined', player: state}, ws);
+        return;
+      }
+
+      if (currentRoom && typeof msg.type === 'string' && msg.type.startsWith('race:')) {
+        if (!rooms.get(currentRoom)?.has(id)) return;
+        if (msg.type === 'race:join') joinRace(currentRoom, id);
+        else if (msg.type === 'race:leave') leaveRace(currentRoom, id);
+        else if (msg.type === 'race:dist') {
+          const l = lobbies.get(currentRoom);
+          if (l && l.ids[0] === id) {
+            l.dist = msg.dist === 402 ? 402 : 1000;
+            broadcastRoom(currentRoom, lobbyMsg(currentRoom));
+          }
+        } else if (msg.type === 'race:fin') {
+          const r = typeof msg.race === 'string' ? races.get(msg.race) : undefined;
+          const t = clamp(msg.t, 0, 600, 0);
+          if (!r || r.room !== currentRoom || !r.ids.includes(id) || r.done.has(id) || t <= 0) return;
+          r.done.add(id);
+          broadcastRoom(currentRoom, {type: 'race:fin', race: msg.race, id, t}, ws);
+        }
         return;
       }
 
@@ -433,6 +512,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.fall = Boolean(msg.fall);
         player.eng = msg.eng !== false;
         player.foot = Boolean(msg.foot);
+        player.push = Boolean(msg.push);
         player.fx = clamp(msg.fx, -2700, 2700, player.x);
         player.fz = clamp(msg.fz, -2700, 2700, player.z);
         player.fh = wrapAngle(msg.fh, player.h);
@@ -467,6 +547,7 @@ export class ErrorOverlay extends HTMLElement {}
             fall: player.fall,
             eng: player.eng,
             foot: player.foot,
+            push: player.push,
             fx: player.fx,
             fz: player.fz,
             fh: player.fh,
