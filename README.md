@@ -56,12 +56,12 @@ En pantallas táctiles los botones aparecen solos.
 - **Desenfoque de velocidad** (Ajustes): no, suave o como en el vídeo.
 - **Suciedad**: la moto coge polvo y barro fuera del asfalto; al rodar por asfalto o con lluvia se va quitando, pero quedan manchas hasta pasar por el **lavadero** (uno en cada gasolinera): para dentro del box y pulsa LIMPIAR (Intro) para dejar limpias todas tus motos.
 - **Equipaje** (Garaje Nakamura): rulo, baúl, maletas laterales o todo. Lo ven los demás jugadores.
-- **Sonido de la XJ6N**: el motor se calcula explosión a explosión en el hilo de audio (`E4` en el HTML del juego) y está ajustado a una grabación real, con su corte de encendido a 19,3 golpes por segundo.
+- **Sonido de motores**: XJ6N, MT-09, Z1000, Africa Twin y S1000RR se calculan explosión a explosión en el hilo de audio (`E4` en el HTML del juego; una ficha por moto en `E4.CF`), ajustados a grabaciones reales, con el ritmo de su corte de encendido y petardazos al soltar gas.
 - **Caídas online**: en el online se ven las caídas de los demás tal como ocurren, y en el garaje cada jugador ve solo su moto.
 - **Neumáticos y gasolina**: la goma se calienta, se ensucia y se gasta; detente en una gasolinera para repostar y cambiar ruedas. La tecla T muestra la telemetría.
 - **Otros jugadores**: las motos chocan entre sí. Un roce empuja; un golpe fuerte tira a los dos. Quien aparece encima de otro lo atraviesa hasta separarse.
 - **Reaparecer** (R): la moto vuelve a la vía más cercana a la caída (tu carril o una pista de tierra), siempre en un sitio donde se puede seguir andando. Si la pulsas otra vez sin moverte, te lleva al último punto bueno de la carretera.
-- **Barro**: se puede arrancar a fondo. Si la moto no avanza y sigues acelerando, la rueda cava un hoyo; suelta el gas un momento y vuelve a salir. Nunca reapareces en barro.
+- **Barro**: te hundes hasta 40 cm. A fondo sin soltar, la rueda cava y no sales; da toques de gas y saldrás en unos 20 segundos. Quedan surcos, también los de otros jugadores. Nunca reapareces en barro. Hay una **pista de cross** con saltos, marcada en el mapa.
 - **Resolución automática** (Ajustes): si el equipo baja de 50 FPS, el juego reduce el antialiasing, la oclusión ambiental y la resolución interna (nunca por debajo del 75 %); los recupera cuando sobra margen.
 
 ## Archivos
