@@ -1,6 +1,6 @@
 # Drive With Lag
 
-Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Seis motos, nueve rutas en 25 km de carretera (montaña, túnel, puente, ciudad, dos gasolineras y mirador), modo a pie y multijugador por salas.
+Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Seis motos, 16 rutas con nombre en 44 km de vías (puertos, costa, autovía, avenidas), una ciudad de 500 × 500 m con túnel y aparcamiento subterráneo, y cuatro pistas de barro (5,8 km) donde las ruedas dejan huella, modo a pie y multijugador por salas.
 
 ## Ejecutar
 
