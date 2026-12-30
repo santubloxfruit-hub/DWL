@@ -1828,12 +1828,12 @@ const SHRUB_LOD=[
 [...PINE_LOD,...OAK_LOD,...ROCK_LOD,...SHRUB_LOD].forEach(weldGeo);
 // --- Guardarraíles galvanizados en TODAS las carreteras de montaña, curvas, puentes y desniveles ---
 const needRail=(a,i,p,q,curve)=>river(q.x,q.z)||curve>.05||p.y-hills(q.x,q.z)>1.2||p.y>20;
-const rails=[],posts=[],piers=[],railChains=[];
+const rails=[],posts=[],piers=[],railChains=[],driveGap=q=>SLABS.some(s=>{const X=q.x-s.x,Z=q.z-s.z,w=-(X*s.nx+Z*s.nz);return w>0&&w<s.D&&Math.abs(X*s.tx+Z*s.tz)<Math.max(driveW(s,w),s.name==='garaje'?22:0)+1.5});// las entradas del garaje, los boxes y el aparcamiento quedan libres
 const sc=document.createElement('canvas');sc.width=sc.height=64;const s2=sc.getContext('2d');s2.fillStyle='#f4c522';s2.fillRect(0,0,64,64);s2.fillStyle='#111';s2.font='bold 48px sans-serif';s2.textAlign='center';s2.fillText('↝',32,46);const sm=new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),side:2});
 const nearPadGap=(qx,qz)=>{for(const fp of FLAT_PADS){if(fp.name==='city'){if(inCity(qx,qz))return true;continue}const r=fp.name==='mirador'?36:fp.rest?28:30;if(Math.hypot(qx-fp.x,qz-fp.z)<r)return true}return false};
 const railRun=[null,null];
 lines.forEach((a,id)=>{if(id===PISTA||id===ACC)return;const mt=id===17||id===18;railRun[0]=railRun[1]=null;a.forEach((p,i)=>{if(i<3||i>a.length-4)return;const d1=a[i].clone().sub(a[i-3]),d2=a[i+3].clone().sub(a[i]),h=Math.atan2(d1.x,d1.z),curve=Math.abs(Math.sin(Math.atan2(d2.x,d2.z)-h));
-[-6.75,6.75].forEach((o,si)=>{const q=side(a,i,o),br=river(q.x,q.z);let solid=false;const o2=side(a,i,Math.sign(o)*24);if((needRail(a,i,p,q,curve)||mt&&land(o2.x,o2.z)<p.y-3.2)&&near(q.x,q.z).d>6.15&&(nearTrail(q.x,q.z)||{d:99}).d>6.5&&nearJunction(q.x,q.z).d>23&&!apronAt(q.x,q.z)&&!nearPadGap(q.x,q.z)){const nx=side(a,i+1,o),dx=nx.x-q.x,dy=nx.y-q.y,dz=nx.z-q.z,hl=Math.hypot(dx,dz);
+[-6.75,6.75].forEach((o,si)=>{const q=side(a,i,o),br=river(q.x,q.z);let solid=false;const o2=side(a,i,Math.sign(o)*24);if((needRail(a,i,p,q,curve)||mt&&land(o2.x,o2.z)<p.y-3.2)&&near(q.x,q.z).d>6.15&&(nearTrail(q.x,q.z)||{d:99}).d>6.5&&nearJunction(q.x,q.z).d>23&&!driveGap(q)&&!driveGap(side(a,i+1,o))&&!apronAt(q.x,q.z)&&!nearPadGap(q.x,q.z)){const nx=side(a,i+1,o),dx=nx.x-q.x,dy=nx.y-q.y,dz=nx.z-q.z,hl=Math.hypot(dx,dz);
 if(near(nx.x,nx.z).d>6.15){solid=true;
 // la cadena de colisión se construye con los mismos tramos que se dibujan: nunca hay barandilla invisible ni fantasma
 if(!railRun[si]){railRun[si]=[{x:q.x,y:q.y+.74,z:q.z}];railChains.push(railRun[si])}railRun[si].push({x:nx.x,y:nx.y+.74,z:nx.z});
