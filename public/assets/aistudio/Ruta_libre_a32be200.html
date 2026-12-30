@@ -3960,7 +3960,7 @@ function aroundBike(S1,F1){const c=Math.cos(h),s=Math.sin(h),a=footX-x,b=footZ-z
 function footReset(){mnt=null;gasOn=false;goMount=0}
 const hangHand=(i,a)=>{const h=riderHands[i];if(h&&h.pivot)h.pivot.rotation.set(a,0,0)},curlHand=(i,k,t=.7)=>{const h=riderHands[i];if(h&&h.fingers)h.fingers.forEach(f=>{f.base.rotation.x=-k;f.tip.rotation.x=-k*t})};
 // el casco va fijo al torso, en el mismo sitio y con el mismo ángulo que lleva montado; solo el cuello gira un poco para mirar
-const HEADAT=V(0,.731,.028),_hE=new T.Euler(-.22,0,0,'YXZ'),_hQ=new T.Quaternion();
+const HEADAT=V(0,.728,-.020),_hE=new T.Euler(-.22,0,0,'YXZ'),_hQ=new T.Quaternion();
 function headOn(yw){head.position.copy(HEADAT).applyQuaternion(torso.quaternion).add(torso.position);if(cam===0||paused||garageOpen){head.rotation.order='YXZ';_hE.y=yw;head.quaternion.copy(torso.quaternion).multiply(_hQ.setFromEuler(_hE))}}
 function poseFoot(spd,turn,push,E={}){
   const [gX,gZ,gH,bX,bZ,bH]=footAt||[footX,footZ,footH,x,z,h],g0=ground(gX,gZ),gc=Math.cos(gH),gs=Math.sin(gH),gd=(a,b)=>clamp(ground(gX+a*gc+b*gs,gZ-a*gs+b*gc)-g0,-.3,.3);
