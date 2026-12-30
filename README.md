@@ -34,6 +34,7 @@ El `.exe` de Windows se explica en [WINDOWS_EXE.md](WINDOWS_EXE.md).
 | Motor / punto muerto | I / N | Cruceta derecha / abajo |
 | Bocina | H | Pulsar la palanca derecha |
 | Saludo motero (V de paz, brazo izquierdo) | G | |
+| Patada lateral (rompe el espejo del coche de al lado; el conductor te perseguirá) | K | Pulsar la palanca izquierda |
 | Mapa grande | M | |
 | Telemetría | T | |
 | Pausa y viaje rápido | Esc | Start |
