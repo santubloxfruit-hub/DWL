@@ -339,7 +339,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.6.0 · 31 dic 2026</p>
+    <p class="menu-ver">Versión 1.6.1 · 31 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -3380,6 +3380,7 @@ function loadModel(name){return modelCache[name]||(modelCache[name]=getBin(name)
     t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,maxAniso);if(srgb)t.encoding=T.sRGBEncoding;im.onload=()=>{t.image=im;t.needsUpdate=true;URL.revokeObjectURL(u)};im.src=u;return t};
   const mats=H.mats.map(m=>{const o={vertexColors:true,metalness:m.m,roughness:m.r,envMap,envMapIntensity:m.m>.4?1.15:.7,side:T.DoubleSide};
     if(m.map!==undefined)o.map=tex(m.map,true);if(m.nor!==undefined)o.normalMap=tex(m.nor);if(m.mr!==undefined)o.roughnessMap=o.metalnessMap=tex(m.mr);
+    if(m.ns)o.normalScale=new T.Vector2(m.ns,m.ns);
     if(m.at)o.alphaTest=.45;
     if(m.e){o.emissive=new T.Color(...m.e);if(m.emap!==undefined)o.emissiveMap=tex(m.emap,true)}
     if(m.b){o.transparent=true;o.depthWrite=false;o.opacity=m.glass?Math.min(m.o??.5,.5):(m.o??1)}

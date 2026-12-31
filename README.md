@@ -78,6 +78,10 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.6.1
+
+- **KTM 1290 Super Duke:** aristas y metales suavizados, asiento de cuero con costuras y texturas PBR (relieve, brillo y metal) en motor, escape, carbono, plásticos, radiador, discos y neumáticos.
+
 ## Novedades 1.6.0
 
 - **Moto nueva:** KTM 1290 Super Duke, con física, postura, escapes y voz de V2 propias. Modelo 3D de [Moon1376464](https://sketchfab.com/3d-models/ktm-1290-super-duke-low-poly-and-stylized-d6616c83ea324308bd36e34ea745b5e1), modificado (CC BY 4.0).
