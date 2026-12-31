@@ -339,7 +339,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.5.4 · 31 dic 2026</p>
+    <p class="menu-ver">Versión 1.5.5 · 31 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -362,7 +362,7 @@ body.fp #g,body.fp #map{visibility:hidden}
     <div class="p-sub">Viajar a</div>
     <div id="travel" class="travel"></div>
     <details class="p-help"><summary>Controles</summary>
-    <p><strong>Teclado:</strong> W gas, S freno del., X trasero, A/D girar, Shift embrague, Q/E marchas, Espacio caballito, C cámara, R punto seguro, H bocina, G saludar, K patada (rompe espejos), M mapa, T telemetría. <strong>Motor y pie:</strong> I encender/apagar motor, N punto muerto (acelerar parado), F bajar/subir de la moto, P empujar/soltar moto, V acelerar desde afuera (a pie junto a la moto), Shift correr a pie.</p>
+    <p><strong>Teclado:</strong> W gas, S freno del., X trasero, A/D girar (con la KTM, en el aire cruzan la cola), Shift embrague, Q/E marchas, Espacio caballito, C cámara, R punto seguro, H bocina, G saludar, K patada (rompe espejos), M mapa, T telemetría. <strong>Motor y pie:</strong> I encender/apagar motor, N punto muerto (acelerar parado), F bajar/subir de la moto, P empujar/soltar moto, V acelerar desde afuera (a pie junto a la moto), Shift correr a pie.</p>
     <p style="margin-top:6px"><strong>Mando:</strong> gatillos gas/freno, palanca girar, LB embrague, pulsar palanca izquierda patada, X/B marchas, A trasero, Y cámara, RB caballito, View punto seguro, Start pausa. Cruceta: arriba bajar/subir, abajo punto muerto, izquierda empujar, derecha motor. A pie, palanca para caminar.</p>
     </details>
     <button id="pauseMenu" class="ui-btn" type="button">MENÚ PRINCIPAL</button>
@@ -2887,7 +2887,7 @@ const BIKES=[
     gr:[2.846,1.947,1.556,1.333,1.19,1.083],prim:1.955,fd:2.875,tr:.312,L:1.44,H:.59,lean:.855,
     tq:[[1300,38],[3000,50],[4500,55],[6000,57],[7500,58.6],[8500,59.7],[10000,54.8],[11500,45]]},
   // KTM 450 EXC: enduro ligera; postura y animaciones de la Africa Twin (adv) y sonido de la Naked Roja (sim b0)
-  {n:'KTM 450 EXC',sit:[.99,.15,.34],key:[.026,.035,.6,.62],sk:{13:1,1:'step(.5,p.b)'},sim:'b0',cy:1,model:'ktm_450',adv:1,cr:'Modelo 3D: Motocross 3D, modificado · CC BY 4.0',flame:[.115,.93,.81],fp:-.55,peg:[.20,.41,.13],pk:.67,w:1,c:'#f26a00',cyl:2,kg:114,nm:48,red:10000,mode:'ENDURO',cd:.95,cg:.70,ag:.72,
+  {n:'KTM 450 EXC',sit:[.99,.15,.34],key:[.026,.035,.6,.62],sk:{13:1,1:'step(.5,p.b)'},sim:'b0',cy:1,model:'ktm_450',adv:1,cr:'Modelo 3D: Motocross 3D, modificado · CC BY 4.0',flame:[.115,.93,.81],fp:-.55,peg:[.20,.41,.13],pk:.67,w:1,c:'#f26a00',cyl:2,kg:114,nm:48,red:10000,mode:'ENDURO',whip:1,cd:.95,cg:.70,ag:.72,
     gr:[2.571,1.882,1.474,1.182,.958,.808],prim:2.303,fd:3.846,tr:.336,L:1.482,H:.70,lean:.80,
     tq:[[1300,24],[3000,36],[5000,44],[7000,48],[8500,45],[9500,39],[10000,35]]}
 ];
@@ -4221,7 +4221,7 @@ const K={},once={},GR=[2.85,2.12,1.63,1.3,1.09,.96],
 torqueAt=(s,r)=>{if(r>s.red*1.005)return 0;if(!s.tq)return s.nm*clamp(1-(s.kDrop||1.25)*(r/s.red-s.pk)**2,.42,1);const q=s.tq;let i=1;while(i<q.length-1&&r>q[i][0])i++;const [a,b]=[q[i-1],q[i]];return b[1]+(a[1]-b[1])*clamp((b[0]-r)/(b[0]-a[0]),0,1)},map={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
 let cam=0,auto=true,paused=true,q=1,x=0,z=0,h=0,v=0,lean=0,gear=1,rpm=1400,thr=0,fb=0,rb=0,ax=0,crash=0,stall=false,wh=0,wv=0,km=0,last=0,au,safe,st=0,frame=0,msg='';
 const sus=[0,0],sv=[0,0],press=(k,n)=>{if(n&&!K[k])once[k]=1;K[k]=n};
-let hTh=0,leanG=0,leanV=0,ptk=0,phg=0,pThr=0,pBrakeF=0,pBrakeR=0,pClutch=0,pShiftT=0,pShiftDir=1,autoClutchT=0,tankSlap=0,wobPhase=0,wob=0,wasOffRoad=false,engineOn=true,neutral=false,starterT=0,footX=0,footZ=0,footH=0,footV=0,footWalkPhase=0,pushing=false,footDist=0,bikeY=0,bikeVy=0,airborne=false,prevGy=0,surfVy=0,revWalk=0,revPhase=0,away=false,state='ride',doll,bikeRB=null,inp=0,lv=0,fallT=0,vx=0,vz=0,spin=0,fs=1,ay=0,fPitch=0,fPitchV=0,camShake=0,scrapeT=0,lastImp=null,beta=0,betaV=0,swV=0,wheelAir=false,washT=0;
+let hTh=0,leanG=0,leanV=0,ptk=0,phg=0,pThr=0,pBrakeF=0,pBrakeR=0,pClutch=0,pShiftT=0,pShiftDir=1,autoClutchT=0,tankSlap=0,wobPhase=0,wob=0,wasOffRoad=false,engineOn=true,neutral=false,starterT=0,footX=0,footZ=0,footH=0,footV=0,footWalkPhase=0,pushing=false,footDist=0,bikeY=0,bikeVy=0,airborne=false,prevGy=0,surfVy=0,revWalk=0,revPhase=0,away=false,state='ride',doll,bikeRB=null,inp=0,lv=0,fallT=0,vx=0,vz=0,spin=0,fs=1,ay=0,fPitch=0,fPitchV=0,camShake=0,scrapeT=0,lastImp=null,beta=0,betaV=0,whY=0,whV=0,swV=0,wheelAir=false,washT=0;
 // aviso puntual: se mantiene un momento aunque la física recalcule msg en cada paso
 // clima: lluvia (0..1) y agua acumulada en el asfalto; suspensión: altura, cabeceo y contacto de cada rueda
 const MP={ws:null,on:false,wantOn:false,selfId:null,room:'LIBRE',name:'Piloto',serverUrl:'',lastSend:0,retryT:null,failCount:0,note:'',peers:new Map()};
@@ -4551,7 +4551,7 @@ function nearSafe(X,Z,H){const y0=ground(X,Z,LV,0),
 // segunda pulsación sin haberte movido: último punto bueno de la carretera, por si el sitio no tiene salida
 function respawn(){const t=performance.now(),again=state==='ride'&&respP&&t-respT<6000&&Math.hypot(x-respP[0],z-respP[1])<6;let p=null;if(!again){const f=state!=='ride'&&state!=='foot'&&fallAt,drop=f&&Math.abs(ground(x,z)-ground(f[0],f[1]))>5;p=!drop&&nearSafe(x,z,h)||f&&nearSafe(f[0],f[1],h)}
   if(!p)p=safe=firm(safe);place([...p]);respT=t;respP=p}
-function place(p){footReset();setStand(bike,standK=0);LV=BLV=p[3]?1:0;shX=shZ=bogT=gasM=mudSink=dig=vPv=airT=slideT=wSlip=0;vP=NaN;state='ride';doll=null;pushing=false;engineOn=true;neutral=false;starterT=0;bikeY=ground(p[0],p[1]);bikeVy=0;airborne=false;prevGy=bikeY;surfVy=0;revWalk=0;revPhase=0;inp=lv=ptk=phg=fPitch=fPitchV=camShake=scrapeT=tankSlap=wobPhase=wob=0;wasOffRoad=false;lastImp=null;bikeRB=null;ghostPeers();camRig.init=false;camRig.headP=camRig.headY=camRig.headR=0;camRig.lookYaw=camRig.lookPitch=0;
+function place(p){footReset();setStand(bike,standK=0);LV=BLV=p[3]?1:0;shX=shZ=bogT=gasM=mudSink=dig=vPv=airT=slideT=wSlip=0;vP=NaN;state='ride';doll=null;pushing=false;engineOn=true;neutral=false;starterT=0;bikeY=ground(p[0],p[1]);bikeVy=0;airborne=false;prevGy=bikeY;surfVy=0;revWalk=0;revPhase=0;whY=whV=inp=lv=ptk=phg=fPitch=fPitchV=camShake=scrapeT=tankSlap=wobPhase=wob=0;wasOffRoad=false;lastImp=null;bikeRB=null;ghostPeers();camRig.init=false;camRig.headP=camRig.headY=camRig.headR=0;camRig.lookYaw=camRig.lookPitch=0;
   if(rider.parent!==body){body.add(rider);rider.position.set(0,0,0);rider.quaternion.identity();rider.rotation.set(0,0,0);torso.quaternion.identity();head.quaternion.identity()}
   body.position.set(0,0,0);body.rotation.set(0,0,0);[x,z,h]=p;v=lean=leanV=leanG=crash=wh=wv=ax=0;gear=1;stall=false;if(window._dwlReady&&typeof bikeHL!=='undefined')bikeHL.intensity=[0,3.2,5.6][cfg.light]??4.8;
   root.rotation.order='YXZ';root.position.set(x,ground(x,z),z);root.rotation.set(0,h,0);root.updateMatrixWorld(true)}
@@ -5180,7 +5180,9 @@ if(wh>0||lift>0){
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
   if(wh>capW){wh=capW;if(wv>0)wv*=-.12}
 }
-const turn=clamp((K.a?1:0)-(K.d?1:0)+(I.turn||0),-1,1);
+// whip (solo motos con spec.whip): en el aire A y D no inclinan, cruzan la cola hacia ese lado; al soltar vuelve a su sitio
+const turnIn=clamp((K.a?1:0)-(K.d?1:0)+(I.turn||0),-1,1),whipOn=!!spec.whip&&airborne,turn=whipOn?0:turnIn;
+if(whipOn||whY||whV){const q=whipOn&&turnIn,D=Math.min(d,.03);whV+=((q?-turnIn*1.05-whY:-whY)*(q?46:whipOn?70:150)-whV*(q?11:whipOn?15:24))*D;whY+=whV*D;if(!whipOn&&Math.abs(whY)<.004&&Math.abs(whV)<.05)whY=whV=0}
 // manejo ágil, ligero y realista: entra con rapidez y soltura, y se endereza suave sin dar latigazos
 const sr=turn?(turn*inp>=0?2.95:3.60):1.85;
 inp+=clamp(turn-inp,-sr*d,sr*d);
@@ -5233,7 +5235,7 @@ if(wh>.08){wheelAir=true;
     }
   }
   const barWob=tankSlap>.04?Math.sin(wobPhase)*clamp(tankSlap*.34,0,.44):0;
-  swV+=((clamp(delta-beta+barWob,-.6,.6)-sw.rotation.y)*220-swV*16)*ds;
+  swV+=((clamp(delta-beta+barWob-(airborne?whY*.62:0),-.6,.6)-sw.rotation.y)*220-swV*16)*ds;
 }
 sw.rotation.y=clamp(sw.rotation.y+swV*ds,-.6,.6);if(revWalk>.15)h+=-turn*.75*d;
 const oldX=x,oldZ=z,fx=-Math.sin(h),fz=-Math.cos(h);if(hitPeers(d,fx*v+shX,fz*v+shZ)==='fall'||hitCars(d,fx*v+shX,fz*v+shZ)==='fall')return;{const q=Math.exp(-4.5*d);shX*=q;shZ*=q;if(Math.abs(shX)+Math.abs(shZ)<.02)shX=shZ=0}
@@ -5295,6 +5297,8 @@ if(d>0){
     if(wasAir&&airT>.14){
       if(closing>2.4)camShake=Math.max(camShake,clamp((closing-2.4)*.009,0,.055));
       if(closing>6&&(Math.abs(lean)>.38||Math.abs(bike.userData.steer.rotation.y)>.14))tankSlap=Math.min(1.2,tankSlap+clamp((closing-6)*.09,.1,.45));
+      // hay que enderezarla antes de tocar: algo cruzada da un latigazo, muy cruzada tira
+      if(Math.abs(whY)>.80){crash=2.5;say('CAÍDA: ATERRIZASTE CRUZADO')}else if(Math.abs(whY)>.38)tankSlap=Math.min(1.1,tankSlap+Math.abs(whY)*.9);
       if(closing>13.5||Math.abs(vP-Math.atan(slope))>.8){crash=2.5;say('CAÍDA: MAL ATERRIZAJE')}
     }
     airT=0;
@@ -5310,24 +5314,26 @@ if(d>0){
 }
 prevGy=wPrev[1];
 root.position.set(x,bikeY+(bike.userData.low?0:clamp((sus[0]+sus[1])*.5,-.05,.09)),z);
-root.rotation.set(vP,h+beta,0);
+root.rotation.set(vP,h+beta+whY,0);
 body.rotation.order='ZXY';
 // en el corte la moto tiembla al ritmo del limitador (19,3 golpes por segundo)
 const cutVib=spec.sim&&engineOn&&rpm>spec.red*.985&&thr>.5?Math.sin(performance.now()*.12127):0;if(spec.sim&&bike.userData.steer)bike.userData.steer.rotation.z=cutVib*.005;
 const revRock=cutVib*.0032+((engineOn&&v<1.2&&clutch&&thr>.08)?Math.sin(performance.now()*.07)*thr*.011:0);
-body.rotation.set(wh,0,leanV+wob+revRock);
+const whR=whY*.80;body.rotation.set(wh,0,leanV+wob+revRock+whR);
 const rearWheelFix=.71*Math.sin(wh)+.314*(1-Math.cos(wh));
 body.position.set(0,rearWheelFix,.71*(1-Math.cos(wh)));
+// gira alrededor de la pipa de dirección: el morro casi no se mueve y lo que sale es la cola
+if(whY){const ZP=-.42,YP=.78,c=Math.cos(whY),s=Math.sin(whY);body.position.x+=YP*Math.sin(whR)-ZP*s;body.position.z+=ZP*c-ZP;body.position.y+=YP*(1-Math.cos(whR))}
 const U=bike.userData;U.wf.rotation.x-=v*d/(U.rf||.32);U.wr.rotation.x-=v*d/(U.rr||.32);
 if(U.low){const fTrav=spec.mia?clamp(sus[0],-.05,.05):clamp(sus[0],-.085,.095);U.low.position.set(0,fTrav,fTrav*(U.tan||.425));U.swing.rotation.x=-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32));if(U.shock)U.shock.scale.y=1-clamp(sus[1],-.07,.09)*2.8}
 // Bloqueo exacto al piso de AMBAS llantas (trasera en caballito y delantera al frenar fuerte!)
-if(!airborne)seatWheels(U,body,leanV,LV,mudSink,dig);
+if(!airborne)seatWheels(U,body,leanV+whR,LV,mudSink,dig);
 
 autoClutchT=Math.max(0,autoClutchT-d);pShiftT=Math.max(0,pShiftT-d*4.6);
 const sm=1-Math.exp(-8.5*d),smF=1-Math.exp(-15*d);
 const straightK=clamp((.28-Math.abs(lean))/.24,0,1)*clamp((v-4)/14,0,1);
 const tuckGoal=clamp(straightK*(.52+thr*.42+clamp(ax/14,0,.22))+ax/16-(back?.65:0)-fb*.85,-.45,1);
-ptk+=(tuckGoal-ptk)*sm;phg+=(clamp(leanV,-.95,.95)-phg)*sm;
+ptk+=(tuckGoal-ptk)*sm;phg+=(clamp(leanV-whY*.55,-.95,.95)-phg)*sm;
 pThr+=(thr-pThr)*smF;pBrakeF+=(fb-pBrakeF)*smF;pBrakeR+=(rb-pBrakeR)*smF;
 pClutch+=((clutch||autoClutchT>0?1:0)-pClutch)*smF;
 pose(ptk,phg);
@@ -6873,7 +6879,7 @@ function mpTick(nowSec,dt){
   if(MP.on&&MP.ws&&MP.ws.readyState===1&&nowSec-(MP.pingT||-99)>15){MP.pingT=nowSec;MP.ws.send(JSON.stringify({type:'ping',t:Date.now()}))}// el reloj común: cielo, lluvia y tráfico
   if(MP.on&&MP.ws&&MP.ws.readyState===1&&nowSec-MP.lastSend>.055){
     MP.lastSend=nowSec;
-    MP.ws.send(JSON.stringify({type:'state',bikeIdx,dirt:dirtCode(DIRTS[bikeIdx]),x:+x.toFixed(2),y:+root.position.y.toFixed(2),z:+z.toFixed(2),h:+wrapH(h).toFixed(3),lean:+(state==='ride'?leanV:lean).toFixed(3),wh:+wh.toFixed(3),v:+v.toFixed(1),gear,rpm:Math.round(rpm),steer:+(bike?.userData?.steer?.rotation?.y||0).toFixed(3),sus0:+sus[0].toFixed(3),sus1:+sus[1].toFixed(3),fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,foot:state==='foot',fx:+(state==='foot'?footX:x).toFixed(2),fz:+(state==='foot'?footZ:z).toFixed(2),fh:+wrapH(state==='foot'?footH:h).toFixed(3),push:state==='foot'&&pushing,wave:waveT>0,kick:kickOn,mnt:state!=='foot'?-1:mnt?+mnt.u.toFixed(3):gasOn&&footRev>.3?2:-1,tuck:+ptk.toFixed(2),hang:+phg.toFixed(2),thr:+thr.toFixed(2),brk:+fb.toFixed(2),light:engineOn&&(!window._dwlReady||cfg.light>0),revWalk:+revWalk.toFixed(2),horn:hornOn,gar:garageOpen,doll:dollMsg(),hit:MP.hit}));
+    MP.ws.send(JSON.stringify({type:'state',bikeIdx,dirt:dirtCode(DIRTS[bikeIdx]),x:+x.toFixed(2),y:+root.position.y.toFixed(2),z:+z.toFixed(2),h:+wrapH(state==='ride'?h+whY:h).toFixed(3),lean:+(state==='ride'?leanV+whY*.80:lean).toFixed(3),wh:+wh.toFixed(3),v:+v.toFixed(1),gear,rpm:Math.round(rpm),steer:+(bike?.userData?.steer?.rotation?.y||0).toFixed(3),sus0:+sus[0].toFixed(3),sus1:+sus[1].toFixed(3),fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,foot:state==='foot',fx:+(state==='foot'?footX:x).toFixed(2),fz:+(state==='foot'?footZ:z).toFixed(2),fh:+wrapH(state==='foot'?footH:h).toFixed(3),push:state==='foot'&&pushing,wave:waveT>0,kick:kickOn,mnt:state!=='foot'?-1:mnt?+mnt.u.toFixed(3):gasOn&&footRev>.3?2:-1,tuck:+ptk.toFixed(2),hang:+phg.toFixed(2),thr:+thr.toFixed(2),brk:+fb.toFixed(2),light:engineOn&&(!window._dwlReady||cfg.light>0),revWalk:+revWalk.toFixed(2),horn:hornOn,gar:garageOpen,doll:dollMsg(),hit:MP.hit}));
   }
   const k=1-Math.exp(-12*Math.min(dt,.05));
   for(const pr of MP.peers.values()){
