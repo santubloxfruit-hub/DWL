@@ -78,6 +78,13 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.8.0
+
+- **Ducati Monster 1100** en el puesto de la Naked Roja: escaneo limpio, ruedas y discos nuevos, dos silenciosos de titanio, física y postura propias. Modelo 3D de [charlyhayoz](https://sketchfab.com/3d-models/ducati-monster-8c5f5943533e47b8af90873f6c6c8563), modificado (CC BY 4.0).
+- **Ducati XDiavel S:** cruiser de 1262 cc, batalla larga y pies adelantados. Modelo 3D de [amogusstrikesback2](https://sketchfab.com/3d-models/85fabb8369de492a80a2912acbfba10e), modificado (CC BY 4.0).
+- **Voz de V2 a 90°** nueva para las dos, simulada y ajustada midiendo grabaciones de bicilíndricas Ducati de la época.
+- **Motos más ligeras:** entre un 18 y un 47 % menos de triángulos en seis de las más pesadas y texturas más pequeñas donde no se nota.
+
 ## Novedades 1.7.0
 
 - **Moto nueva:** Kawasaki Ninja ZX-6R, con física, postura, escapes y voz de cuatro en línea ajustada a grabaciones reales. Modelo 3D de [valvetin](https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa), modificado (CC BY 4.0).
