@@ -88,24 +88,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .gar-title h2{margin:0;font:900 italic 22px/1 "Arial Black",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .gar-title small{display:block;color:var(--muted);font:500 11.5px/1.2 system-ui,sans-serif;margin-top:4px;letter-spacing:.04em}
 .gar-top-btns{display:flex;gap:10px}
-.gar-bottom{display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;pointer-events:auto}
-@media(max-width:959px){.gar-bottom{flex-wrap:wrap}.gar-detail{flex:1 1 100%;width:100%}}
-.bike-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;flex:1 1 auto;min-width:0;max-width:860px}
-.bike-card{background:var(--panel-strong);border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:11px 13px;backdrop-filter:blur(12px);text-align:left;transition:border-color .16s,transform .16s,box-shadow .16s;display:flex;flex-direction:column;gap:6px}
-.bike-card:hover{border-color:rgba(255,90,82,.75);transform:translateY(-2px)}
-.bike-card.sel{border-color:#ff3a30;box-shadow:inset 0 2px 0 #ff4840,0 0 22px rgba(225,29,29,.42)}
-.bc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bc-swatch{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.4);flex:0 0 14px}
-.bc-name{font:800 italic 13.5px/1.1 system-ui,sans-serif;text-transform:uppercase;color:#fff;flex:1}
-.bc-badge{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:#e11d1d;color:#fff}
-.bc-stats{display:flex;gap:9px;font:600 11px/1 system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
-.gar-detail{flex:0 0 284px;max-width:100%;box-sizing:border-box;background:var(--panel-strong);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:14px 16px;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 38px rgba(0,0,0,.72)}
-.gd-name{font:900 italic 19px/1.05 "Arial Black",system-ui,sans-serif;text-transform:uppercase;color:#fff}
-.gd-specs{display:grid;grid-template-columns:1fr 1fr;gap:7px;font:600 12px/1.2 system-ui,sans-serif}
-.gd-spec{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:2px}
-.gd-spec span{font:600 10px/1 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.gd-spec b{font:800 14px/1.1 system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
-.gd-actions{display:flex;gap:8px}
 .sty{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
 .sty-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .sty-tabs button{padding:7px 2px;border-radius:6px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#d6e0ec;font:700 10.5px/1 system-ui,sans-serif}
@@ -136,10 +118,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .gar-opt .sty-sw{grid-template-columns:repeat(5,1fr)}.gar-opt .sty-sw button,.gar-opt .sty-sw label{height:36px}
 @media(max-width:700px){#garagePanel{padding-top:12px}.gar-top{padding-right:0}.gar-tabs{order:3;width:100%}.gar-tabs button{flex:1;padding:10px 4px;font-size:11.5px}.gar-opt{position:fixed;left:12px;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:none;width:auto;max-height:42vh;gap:9px;padding:13px}.spot:not(.on) b{font-size:11px}#garShade{background:radial-gradient(ellipse 90% 60% at 50% 42%,rgba(4,6,9,0) 45%,rgba(4,6,9,.62) 100%)}}
 @media(max-height:560px) and (min-width:560px){.gar-opt{width:260px;top:auto;bottom:10px;right:14px;transform:none;max-height:calc(100% - 74px);padding:12px;gap:8px}.gar-tabs button{padding:9px 10px}}
-/* pantallas bajas o estrechas: las motos en una fila que se desliza, para que se vean la moto y los colores */
-@media(max-height:560px),(max-width:700px){.bike-list{display:flex;overflow-x:auto;max-width:none;scrollbar-width:none;touch-action:pan-x;padding-bottom:2px}.bike-card{flex:0 0 136px}.gd-specs{display:none}.gar-title small{display:none}.gar-detail{padding:10px 12px;gap:8px;overflow-x:hidden}.gd-actions .ui-btn{padding-left:8px;padding-right:8px;flex:1 1 0;min-width:0;text-align:center;font-size:11px;letter-spacing:.02em}.bc-stats{gap:6px;font-size:10px;white-space:nowrap}}
-@media(max-width:560px){.touch #actionBar{bottom:calc(env(safe-area-inset-bottom,0px) + 190px);max-width:44vw}.gar-detail{box-sizing:border-box}.gar-bottom{flex-direction:column;align-items:stretch}.gar-detail,.bike-list{flex:0 0 auto;width:100%}}
-@media(max-height:560px) and (min-width:560px){#garagePanel{padding:10px 14px}.gar-bottom{flex-wrap:nowrap}.gar-detail{flex:0 0 252px;width:auto;max-height:calc(100vh - 74px);overflow-y:auto}}
+@media(max-width:560px){.touch #actionBar{bottom:calc(env(safe-area-inset-bottom,0px) + 190px);max-width:44vw}}
 .sty-sw .orig{background:#10141c;color:#fff;font:800 9px/1 system-ui,sans-serif}
 
 /* Salir */
@@ -235,6 +214,34 @@ body.fp #g,body.fp #map{visibility:hidden}
 .modal-back{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);background:rgba(12,15,17,.46)}
 .modal-card{width:min(680px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--pl);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:12px;font-family:var(--ft);color:#f3f6f7}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal-head h2{margin:0;font:700 20px/1.15 var(--ft);color:#fff}.modal-head .sub{margin-top:3px;font:400 12.5px/1.3 var(--ft);color:var(--gr)}
+/* motos: marcas o tipos a la izquierda, ficha a la derecha y los modelos en una tira abajo; la moto se ve en 3D en medio */
+#garagePanel{padding:calc(var(--st) + 22px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);gap:10px;overflow:hidden}#garagePanel *{font-family:var(--ft)!important}
+.gar-top{flex-wrap:nowrap;gap:14px;padding:6px;background:var(--pl);border-radius:3px}.gar-top .x-btn{min-height:34px}
+.gar-title{background:none;border:0;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;min-width:0}.gar-title h2{font:700 17px/1.15 var(--ft);letter-spacing:0;text-transform:none;color:#fff;white-space:nowrap}.gar-title small{font:400 12px/1.25 var(--ft);letter-spacing:0;color:var(--gr);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gar-tabs{margin-left:auto;gap:3px;padding:0;background:none;border-radius:0}.gar-tabs button{border-radius:2px;background:var(--bt);color:#f3f6f7;padding:9px 16px;font:400 14px/1.15 var(--ft);letter-spacing:0}.gar-tabs button:not(.on):hover{background:rgba(110,122,131,.8)}.gar-tabs button.on{background:var(--cl);color:var(--osc)}
+.gar-opt{background:var(--pl);border-radius:3px}
+.gar-bottom{flex:1;min-height:0;display:grid;grid-template:"r . f" minmax(0,1fr) "l l l" auto/212px minmax(0,1fr) 292px;gap:10px;pointer-events:none}.gar-bottom>*{pointer-events:auto;background:var(--pl);border-radius:3px}
+.seg{display:flex;gap:2px}.seg button{flex:1 1 auto;min-height:32px;padding:6px 10px;border:0;border-radius:2px;background:var(--bt);color:#f3f6f7;font:400 13.5px/1.15 var(--ft);cursor:pointer;touch-action:manipulation}.seg button.on{background:var(--cl);color:var(--osc)}.seg button:focus-visible,.bk-cat:focus-visible,.bike-card:focus-visible{box-shadow:0 0 0 2px var(--amb)}@media(hover:hover){.seg button:not(.on):hover{background:rgba(110,122,131,.8)}}
+.bk-rail{grid-area:r;align-self:start;max-height:100%;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:6px}#bkCats{display:flex;flex-direction:column;gap:2px}
+.bk-cat{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:32px;padding:5px 11px;border:0;border-radius:2px;background:none;color:#f3f6f7;font:400 14px/1.15 var(--ft);text-align:left;cursor:pointer;white-space:nowrap;touch-action:manipulation}.bk-cat i{font-style:normal;font-size:12.5px;color:var(--gr);font-variant-numeric:tabular-nums}
+.bk-cat.on{background:var(--cl);color:var(--osc)}.bk-cat.on i{color:#4d585f}.bk-cat.sub{min-height:28px;margin-left:12px;padding-left:12px;font-size:13px;border-left:2px solid var(--ln);border-radius:0 2px 2px 0}.bk-cat.sub.on{border-left-color:var(--amb)}@media(hover:hover){.bk-cat:not(.on):hover{background:var(--bt)}}
+.bike-list{grid-area:l;display:flex;gap:18px;overflow-x:auto;overscroll-behavior:contain;padding:8px 10px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.bk-grp{flex:none}.bk-grp h4{margin:0 0 6px;font:400 12.5px/1.2 var(--ft);color:var(--gr);position:sticky;left:0;width:max-content}.bk-grp>div{display:flex;gap:4px}
+.bike-card{flex:none;width:142px;padding:0 0 7px;border:0;border-radius:2px;background:rgba(66,75,82,.5);color:#f3f6f7;text-align:left;cursor:pointer;touch-action:manipulation;overflow:hidden}.bike-card b,.bike-card small{display:block;padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bike-card b{font:400 13.5px/1.25 var(--ft)}.bike-card small{margin-top:2px;font:400 11.5px/1.2 var(--ft);color:var(--gr)}
+.bk-ph{display:block;height:78px;margin-bottom:5px;background:url('/assets/aistudio/motos_mini.webp') 0 calc(var(--i)/(var(--n) - 1)*100%)/100% calc(var(--n)*100%) no-repeat}.bk-ph.no{background:none;border-bottom:4px solid var(--c)}
+.bike-card.sel{background:var(--cl);color:var(--osc)}.bike-card.sel small{color:#4d585f}.bike-card.mia b::before{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;background:var(--amb)}@media(hover:hover){.bike-card:not(.sel):hover{background:rgba(110,122,131,.7)}}
+.gar-detail{grid-area:f;align-self:start;max-height:100%;overflow-y:auto;padding:13px 14px;display:flex;flex-direction:column;gap:11px}
+.gd-name{font:700 20px/1.15 var(--ft);color:#fff}.gd-meta{margin-top:4px;display:flex;gap:9px;font:400 13px/1.2 var(--ft);color:var(--gr)}.gd-meta span+span{padding-left:9px;border-left:1px solid rgba(255,255,255,.28)}
+.gd-bars{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font:400 13px/1.2 var(--ft)}.gd-bars span{color:var(--gr)}.gd-bars b{font-weight:400;text-align:right;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gd-bars i{position:relative;height:6px;background:rgba(255,255,255,.13)}.gd-bars i u{position:absolute;inset:0;background:var(--cl);transform-origin:left;transition:transform .25s}.gd-bars i s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--amb)}
+.gd-specs{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font:400 13px/1.25 var(--ft)}.gd-specs div{display:flex;justify-content:space-between;gap:8px}.gd-specs span{color:var(--gr)}.gd-specs b{white-space:nowrap;font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
+.gd-cmp{font:400 12px/1.3 var(--ft);color:var(--gr)}.gd-cmp::before{content:"";display:inline-block;width:2px;height:10px;margin:0 7px -1px 2px;background:var(--amb)}
+.gd-actions{display:grid;grid-template-columns:1fr 1fr;gap:3px}.gd-actions .ui-btn{justify-content:center;padding:7px 6px}.gd-actions .ui-btn:first-child{grid-column:1/3}#gdCred{color:#8d99a1;font:400 11px/1.3 var(--ft)}#gdCred:empty{display:none}
+@media(max-width:940px){.gar-title small{display:none}.gar-bottom{grid-template-columns:168px minmax(0,1fr) 246px}.gar-detail{padding:10px 11px;gap:9px}}
+@media(max-height:560px){.bike-list{padding:6px 8px;gap:12px}.bk-grp h4{display:none}.bike-card{width:112px;padding-bottom:5px}.bk-ph{height:52px;margin-bottom:2px}.bike-card b{font-size:12.5px;padding:0 7px}.bike-card small{display:none}.gd-specs,.gd-cmp,#gdCred{display:none}.bk-cat{min-height:28px;font-size:13px}.gd-name{font-size:16px}.gd-bars{gap:5px 8px;font-size:12px}#garagePanel{gap:7px}.gar-bottom{gap:7px}.gar-detail{padding:8px 9px;gap:7px}}
+@media(max-height:560px) and (min-width:701px){.gd-actions{grid-template-columns:1.35fr 1fr .8fr}.gd-actions .ui-btn:first-child{grid-column:auto}.gd-actions .ui-btn{font-size:12.5px;padding:7px 3px}}
+@media(max-width:700px){.gar-top{flex-wrap:wrap;gap:6px 10px}.gar-tabs{width:100%;order:3}.gar-tabs button{padding:10px 4px;font-size:13.5px}
+ .gar-bottom{grid-template:"r" auto "." minmax(0,1fr) "f" auto "l" auto/minmax(0,1fr)}.bk-rail{flex-direction:row;overflow-x:auto;scrollbar-width:none;align-items:center}.bk-rail .seg{flex:none}#bkCats{flex-direction:row}.bk-cat{min-height:36px;flex:none}.bk-cat.sub{margin-left:0;min-height:36px}.gd-specs,#gdCred{display:none}.gd-actions{grid-template-columns:repeat(3,1fr)}.gd-actions .ui-btn:first-child{grid-column:auto}.gd-actions .ui-btn{min-height:42px;font-size:13.5px}}
 </style></head><body>
 <!-- Texto fijo de arriba: se cambia solo aquí -->
 <div id="prio">PRIORITY</div>
@@ -320,31 +327,37 @@ body.fp #g,body.fp #map{visibility:hidden}
 <div id="garShade" hidden></div><div id="garSpots" hidden></div>
 <div id="garagePanel" role="dialog" aria-label="Selector de motocicletas" hidden>
   <div class="gar-top">
-    <div class="gar-title">
-      <h2>GARAJE NAKAMURA</h2>
-      <small id="garHint"></small>
-    </div>
-    <div class="gar-top-btns">
-      <button id="garBack" class="x-btn" type="button">VOLVER</button>
-    </div>
-    <div id="garTabs" class="gar-tabs"><button type="button">ELEGIR MOTO</button><button type="button">TALLER</button><button type="button">PILOTO</button></div>
+    <button id="garBack" class="x-btn" type="button">Volver</button>
+    <div class="gar-title"><h2>Garaje Nakamura</h2><small id="garHint"></small></div>
+    <div id="garTabs" class="gar-tabs"><button type="button">Motos</button><button type="button">Taller</button><button type="button">Piloto</button></div>
   </div>
   <div id="garOpt" class="gar-opt" hidden></div>
   <div class="gar-bottom">
-    <div id="bikeCards" class="bike-list"></div>
+    <div class="bk-rail">
+      <div id="bkPor" class="seg" role="group" aria-label="Ordenar las motos"><button type="button">Marca</button><button type="button">Tipo</button></div>
+      <div id="bkCats"></div>
+    </div>
     <div class="gar-detail">
-      <div id="gdName" class="gd-name">Ducati Monster 1100</div><small id="gdCred" style="display:block;color:#93a0b0;font:500 11px/1.3 system-ui,sans-serif"></small>
+      <div><div id="gdName" class="gd-name"></div><div id="gdMeta" class="gd-meta"></div></div>
+      <div class="gd-bars" id="gdBars">
+        <span>Potencia</span><i><u></u><s></s></i><b id="gdCv"></b>
+        <span>Par motor</span><i><u></u><s></s></i><b id="gdNm"></b>
+        <span>Punta</span><i><u></u><s></s></i><b id="gdTop"></b>
+        <span>Peso</span><i><u></u><s></s></i><b id="gdKg"></b>
+      </div>
+      <div id="gdCmp" class="gd-cmp"></div>
       <div class="gd-specs">
-        <div class="gd-spec"><span>Peso</span><b id="gdKg">185 kg</b></div>
-        <div class="gd-spec"><span>Par motor</span><b id="gdNm">68 Nm</b></div>
-        <div class="gd-spec"><span>Cilindros</span><b id="gdCyl">2</b></div>
-        <div class="gd-spec"><span>Línea roja</span><b id="gdRed">10 000 RPM</b></div>
+        <div><span>Cilindros</span><b id="gdCyl"></b></div><div><span>Corte</span><b id="gdRed"></b></div>
+        <div><span>Kg por CV</span><b id="gdRat"></b></div><div><span title="Régimen de potencia máxima">Pico a</span><b id="gdAt"></b></div>
       </div>
       <div class="gd-actions">
-        <button id="btnSelectBike" class="ui-btn red" type="button">SELECCIONADA</button>
-        <button id="btnRideBike" class="ui-btn" style="text-align:center" type="button">CONDUCIR</button>
+        <button id="btnSelectBike" class="ui-btn red" type="button">Seleccionar</button>
+        <button id="btnRideBike" class="ui-btn" type="button">Conducir</button>
+        <button id="btnTaller" class="ui-btn" type="button">Taller</button>
       </div>
+      <small id="gdCred"></small>
     </div>
+    <div id="bikeCards" class="bike-list"></div>
   </div>
 </div>
 
@@ -2810,50 +2823,50 @@ function hitTunArch3D(px,py,pz,rad){const list=tunRoofHash.get(Math.floor(px/20)
 // Fichas reales verificadas: MT-07 (68 Nm, ~212 km/h), MT-09 (93 Nm, ~238 km/h), Z900 (99 Nm, ~249 km/h), Superbike 1000 (~294 km/h), BMW S1000RR 2009 (112-114 Nm, 193 hp, ~301 km/h)
 const BIKES=[
 // Ducati Monster 1100: V2 a 90° de aire, 95 CV a 7500, 103 Nm a 6000; batalla 1470 mm
-  {n:'Ducati Monster 1100',sit:[.96,.25,.60],key:[0,.045,.6,.60],sk:{3:1},sim:'monster',model:'monster',cr:'Modelo 3D: charlyhayoz, modificado · CC BY 4.0',flame:[.19,.785,.86],fp:-.39,peg:[.235,.35,.25],pst:[.21,.32,.21],pk:.66,w:1,c:'#c4100f',cyl:2,kg:188,nm:103,red:9000,mode:'SPORT',cd:.90,cg:.68,ag:1.0,idle:1150,
+  {n:'Ducati Monster 1100',marca:'Ducati',tipo:'Naked',ano:2009,sit:[.96,.25,.60],key:[0,.045,.6,.60],sk:{3:1},sim:'monster',model:'monster',cr:'Modelo 3D: charlyhayoz, modificado · CC BY 4.0',flame:[.19,.785,.86],fp:-.39,peg:[.235,.35,.25],pst:[.21,.32,.21],pk:.66,w:1,c:'#c4100f',cyl:2,kg:188,nm:103,red:9000,mode:'SPORT',cd:.90,cg:.68,ag:1.0,idle:1150,
     gr:[2.466,1.764,1.35,1.091,.958,.848],prim:1.848,fd:2.60,tr:.310,L:1.47,H:.59,lean:.88,
     tq:[[1150,58],[2000,72],[3000,84],[4000,93],[5000,100],[6000,103],[7000,95],[7500,89],[8200,78],[9000,62]]},
-  {n:'MT-09 SP',sit:[.94,.27,.58],key:[.055,.055,.5,.68],sk:{6:1},sim:'mt09_sp',model:'mt09_sp',flame:[.22,.50,.84],peg:[.20,.40,.20],pk:.64,w:1,c:'#d2570f',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
+  {n:'MT-09 SP',marca:'Yamaha',tipo:'Naked',ano:2021,sit:[.94,.27,.58],key:[.055,.055,.5,.68],sk:{6:1},sim:'mt09_sp',model:'mt09_sp',flame:[.22,.50,.84],peg:[.20,.40,.20],pk:.64,w:1,c:'#d2570f',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
     // datos de Yamaha MT-09: primaria 79/47, final 45/16, batalla 1430 mm
     gr:[2.571,1.947,1.619,1.381,1.19,1.037],prim:1.681,fd:2.813,tr:.318,L:1.43,H:.60,lean:.89,
     tq:[[1300,52],[3000,74],[4000,80],[5000,85],[6000,90],[7000,93],[8000,90],[9000,87],[10000,83.6],[10500,78]]},
-  {n:'Kawasaki Z1000',sit:[.96,.27,.70],key:'z',sk:{3:1,g3:'1.-step(.87,vDL.z)*step(vDL.y,.77)'},sim:'z1000',model:'z1000',flame:[.20,.40,.74],peg:[.21,.40,.22],pk:.66,w:1,c:'#1b2740',cyl:4,kg:221,nm:111,red:11000,mode:'SPORT',cd:1.10,cg:.69,
+  {n:'Kawasaki Z1000',marca:'Kawasaki',tipo:'Hypernaked',ano:2014,sit:[.96,.27,.70],key:'z',sk:{3:1,g3:'1.-step(.87,vDL.z)*step(vDL.y,.77)'},sim:'z1000',model:'z1000',flame:[.20,.40,.74],peg:[.21,.40,.22],pk:.66,w:1,c:'#1b2740',cyl:4,kg:221,nm:111,red:11000,mode:'SPORT',cd:1.10,cg:.69,
     // Kawasaki Z1000 (2014): 1043 cc, 142 CV a 10000, 111 Nm a 7300; primaria 83/51, final 43/15, batalla 1435 mm
     gr:[2.6,1.95,1.6,1.389,1.238,1.107],prim:1.627,fd:2.867,tr:.318,L:1.435,H:.60,lean:.87,
     tq:[[1300,66],[2500,84],[4000,97],[5500,104],[7300,111],[8700,107],[10000,99.7],[11000,87]]},
-  {n:'Carenada 1000',sim:'b3',sit:[1.02,.29,.92],key:[0,.04,.55,.40],sk:{s:1},pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
-  {n:'RTW T1000RR',sit:[1.00,.31,1.04],key:'w',sk:{8:'smoothstep(.06,.18,p.b-p.r)'},mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1,sim:'s1000'},
+  {n:'Carenada 1000',marca:'Otras marcas',tipo:'Superdeportiva',sim:'b3',sit:[1.02,.29,.92],key:[0,.04,.55,.40],sk:{s:1},pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
+  {n:'RTW T1000RR',marca:'Otras marcas',tipo:'Superdeportiva',sit:[1.00,.31,1.04],key:'w',sk:{8:'smoothstep(.06,.18,p.b-p.r)'},mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1,sim:'s1000'},
   // Honda CRF1100L: trail alta y pesada; adv = postura erguida y menos inclinación
-  {n:'Africa Twin 1100',sit:[.97,.15,.34],key:[0,.035,.6,.62],sk:{10:1},sim:'africa_twin',model:'africa_twin',adv:1,flame:[.21,.80,.90],peg:[.235,.40,.08],pk:.67,w:1.06,c:'#c4141c',cyl:2,kg:231,nm:112,red:8200,mode:'TOUR',cd:1.05,cg:.76,
+  {n:'Africa Twin 1100',marca:'Honda',tipo:'Trail',ano:2020,sit:[.97,.15,.34],key:[0,.035,.6,.62],sk:{10:1},sim:'africa_twin',model:'africa_twin',adv:1,flame:[.21,.80,.90],peg:[.235,.40,.08],pk:.67,w:1.06,c:'#c4141c',cyl:2,kg:231,nm:112,red:8200,mode:'TOUR',cd:1.05,cg:.76,
     gr:[2.866,1.888,1.48,1.23,1.064,.972],prim:1.717,fd:2.625,tr:.335,L:1.575,H:.68,lean:.75,
     tq:[[1300,68],[2500,92],[4000,104],[5500,112],[6500,104],[7500,95.5],[8200,84]]},
   // Kawasaki Ninja H2: 998 cc con compresor; base de 2015 (batalla 1455 mm, 238 kg)
-  {n:'Kawasaki Ninja H2',sit:[.98,.31,1.06],key:'h',sk:{14:1},sim:'ninja_h2',dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
+  {n:'Kawasaki Ninja H2',marca:'Kawasaki',tipo:'Superdeportiva',ano:2015,sit:[.98,.31,1.06],key:'h',sk:{14:1},sim:'ninja_h2',dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
     gr:[3.188,2.526,2.045,1.727,1.524,1.348],prim:1.551,fd:2.03,tr:.326,L:1.455,H:.60,lean:.78,
     // afinada tipo H2R: más soplado arriba, relación final larga y punta de 400 km/h; a cambio, geometría estable que gira menos
     tq:[[1300,66],[2500,86],[4000,108],[6000,136],[7500,154],[9000,166],[10500,176],[11500,176],[12500,168],[14000,150]]},
   // Yamaha XJ6N: 600 cc, 78 CV a 10000, 59,7 Nm a 8500; primaria 86/44, final 46/16, batalla 1440 mm
-  {n:'Yamaha XJ6N',sit:[.93,.26,.56],key:'w',sk:{28:1,25:1,g5:'step(.69,vDL.y)',l0:'step(.29,length(vDL.yz-vec2(.297,-.733)))*step(abs(vDL.x),.108)*step(vDL.y,.625)'},sim:'xj6n',model:'xj6n',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.15,.25,.30],peg:[.21,.425,.255],pst:[.21,.38,.20],pk:.65,w:1,c:'#e9ebee',cyl:4,kg:205,nm:60,red:11500,mode:'STD',cd:.92,cg:.66,ag:.95,idle:1130,up:.94,
+  {n:'Yamaha XJ6N',marca:'Yamaha',tipo:'Naked',ano:2011,sit:[.93,.26,.56],key:'w',sk:{28:1,25:1,g5:'step(.69,vDL.y)',l0:'step(.29,length(vDL.yz-vec2(.297,-.733)))*step(abs(vDL.x),.108)*step(vDL.y,.625)'},sim:'xj6n',model:'xj6n',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.15,.25,.30],peg:[.21,.425,.255],pst:[.21,.38,.20],pk:.65,w:1,c:'#e9ebee',cyl:4,kg:205,nm:60,red:11500,mode:'STD',cd:.92,cg:.66,ag:.95,idle:1130,up:.94,
     gr:[2.846,1.947,1.556,1.333,1.19,1.083],prim:1.955,fd:2.875,tr:.312,L:1.44,H:.59,lean:.855,
     tq:[[1300,38],[3000,50],[4500,55],[6000,57],[7500,58.6],[8500,59.7],[10000,54.8],[11500,45]]},
   // KTM 450 EXC: enduro ligera; postura y animaciones de la Africa Twin (adv) y sonido de la Naked Roja (sim b0)
-  {n:'KTM 450 EXC',sit:[.99,.15,.34],key:[.026,.035,.6,.62],sk:{13:1,1:'step(.5,p.b)'},sim:'b0',cy:1,model:'ktm_450',adv:1,cr:'Modelo 3D: Motocross 3D, modificado · CC BY 4.0',flame:[.115,.93,.81],fp:-.55,peg:[.20,.41,.13],pk:.67,w:1,c:'#f26a00',cyl:2,kg:114,nm:48,red:10000,mode:'ENDURO',whip:1,cd:.95,cg:.70,ag:.72,
+  {n:'KTM 450 EXC',marca:'KTM',tipo:'Off-road',sit:[.99,.15,.34],key:[.026,.035,.6,.62],sk:{13:1,1:'step(.5,p.b)'},sim:'b0',cy:1,model:'ktm_450',adv:1,cr:'Modelo 3D: Motocross 3D, modificado · CC BY 4.0',flame:[.115,.93,.81],fp:-.55,peg:[.20,.41,.13],pk:.67,w:1,c:'#f26a00',cyl:2,kg:114,nm:48,red:10000,mode:'ENDURO',whip:1,cd:.95,cg:.70,ag:.72,
     gr:[2.571,1.882,1.474,1.182,.958,.808],prim:2.303,fd:3.846,tr:.336,L:1.482,H:.70,lean:.80,
     tq:[[1300,24],[3000,36],[5000,44],[7000,48],[8500,45],[9500,39],[10000,35]]},
   // MV Agusta Brutale 1000 Serie Oro: 998 cc, 208 CV a 13000, 116 Nm a 11000; batalla 1415 mm
-  {n:'MV Agusta Brutale 1000',sit:[.93,.28,.74],key:[0,.045,.6,.58],sk:{3:1},sim:'mv_brutale',model:'mv_brutale',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.17,.665,.665],fp:-.30,peg:[.235,.40,.30],pst:[.21,.36,.22],pk:.68,w:1,c:'#c4060d',cyl:4,kg:198,nm:116,red:13500,mode:'RACE',cd:.80,cg:.70,ag:1.04,idle:1400,
+  {n:'MV Agusta Brutale 1000',marca:'MV Agusta',tipo:'Hypernaked',ano:2019,sit:[.93,.28,.74],key:[0,.045,.6,.58],sk:{3:1},sim:'mv_brutale',model:'mv_brutale',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.17,.665,.665],fp:-.30,peg:[.235,.40,.30],pst:[.21,.36,.22],pk:.68,w:1,c:'#c4060d',cyl:4,kg:198,nm:116,red:13500,mode:'RACE',cd:.80,cg:.70,ag:1.04,idle:1400,
     gr:[2.6,2.063,1.762,1.545,1.381,1.25],prim:1.681,fd:2.60,tr:.316,L:1.415,H:.60,lean:.90,
     tq:[[1300,58],[2500,74],[4000,88],[6000,98],[8000,108],[9500,114],[11000,116.5],[12200,115],[13000,112.4],[13500,103]]},
   // KTM 1290 Super Duke R: V2 a 75° de 1301 cc, 180 CV a 9500, 140 Nm a 8000; batalla 1482 mm
-  {n:'KTM 1290 Super Duke',sit:[.94,.30,.58],key:[.030,.04,.6,.86],sk:{1:1},sim:'ktm_1290',model:'ktm_1290',cr:'Modelo 3D: Moon1376464, modificado · CC BY 4.0',flame:[.18,.475,.665],fp:-.52,peg:[.235,.36,.285],pst:[.21,.32,.21],pk:.66,w:1,c:'#ee6f15',cyl:2,kg:205,nm:140,red:10500,mode:'RACE',cd:.84,cg:.70,ag:1.02,idle:1300,
+  {n:'KTM 1290 Super Duke',marca:'KTM',tipo:'Hypernaked',ano:2014,sit:[.94,.30,.58],key:[.030,.04,.6,.86],sk:{1:1},sim:'ktm_1290',model:'ktm_1290',cr:'Modelo 3D: Moon1376464, modificado · CC BY 4.0',flame:[.18,.475,.665],fp:-.52,peg:[.235,.36,.285],pst:[.21,.32,.21],pk:.66,w:1,c:'#ee6f15',cyl:2,kg:205,nm:140,red:10500,mode:'RACE',cd:.84,cg:.70,ag:1.02,idle:1300,
     gr:[2.571,1.882,1.474,1.217,1.04,.889],prim:1.9,fd:2.235,tr:.316,L:1.482,H:.61,lean:.89,
     tq:[[1300,78],[2500,98],[3500,112],[4500,118],[5500,125],[6500,134],[8000,140],[9000,136],[9500,133],[10000,124],[10500,108]]},
   // Ninja ZX-6R: cuatro en línea de 636 cc, 130 CV a 13500, 70,8 Nm a 11000; batalla 1400 mm
-  {n:'Kawasaki Ninja ZX-6R',sit:[.93,.30,1.02],key:[.305,.05,.6,.60],sk:{0:'step(.25,p.r)*step(p.g,.12)'},sim:'zx6r',model:'zx6r',fair:1,cr:'Modelo 3D: valvetin, modificado · CC BY 4.0',flame:[.215,.475,.80],fp:-.42,peg:[.225,.395,.24],pst:[.205,.36,.17],pk:.70,w:1,c:'#46c81e',cyl:4,kg:196,nm:71,red:16000,mode:'TRACK',cd:.60,cg:.66,ag:1.10,idle:1400,
+  {n:'Kawasaki Ninja ZX-6R',marca:'Kawasaki',tipo:'Superdeportiva',ano:2019,sit:[.93,.30,1.02],key:[.305,.05,.6,.60],sk:{0:'step(.25,p.r)*step(p.g,.12)'},sim:'zx6r',model:'zx6r',fair:1,cr:'Modelo 3D: valvetin, modificado · CC BY 4.0',flame:[.215,.475,.80],fp:-.42,peg:[.225,.395,.24],pst:[.205,.36,.17],pk:.70,w:1,c:'#46c81e',cyl:4,kg:196,nm:71,red:16000,mode:'TRACK',cd:.60,cg:.66,ag:1.10,idle:1400,
     gr:[2.846,2.2,1.85,1.6,1.421,1.3],prim:1.9,fd:2.867,tr:.3055,L:1.40,H:.60,lean:.94,
     tq:[[1400,34],[3000,46],[5000,55],[7000,61],[9000,67],[11000,70.8],[12500,69.5],[13500,67.6],[14500,62],[15500,54],[16000,46]]},
   // Ducati XDiavel S: V2 DVT de 1262 cc, 156 CV a 9500, 129 Nm a 5000; batalla 1615 mm, 30° de lanzamiento
-  {n:'Ducati XDiavel S',sit:[.90,.30,.40],key:[0,.045,.6,.60],dc:'#1b1c20',sk:{0:'step(.25,p.r)*step(abs(p.r-p.b),.05)*step(abs(p.r-p.g),.05)'},sim:'xdiavel',model:'xdiavel',cr:'Modelo 3D: amogusstrikesback2, modificado · CC BY 4.0',flame:[.225,.39,.46],fp:-.14,peg:[.25,.31,.02],pst:[.21,.32,.24],pk:.66,w:1,c:'#1b1c20',cyl:2,kg:247,nm:129,red:10200,mode:'SPORT',cd:.95,cg:.58,ag:.86,idle:1100,
+  {n:'Ducati XDiavel S',marca:'Ducati',tipo:'Cruiser',ano:2016,sit:[.90,.30,.40],key:[0,.045,.6,.60],dc:'#1b1c20',sk:{0:'step(.25,p.r)*step(abs(p.r-p.b),.05)*step(abs(p.r-p.g),.05)'},sim:'xdiavel',model:'xdiavel',cr:'Modelo 3D: amogusstrikesback2, modificado · CC BY 4.0',flame:[.225,.39,.46],fp:-.14,peg:[.25,.31,.02],pst:[.21,.32,.24],pk:.66,w:1,c:'#1b1c20',cyl:2,kg:247,nm:129,red:10200,mode:'SPORT',cd:.95,cg:.58,ag:.86,idle:1100,
     gr:[2.467,1.765,1.35,1.091,.958,.88],prim:1.84,fd:2.857,tr:.325,L:1.615,H:.54,lean:.76,
     tq:[[1100,82],[2100,106],[3000,115],[4000,124],[5000,129],[6000,127],[7000,124],[8000,121],[9000,119],[9500,116],[10200,98]]}
 ];
@@ -4571,25 +4584,16 @@ const closeGarage=(rideNow)=>{
   syncHudVis();updateCameraFov();
 };
 function updateGarageUI(){
-  const cont=$('bikeCards');if(!cont||!window._dwlReady)return;
-  if(!cont.children.length){
-    BIKES.forEach((b,i)=>{
-      const card=document.createElement('button');card.type='button';card.className='bike-card';
-      card.innerHTML=`<div class="bc-top"><span class="bc-swatch" style="background:${b.c}"></span><span class="bc-name">${b.n}</span><span class="bc-badge" data-badge="${i}" hidden>ACTIVA</span></div><div class="bc-stats"><span>${b.kg} kg</span><span>${b.nm} Nm</span><span>${b.cy||b.cyl} cil</span></div>`;
-      card.onclick=()=>{previewIdx=i;if(bikeIdx!==i){setBike(i);$('sel').value=String(i)}updateGarageUI()};
-      cont.appendChild(card);
-    });
-  }
-  const b=BIKES[previewIdx];
-  [...cont.children].forEach((el,i)=>{el.classList.toggle('sel',i===previewIdx);const bg=el.querySelector('[data-badge]');if(bg)bg.hidden=i!==selectedBikeIdx});
-  $('gdName').textContent=b.n;$('gdCred').textContent=b.cr||'';
-  $('gdKg').textContent=b.kg+' kg';
-  $('gdNm').textContent=b.nm+' Nm';
-  $('gdCyl').textContent=b.cyl;
-  $('gdRed').textContent=b.red.toLocaleString('es-ES')+' RPM';
-  const isSel=previewIdx===selectedBikeIdx;
-  $('btnSelectBike').textContent=isSel?'SELECCIONADA':'SELECCIONAR';
-  $('btnSelectBike').disabled=isSel;garUI();
+  const cont=$('bikeCards');if(!cont||!window._dwlReady)return;bkLista();
+  const b=BIKES[previewIdx],mia=BIKES[selectedBikeIdx],k=BKI(b),km0=BKI(mia),isSel=previewIdx===selectedBikeIdx,num=n=>n.toLocaleString('es-ES');
+  cont.querySelectorAll('.bike-card').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('sel',i===previewIdx);el.classList.toggle('mia',i===selectedBikeIdx);el.setAttribute('aria-pressed',i===previewIdx)});
+  $('gdName').textContent=b.n;$('gdCred').textContent=b.cr||'';$('gdMeta').innerHTML=[bkMarca(b)==='Otras marcas'?'Sin marca real':bkMarca(b),bkTipo(b),b.ano||''].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+  $('gdCv').textContent=k.cv+' CV';$('gdNm').textContent=b.nm+' Nm';$('gdTop').textContent=k.top+' km/h';$('gdKg').textContent=b.kg+' kg';
+  $('gdCyl').textContent=b.cy||b.cyl;$('gdRed').textContent=num(b.red)+' rpm';$('gdRat').textContent=(b.kg/k.cv).toFixed(2).replace('.',',');$('gdAt').textContent=num(k.at)+' rpm';
+  const V=(q,z)=>[z.cv,q.nm,z.top,q.kg],mx=V({nm:Math.max(...BIKES.map(q=>q.nm)),kg:Math.max(...BIKES.map(q=>q.kg))},{cv:Math.max(...BIKES.map(q=>BKI(q).cv)),top:Math.max(...BIKES.map(q=>BKI(q).top))}),A=V(b,k),B=V(mia,km0);
+  $('gdBars').querySelectorAll('i').forEach((e,i)=>{e.children[0].style.transform='scaleX('+A[i]/mx[i]+')';e.children[1].style.left=B[i]/mx[i]*100+'%';e.children[1].hidden=isSel});
+  $('gdCmp').textContent='Tu moto actual: '+mia.n;$('gdCmp').hidden=isSel;
+  $('btnSelectBike').textContent=isSel?'Seleccionada':'Seleccionar';$('btnSelectBike').disabled=isSel;garUI();
 }
 let selectedBikeIdx=0,styTab=0;
 const STY_COL=['#f2f3f5','#15171b','#6d757e','#c4141c','#ff5a00','#f6c500','#7bc600','#0f7a3a','#00a7a0','#1c7ff2','#1b2f7d','#7a34c9','#ff5fa8'];
@@ -4639,7 +4643,7 @@ function garView(now){const N=innerWidth<=700,P=GPTS[styTab]||[],s=P[garSel];gar
   gYaw=((gYaw-garT.yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI+garT.yaw;garT.go=now?0:1;if(now){gYaw=garT.yaw;gPitch=garT.pitch;gDist=garT.d;garT.snap=true}}
 function garCam(d){if(garT.go){const k=1-Math.exp(-7*Math.min(d||.016,.05));gYaw+=(garT.yaw-gYaw)*k;gPitch+=(garT.pitch-gPitch)*k;gDist+=(garT.d-gDist)*k;if(Math.abs(garT.yaw-gYaw)+Math.abs(garT.d-gDist)<.004)garT.go=0}
   const c=styTab===2?V(rider.position.x,rider.position.y+.02,rider.position.z):V(root.position.x,root.position.y+.58,root.position.z);if(styTab===2)c.y=ground(c.x,c.z)+.92;
-  if(garT.s&&spotPos(garT.s,_gp))c.lerp(_gp,styTab===2?.85:.72);const N=innerWidth<=700,rx=Math.cos(gYaw),rz=-Math.sin(gYaw),off=N?0:garT.s?.20*gDist:0;c.x+=rx*off;c.z+=rz*off;if(N&&garT.s)c.y-=.22*gDist;
+  if(garT.s&&spotPos(garT.s,_gp))c.lerp(_gp,styTab===2?.85:.72);const N=innerWidth<=700,rx=Math.cos(gYaw),rz=-Math.sin(gYaw),off=N?0:garT.s?.20*gDist:0;c.x+=rx*off;c.z+=rz*off;if(N&&garT.s)c.y-=.22*gDist;else if(!styTab)c.y-=(N?.15:.075)*gDist;
   if(garT.snap){garT.X=c.x;garT.Y=c.y;garT.Z=c.z;garT.snap=false}const k=1-Math.exp(-8*Math.min(d||.016,.05));garT.X+=(c.x-garT.X)*k;garT.Y+=(c.y-garT.Y)*k;garT.Z+=(c.z-garT.Z)*k;
   C.position.set(garT.X+Math.sin(gYaw)*Math.cos(gPitch)*gDist,Math.max(root.position.y+.22,garT.Y+Math.sin(gPitch)*gDist),garT.Z+Math.cos(gYaw)*Math.cos(gPitch)*gDist);C.lookAt(garT.X,garT.Y,garT.Z);C.updateMatrixWorld(true);
   const P=GPTS[styTab];if(!P)return;const sx=[],mid=innerWidth/2;P.forEach((s,i)=>{const b=_spN[i];if(!b)return;const q=spotPos(s,_gp);if(!q){b.style.opacity=0;b.style.pointerEvents='none';return}
@@ -4682,6 +4686,7 @@ $('pauseBikes').onclick=()=>openGarage(false);
 $('pauseSettings').onclick=()=>openSettings(false);
 $('pauseMenu').onclick=openMenu;
 $('garBack').onclick=()=>closeGarage(false);
+$('btnTaller').onclick=()=>$('garTabs').children[1].click();
 $('btnSelectBike').onclick=()=>{selectedBikeIdx=previewIdx;pick(selectedBikeIdx);$('sel').value=String(selectedBikeIdx);updateGarageUI()};
 $('btnRideBike').onclick=()=>{selectedBikeIdx=previewIdx;pick(selectedBikeIdx);$('sel').value=String(selectedBikeIdx);closeGarage(true)};
 $('setClose').onclick=closeSettings;
@@ -5766,6 +5771,22 @@ const NAV=(()=>{const caja=()=>['recordsPanel','exitOverlay','onlinePanel','trav
   return{ve,pad(g,hit){const t=performance.now(),ax=g.axes[0]||0,ay=g.axes[1]||0,dn=i=>g.buttons[i]&&g.buttons[i].value>.5,d=dn(12)||ay<-.6?[0,-1]:dn(13)||ay>.6?[0,1]:dn(14)||ax<-.6?[-1,0]:dn(15)||ax>.6?[1,0]:null,k=d?d.join():'';
       if(d&&(k!==was||t>rep)){rep=t+(k!==was?380:120);const a=document.activeElement;if(d[0]&&a&&a.type==='range'){d[0]>0?a.stepUp(Math.max(1,(a.max-a.min)/a.step/20|0)):a.stepDown(Math.max(1,(a.max-a.min)/a.step/20|0));a.dispatchEvent(new Event('input'))}else ve(...d)}was=k;
       if(hit(0)){const b=caja(),a=document.activeElement;if(b&&b.contains(a)&&a!==b)a.click();else if(menuOpen&&!$('menuOverlay').hidden)startGame()}if(hit(1)&&!(menuOpen&&!$('menuOverlay').hidden))onkeydown({key:'Escape',preventDefault(){}})}}})();
+// --- motos: por marca o por tipo, con la otra clasificación como subcategoría ---
+const BKT=[['Naked','Naked'],['Hypernaked','Hypernaked'],['Superdeportiva','Superdeportivas'],['Trail','Trail y aventura'],['Off-road','Off-road'],['Cruiser','Cruiser']],bkMarca=b=>b.marca||'Otras marcas',bkTipo=b=>b.tipo||'Naked',BKF={por:0,a:'',b:''},MINI_N=13;// MINI_N: motos que trae motos_mini.webp; las que falten salen con su color
+function bkCuenta(L,k){const m=new Map(),o=BKT.map(q=>q[0]);L.forEach(b=>{const v=k?bkTipo(b):bkMarca(b);m.set(v,(m.get(v)||0)+1)});return[...m].sort((p,q)=>k?(o.indexOf(p[0])+99)%99-(o.indexOf(q[0])+99)%99:(p[0]==='Otras marcas')-(q[0]==='Otras marcas')||p[0].localeCompare(q[0]))}
+const bkNom=(k,v)=>k?(BKT.find(q=>q[0]===v)||[0,v])[1]:v,bkDe=(b,k)=>k?bkTipo(b):bkMarca(b);
+function bkLista(){const F=BKF,cont=$('bikeCards'),key=[F.por,F.a,F.b].join('|');if(cont.dataset.k===key)return;cont.dataset.k=key;
+  [...$('bkPor').children].forEach((e,i)=>{e.classList.toggle('on',i===F.por);e.setAttribute('aria-pressed',i===F.por);e.onclick=()=>{F.por=i;F.a=F.b='';updateGarageUI()}});
+  const box=$('bkCats');box.innerHTML='';const fila=(t,n,on,sub,f)=>{const e=document.createElement('button');e.type='button';e.className='bk-cat'+(sub?' sub':'')+(on?' on':'');e.innerHTML='<span></span><i></i>';e.firstChild.textContent=t;e.lastChild.textContent=n;e.setAttribute('aria-pressed',on);e.onclick=()=>{f();const L=bkSel();if(!L.includes(previewIdx))bkVer(L[0]);updateGarageUI();[...box.children].find(q=>q.firstChild.textContent===t)?.focus({focusVisible:document.activeElement&&false})};box.appendChild(e)};
+  fila('Todas',BIKES.length,!F.a,0,()=>{F.a=F.b=''});
+  bkCuenta(BIKES,F.por).forEach(([v,n])=>{fila(bkNom(F.por,v),n,F.a===v&&!F.b,0,()=>{F.a=v;F.b=''});if(F.a===v){const S=bkCuenta(BIKES.filter(b=>bkDe(b,F.por)===v),1-F.por);if(S.length>1)S.forEach(([w,m])=>fila(bkNom(1-F.por,w),m,F.b===w,1,()=>{F.b=F.b===w?'':w}))}});
+  // los modelos, agrupados: con todo a la vista por la categoría elegida; dentro de una, por su subcategoría
+  cont.innerHTML='';const g=F.a?1-F.por:F.por,L=bkSel();bkCuenta(L.map(i=>BIKES[i]),g).forEach(([v])=>{const G=document.createElement('div');G.className='bk-grp';G.innerHTML='<h4></h4><div></div>';G.firstChild.textContent=bkNom(g,v);
+    L.filter(i=>bkDe(BIKES[i],g)===v).forEach(i=>{const b=BIKES[i],e=document.createElement('button');e.type='button';e.className='bike-card';e.dataset.i=i;e.innerHTML='<span class="bk-ph"></span><b></b><small></small>';const h=e.firstChild;if(i<MINI_N)h.style.cssText='--i:'+i+';--n:'+MINI_N;else{h.classList.add('no');h.style.setProperty('--c',b.c)}
+      e.children[1].textContent=b.n.replace(new RegExp('^'+bkMarca(b)+' '),'');e.children[2].textContent=BKI(b).cv+' CV, '+b.kg+' kg';e.title=b.n;e.onclick=()=>{bkVer(i);updateGarageUI()};e.ondblclick=()=>$('btnSelectBike').click();G.lastChild.appendChild(e)});cont.appendChild(G)});
+  const s=cont.querySelector('[data-i="'+previewIdx+'"]');if(s)cont.scrollLeft=s.offsetLeft-cont.offsetLeft-40}
+const bkSel=()=>BIKES.map((_,i)=>i).filter(i=>(!BKF.a||bkDe(BIKES[i],BKF.por)===BKF.a)&&(!BKF.b||bkDe(BIKES[i],1-BKF.por)===BKF.b)),bkVer=i=>{previewIdx=i;if(bikeIdx!==i){setBike(i);$('sel').value=String(i)}};
+$('bikeCards').addEventListener('wheel',e=>{if(e.deltaY&&!e.shiftKey){$('bikeCards').scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 try{syncSettingsUI();}catch(e){console.error('syncSettingsUI:',e);}
 try{quality();}catch(e){console.error('quality:',e);}
 try{label();}catch(e){console.error('label:',e);}

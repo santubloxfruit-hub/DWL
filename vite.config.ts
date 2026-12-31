@@ -63,7 +63,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           navigateFallback: null,
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,mp3,bin}'],
+          globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,webp,mp3,bin}'],
           // Grabación de 25 MB que ya no usa el juego. Puede seguir en copias antiguas del
           // proyecto (AI Studio) y, si entra en la precarga, rompe la compilación.
           globIgnores: ['**/freesound_community-*.mp3'],
