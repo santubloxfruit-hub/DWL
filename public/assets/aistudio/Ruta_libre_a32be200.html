@@ -426,7 +426,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   </nav>
   <footer class="menu-bar">
     <h3 id="msName"></h3><dl id="msSpec"></dl>
-    <div class="menu-id"><p class="menu-ver">Versión 1.13.1 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 16 motocicletas y salas online</p></div>
+    <div class="menu-id"><p class="menu-ver">Versión 1.13.2 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 16 motocicletas y salas online</p></div>
   </footer>
 </div>
 <!-- TELETRANSPORTE -->
@@ -1002,6 +1002,8 @@ const ugAt=(x,z)=>{const X=x-CITY.x,Z=z-CITY.z,a=Math.abs(X);
   if(a>160||Z<78.5||Z>240)return null;if(Z<89.5)return CITY.y-ugDepth(a);if(a<=80&&Z<=145)return UG.y1;if(X>=-78&&X<=-66&&Z<195&&Z>145)return UG.y1-(Z-145)*.1;return a<=78&&Z>=195?UG.y2:null};
 const ugOpen=(x,z)=>{const X=x-CITY.x,Z=z-CITY.z;return(Math.abs(Z-84)<5.5&&Math.abs(Math.abs(X)-126)<34)||(Math.abs(X)<6.5&&Z>-170&&Z<-100)};
 const ugCeil=(x,z)=>{const X=x-CITY.x,Z=z-CITY.z;return ugAt(x,z)===null||ugOpen(x,z)?1e9:(Z>195||X>78)?UG.y2+4.2:CITY.y-1.05};
+// la calzada no se dibuja sobre las bocas abiertas de los subniveles: ahí manda la rampa
+const X9=(v,i,k=0)=>v[i*3+k],ugCut=(x0,z0,x1,z1)=>{if(Math.abs(x0-CITY.x)>CITY.r||Math.abs(z0-CITY.z)>CITY.r)return false;for(let i=0;i<=8;i++)if(ugOpen(x0+(x1-x0)*i/8,z0+(z1-z0)*i/8))return true;return false};
 const setLV=(y,x,z)=>LV=y<CITY.y-1.2&&ugAt(x,z)!==null?1:0;
 const blockIn=c=>{for(const [a,b] of CITY.blocks)if(c>a&&c<b)return Math.min(c-a,b-c);return 0};
 const cityGround=(x,z,lv)=>{const u=ugAt(x,z);if(u!==null&&(lv||ugOpen(x,z)))return u;return CITY.y+.03+.12*clamp(Math.min(blockIn(x-CITY.x),blockIn(z-CITY.z))/.35,0,1)};
@@ -1122,7 +1124,7 @@ const TRAILS=[
   // Pista extrema solo rocas (trial / rock-crawling): bloques, escalones y pasos estrechos sin barro
   ['CAÑÓN DE ROCAS',[[-1360,-520],[-1460,-710],[-1340,-890],[-1500,-1060],[-1720,-970],[-1860,-1110],[-1720,-1290],[-1580,-1370],[-1450,-1470],[-1240,-1560]],'r'],
   // Pista extrema combinada: jardines de rocas alternados con barrizales muy profundos y troncos
-  ['QUEBRADA EXTREMA',[[-1540,-10],[-1710,40],[-1940,10],[-2140,110],[-2130,235],[-1980,210],[-1840,220],[-1660,190],[-1550,280],[-1390,370]],'x'],
+  ['QUEBRADA EXTREMA',[[-1540,-14],[-1580,-30],[-1645,-27],[-1715,22],[-1940,10],[-2140,110],[-2130,235],[-1980,210],[-1840,220],[-1660,190],[-1550,280],[-1390,370]],'x'],
   // Circuito de cross ampliado (~2,1 km): mesetas grandes, dobles, dubbies y peraltes altos
   ['CIRCUITO DE CROSS',[[-650,-38],[-560,-30],[-470,-28],[-375,-30],[-305,-58],[-300,-128],[-358,-168],[-448,-164],[-498,-202],[-452,-256],[-348,-268],[-296,-322],[-318,-398],[-398,-432],[-498,-428],[-596,-410],[-672,-352],[-678,-270],[-616,-222],[-562,-176],[-638,-132],[-692,-88]],'c'],
   // Acceso directo desde Ruta 2 hacia la recta sur del Cross (sin escalón ni hundimiento)
@@ -1609,7 +1611,7 @@ lines.forEach((a,id)=>{
   sub.forEach((p,i)=>{const L0=sd6(i,-hw),R0=sd6(i,hw),n=i&&rough?id===PISTA?2:4:1,pL=i?sd6(i-1,-hw):L0,pR=i?sd6(i-1,hw):R0,dl=i?Math.hypot(p.x-sub[i-1].x,p.z-sub[i-1].z):0;
     for(let k=1;k<=n;k++){const t=k/n,ax=pL.x+(L0.x-pL.x)*t,ay=pL.y+(L0.y-pL.y)*t,az=pL.z+(L0.z-pL.z)*t,bx=pR.x+(R0.x-pR.x)*t,by=pR.y+(R0.y-pR.y)*t,bz=pR.z+(R0.z-pR.z)*t,f0=a.rf[sIdx+i-(i?1:0)],fr=f0+(a.rf[sIdx+i]-f0)*t;
       CO.forEach(o=>{const u=(o+hw)/(hw*2),X=ax+(bx-ax)*u,Z=az+(bz-az)*u;v.push(X,ay+(by-ay)*u+.032+(rough&&Math.abs(o)<hw?roadBump(X,Z,id)*fr:0),Z);uv.push(u,(sl+dl*t)/RREP[kd])});
-      const m=v.length/3/nc-1;if(m)for(let c=0;c<nc-1;c++){const q=m*nc+c,w=q-nc;ix.push(w,w+1,q,w+1,q+1,q)}}sl+=dl});
+      const m=v.length/3/nc-1;if(m&&!ugCut(v[(m*nc-nc)*3],v[(m*nc-nc)*3+2],X9(v,m*nc+nc-1),X9(v,m*nc+nc-1,2)))for(let c=0;c<nc-1;c++){const q=m*nc+c,w=q-nc;ix.push(w,w+1,q,w+1,q+1,q)}}sl+=dl});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const rm=mesh(g,RMAT[kd]);rm.receiveShadow=true;
   // faldones laterales de grava/berma (interrumpidos limpiamente en las bocas de los cruces!)
   const shIn=id===CLIFF?hw-.08:5.88,shOut=id===CLIFF?hw+.55:8.35;
@@ -1625,7 +1627,7 @@ lines.forEach((a,id)=>{
     sub.forEach((p,i)=>{
       const inner=side(sub,i,sd*shIn),outer=side(sub,i,sd*shOut);
       const mo=side(sub,i,sd*(hw+1.4)),mp=side(sub,i,sd*(hw+.3)),nearMouth=!!apronAt(mo.x,mo.z)||!!apronAt(mp.x,mp.z)||junctions.some(j=>!j.ap&&(j.host===id&&Math.hypot(inner.x-j.x,inner.z-j.z)<10.8||j.id===id&&(j.end?i>=sub.length-2:i<2)));
-      if(nearMouth){flushSh();return}
+      if(nearMouth||i&&ugCut(side(sub,i-1,sd*shIn).x,side(sub,i-1,sd*shIn).z,inner.x,inner.z)){flushSh();return}
       const oy=Math.min(inner.y-.42,land(outer.x,outer.z)-.14);
       const n=sv.length/3;
       sv.push(inner.x,inner.y+.010,inner.z,outer.x,oy,outer.z);
@@ -2148,7 +2150,7 @@ const pierMat=std('#74797e',.06,.88,{map:concMap,normalMap:concNorm,normalScale:
 {const ca=lines[CLIFF];railRun[0]=railRun[1]=null;
   ca.forEach((p,i)=>{if(i<2||i>ca.length-3)return;const d1=ca[Math.min(ca.length-1,i+1)].clone().sub(ca[Math.max(0,i-1)]),h=Math.atan2(d1.x,d1.z);
     [-2.22,2.22].forEach((o,si)=>{const q=side(ca,i,o),nx=side(ca,i+1,o),dx=nx.x-q.x,dy=nx.y-q.y,dz=nx.z-q.z,hl=Math.hypot(dx,dz);
-      const isCafSide=o<0&&(driveGap(q)||driveGap(nx)||cliffCafeGap(q.x,q.z));
+      const isCafSide=o>0&&(driveGap(q)||driveGap(nx)||cliffCafeGap(q.x,q.z));
       let solid=false;
       if(!isCafSide&&nearJunction(q.x,q.z).d>17&&nearJunction(nx.x,nx.z).d>17&&!apronAt(q.x,q.z)&&!apronAt(nx.x,nx.z)&&near(q.x,q.z).d>1.95&&near(nx.x,nx.z).d>1.95){
         solid=true;
@@ -2509,14 +2511,16 @@ const inside=[[arx,arz,brx,brz],[brx,brz,blx,blz],[blx,blz,alx,alz],[alx,alz,arx
 if(inside){const pDist=(x1,z1,x2,z2)=>{const ex=x2-x1,ez=z2-z1,l=Math.hypot(ex,ez)||1;return Math.abs((px-x1)*ez-(pz-z1)*ex)/l},dL=pDist(alx,alz,blx,blz),dR=pDist(arx,arz,brx,brz),sd=dL<=dR?1:-1,[nx,nz]=smoothN(c,u,sd);return{t:0,nx,nz,pen:Math.min(dL,dR),c}}
 if(!c.hasPrev){const ex=px-c.ax,ez=pz-c.az,n=Math.hypot(ex,ez);if(n<R)return{t:0,nx:n?ex/n:c.nx,nz:n?ez/n:c.nz,pen:R-n,c}}
 if(!c.hasNext){const ex=px-c.bx,ez=pz-c.bz,n=Math.hypot(ex,ez);if(n<R)return{t:0,nx:n?ex/n:c.nx,nz:n?ez/n:c.nz,pen:R-n,c}}return null}
-function hit(x,z,rad){let best=null;for(const c of cols.get(Math.floor(x/20)+','+Math.floor(z/20))||[]){if((c.lv||0)!==LV)continue;if(c.chained){const r=hitChain(x,z,rad,c);if(r&&(!best||r.pen>best.pen))best=r;continue}const dx=c.bx-c.ax,dz=c.bz-c.az,t=clamp(((x-c.ax)*dx+(z-c.az)*dz)/(dx*dx+dz*dz||1),0,1),ex=x-c.ax-dx*t,ez=z-c.az-dz*t,n=Math.hypot(ex,ez),pen=c.r+rad-n;if(pen>0&&(!best||pen>best.pen))best={nx:n?ex/n:1,nz:n?ez/n:0,pen,c}}return best}
+// altura de quien choca (null = a ras de suelo): el guardarraíl solo para lo que toca la barra, se puede saltar por encima o pasar por debajo de un viaducto
+let COLY=null;const overRail=c=>COLY!==null&&c.kind==='rail'&&(COLY>Math.min(c.ay,c.by)+.06||COLY<Math.min(c.ay,c.by)-2.6),atY=(y,f)=>{const o=COLY;COLY=y;const r=f();COLY=o;return r};
+function hit(x,z,rad){let best=null;for(const c of cols.get(Math.floor(x/20)+','+Math.floor(z/20))||[]){if((c.lv||0)!==LV||overRail(c))continue;if(c.chained){const r=hitChain(x,z,rad,c);if(r&&(!best||r.pen>best.pen))best=r;continue}const dx=c.bx-c.ax,dz=c.bz-c.az,t=clamp(((x-c.ax)*dx+(z-c.az)*dz)/(dx*dx+dz*dz||1),0,1),ex=x-c.ax-dx*t,ez=z-c.az-dz*t,n=Math.hypot(ex,ez),pen=c.r+rad-n;if(pen>0&&(!best||pen>best.pen))best={nx:n?ex/n:1,nz:n?ez/n:0,pen,c}}return best}
 function sweepObj(px,pz,dx,dz,rad,c){const R=c.r+rad,a=dx*dx+dz*dz;
 if(c.chained){const ov=hitChain(px,pz,rad,c);if(ov)return ov;if(a<1e-12)return null;let best=null;
 for(const sd of [1,-1]){const [x1,z1,x2,z2]=chainVerts(c,sd,R),ex=x2-x1,ez=z2-z1;let enx=-ez,enz=ex;if(enx*c.nx*sd+enz*c.nz*sd<0){enx=-enx;enz=-enz}if(dx*enx+dz*enz>=-1e-9)continue;const den=dx*ez-dz*ex;if(Math.abs(den)<1e-12)continue;const t=((x1-px)*ez-(z1-pz)*ex)/den,u=((x1-px)*dz-(z1-pz)*dx)/den;if(t>=0&&t<=1&&u>=-1e-6&&u<=1+1e-6&&(!best||t<best.t)){const [nx,nz]=smoothN(c,u,sd);best={t,nx,nz,pen:0,c}}}
 const endPt=(qx,qz)=>{const mx=px-qx,mz=pz-qz,b=2*(mx*dx+mz*dz);if(b>=0)return;const cc=mx*mx+mz*mz-R*R,disc=b*b-4*a*cc;if(disc<0)return;const t=(-b-Math.sqrt(disc))/(2*a);if(t>=0&&t<=1&&(!best||t<best.t)){const cx=px+dx*t-qx,cz=pz+dz*t-qz,ln=Math.hypot(cx,cz)||1;best={t,nx:cx/ln,nz:cz/ln,pen:0,c}}};
 if(!c.hasPrev)endPt(c.ax,c.az);if(!c.hasNext)endPt(c.bx,c.bz);return best}
 const sx=c.bx-c.ax,sz=c.bz-c.az,s2=sx*sx+sz*sz,u0=s2>1e-9?clamp(((px-c.ax)*sx+(pz-c.az)*sz)/s2,0,1):0,ex0=px-c.ax-sx*u0,ez0=pz-c.az-sz*u0,d0=Math.hypot(ex0,ez0);if(d0<R){const nx=d0>1e-6?ex0/d0:(Math.hypot(dx,dz)>1e-6?-dx/Math.hypot(dx,dz):1),nz=d0>1e-6?ez0/d0:(Math.hypot(dx,dz)>1e-6?-dz/Math.hypot(dx,dz):0);return{t:0,nx,nz,pen:R-d0,c}}let best=null;if(a<1e-12)return null;const pt=(qx,qz)=>{const mx=px-qx,mz=pz-qz,b=2*(mx*dx+mz*dz);if(b>=0)return;const cc=mx*mx+mz*mz-R*R,disc=b*b-4*a*cc;if(disc<0)return;const t=(-b-Math.sqrt(disc))/(2*a);if(t>=0&&t<=1&&(!best||t<best.t)){const cx=px+dx*t-qx,cz=pz+dz*t-qz,ln=Math.hypot(cx,cz)||1;best={t,nx:cx/ln,nz:cz/ln,pen:0,c}}};pt(c.ax,c.az);if(s2>1e-9){pt(c.bx,c.bz);const sl=Math.sqrt(s2),unx=-sz/sl,unz=sx/sl;for(const sd of [-1,1]){const ox=unx*sd,oz=unz*sd,den=dx*ox+dz*oz;if(den<-1e-9){const p1x=c.ax+ox*R,p1z=c.az+oz*R,t=((p1x-px)*ox+(p1z-pz)*oz)/den;if(t>=0&&t<=1&&(!best||t<best.t)){const u=((px+dx*t-p1x)*sx+(pz+dz*t-p1z)*sz)/s2;if(u>=0&&u<=1)best={t,nx:ox,nz:oz,pen:0,c}}}}}return best}
-function sweepCircle(px,pz,dx,dz,rad){const pad=rad+1.8,i0=Math.floor((Math.min(px,px+dx)-pad)/20),i1=Math.floor((Math.max(px,px+dx)+pad)/20),j0=Math.floor((Math.min(pz,pz+dz)-pad)/20),j1=Math.floor((Math.max(pz,pz+dz)+pad)/20),seen=new Set();let best=null;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const l=cols.get(i+','+j);if(!l)continue;for(const c of l){if((c.lv||0)!==LV||seen.has(c))continue;seen.add(c);const r=sweepObj(px,pz,dx,dz,rad,c);if(r&&(!best||r.t<best.t||(r.t===0&&best.t===0&&r.pen>best.pen)))best=r}}return best}
+function sweepCircle(px,pz,dx,dz,rad){const pad=rad+1.8,i0=Math.floor((Math.min(px,px+dx)-pad)/20),i1=Math.floor((Math.max(px,px+dx)+pad)/20),j0=Math.floor((Math.min(pz,pz+dz)-pad)/20),j1=Math.floor((Math.max(pz,pz+dz)+pad)/20),seen=new Set();let best=null;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const l=cols.get(i+','+j);if(!l)continue;for(const c of l){if((c.lv||0)!==LV||overRail(c)||seen.has(c))continue;seen.add(c);const r=sweepObj(px,pz,dx,dz,rad,c);if(r&&(!best||r.t<best.t||(r.t===0&&best.t===0&&r.pen>best.pen)))best=r}}return best}
 function sweepBike(bx,bz,dx,dz,bh){const fx=-Math.sin(bh),fz=-Math.cos(bh);let best=null;const B=BDIM[bikeIdx];for(const o of [B[0]-.22,0,.22-B[1]]){const r=sweepCircle(bx+fx*o,bz+fz*o,dx,dz,.22);if(r&&(!best||r.t<best.t||(r.t===0&&best.t===0&&r.pen>best.pen)))best={...r,o}}return best}
 function addChain(raw,r,kind){if(raw.length<2)return;const pts=[];for(const q of raw)if(!pts.length||Math.hypot(q.x-pts[pts.length-1].x,q.z-pts[pts.length-1].z)>.25)pts.push(q);const n=pts.length-1;if(n<1)return;
 const segN=[];for(let i=0;i<n;i++){const dx=pts[i+1].x-pts[i].x,dz=pts[i+1].z-pts[i].z,l=Math.hypot(dx,dz)||1;segN.push({x:-dz/l,z:dx/l})}
@@ -2631,8 +2635,8 @@ pine.concat(oak,extraPine).forEach(t=>addCol(t[0],t[2],t[0],t[2],.3*t[4],t[1],t[
    box(ce,-92,92,Y-.95,top,78,90);box(ce,-81,81,Y-.95,top,90,146);box(ce,-78.6,-65.4,Y-.95,top,146,195);box(ce,-78.6,78.6,y2+4.3,y2+4.6,195,240.6);
    // --- NUEVO: Túnel subterráneo Norte-Sur (−1) que conecta Avenida Norte con el túnel urbano y parking ---
    for(let r=-170;r<78.5;r+=4){const a=Y-ugDepthN(r),b=Y-ugDepthN(r+4),l=Math.hypot(4,b-a);
-     fl.quad([[X(-6.5),a,Z(r)],[X(6.5),a,Z(r)],[X(6.5),b,Z(r+4)],[X(-6.5),b,Z(r+4)]],0,4/l,-(b-a)/l,[[0,r/4],[3.25,r/4],[3.25,r/4+1],[0,r/4+1]]);
-     if(((r+200)%8)===0)ln.quad([[X(-.1),a+.02,Z(r)],[X(.1),a+.02,Z(r)],[X(.1),a+(b-a)*.65+.02,Z(r+2.6)],[X(-.1),a+(b-a)*.65+.02,Z(r+2.6)]],0,1,0)}
+     fl.quad([[X(-6.5),b,Z(r+4)],[X(6.5),b,Z(r+4)],[X(6.5),a,Z(r)],[X(-6.5),a,Z(r)]],0,4/l,-(b-a)/l,[[0,r/4+1],[3.25,r/4+1],[3.25,r/4],[0,r/4]]);
+     if(((r+200)%8)===0)ln.quad([[X(-.1),a+(b-a)*.65+.02,Z(r+2.6)],[X(.1),a+(b-a)*.65+.02,Z(r+2.6)],[X(.1),a+.02,Z(r)],[X(-.1),a+.02,Z(r)]],0,1,0)}
    [-6.8,6.8].forEach(ox=>{box(wl,ox-.3,ox+.3,y1-.4,Y+.95,-170,-100);colS(ox,-170,ox,-100,.3);colU(ox,-170,ox,-100,.3);
      box(wl,ox-.3,ox+.3,y1-.4,top,-100,78.5);colU(ox,-100,ox,78.5,.3)});
    box(wl,-7.1,7.1,Y-1.1,Y+.95,-100.3,-99.7);colS(-7,-100,7,-100,.3);
@@ -4160,7 +4164,7 @@ S.add(poolLightA,poolLightB);
 body.add(bikeHL,bikeHL.target,bikeTL);
 // reflectores luminosos laterales (ojos de gato) a lo largo de todas las carreteras (1 solo InstancedMesh!)
 {
-  const reflPts=[];lines.forEach((a,id)=>{if(id===PISTA)return;const ro=id===CLIFF?[-1.88,1.88]:[-6.08,6.08],st=id===CLIFF?4:3;a.forEach((p,i)=>{if(i%st===0&&i>1&&i<a.length-2){ro.forEach(o=>{const q=side(a,i,o);reflPts.push([q.x,q.y+.11,q.z,o>0?1:0])})}})});
+  const reflPts=[];lines.forEach((a,id)=>{if(id===PISTA)return;const ro=id===CLIFF?[-1.88,1.88]:[-6.08,6.08],st=id===CLIFF?4:3;a.forEach((p,i)=>{if(i%st===0&&i>1&&i<a.length-2){ro.forEach(o=>{const q=side(a,i,o);if(ugOpen(q.x,q.z)&&inCity(q.x,q.z))return;reflPts.push([q.x,q.y+.11,q.z,o>0?1:0])})}})});
   const rg=new T.BoxGeometry(.16,.07,.24),rmW=new T.MeshBasicMaterial({color:new T.Color(1.4,1.65,2.0),fog:true});
   window.rimW=rmW;const rim=new T.InstancedMesh(rg,rmW,reflPts.length),colA=new T.Color(1.5,1.35,.7),colB=new T.Color(1.4,1.65,2.0);
   reflPts.forEach((pt,i)=>{dm.position.set(pt[0],pt[1],pt[2]);dm.rotation.set(0,0,0);dm.scale.setScalar(1);dm.updateMatrix();rim.setMatrixAt(i,dm.matrix);rim.setColorAt(i,pt[3]?colB:colA)});
@@ -4302,7 +4306,7 @@ function bikeRBStep(rb,d){
   const angDrag=Math.exp((rb.contacts>0?-1.25:-.32)*d);rb.angVel.multiplyScalar(angDrag);
   // integración lineal con CCD para evitar atravesar árboles, rocas, guardarraíles y túnel
   const dx=rb.vel.x*d,dz=rb.vel.z*d;let nx=rb.pos.x+dx,nz=rb.pos.z+dz;
-  const sw=sweepCircle(rb.pos.x,rb.pos.z,dx,dz,.44);
+  const sw=atY(rb.pos.y-.35,()=>sweepCircle(rb.pos.x,rb.pos.z,dx,dz,.44));
   if(sw){
     const cx=sw.pen>0?rb.pos.x+sw.nx*(sw.pen+.006):rb.pos.x+dx*sw.t+sw.nx*.006;
     const cz=sw.pen>0?rb.pos.z+sw.nz*(sw.pen+.006):rb.pos.z+dz*sw.t+sw.nz*.006;
@@ -4330,7 +4334,7 @@ function bikeRBStep(rb,d){
       const rf=hitTunArch3D(_v2.x,_v2.y,_v2.z,pt.r);
       if(rf){_v3.set(rf.nx,rf.ny,rf.nz);if(solveBikeContact(rb,_v1,_v3,rf.pen,.24,.32,false))touched++}
       // obstáculos sólidos / guardarraíles / paredes del túnel
-      const ob=hit(_v2.x,_v2.z,pt.r);
+      const ob=atY(_v2.y-pt.r,()=>hit(_v2.x,_v2.z,pt.r));
       if(ob){_v3.set(ob.nx,0,ob.nz);if(solveBikeContact(rb,_v1,_v3,ob.pen,.26,.34,false))touched++}
     }
   }
@@ -4439,7 +4443,7 @@ function dollStep(D,d,gr,col){
     // colisiones continuas de cada partícula
     for(let idx=0;idx<D.P.length;idx++){
       const q=D.P[idx],ddx=q.p[0]-q.o[0],ddy=q.p[1]-q.o[1],ddz=q.p[2]-q.o[2];
-      const w=col&&(Math.hypot(ddx,ddz)>.1?sweepCircle(q.o[0],q.o[2],ddx,ddz,q.r):col(q.p[0],q.p[2],q.r));
+      const w=col&&atY(q.p[1]-q.r,()=>Math.hypot(ddx,ddz)>.1?sweepCircle(q.o[0],q.o[2],ddx,ddz,q.r):col(q.p[0],q.p[2],q.r));
       if(w){
         if(w.pen>0){q.p[0]+=w.nx*w.pen;q.p[2]+=w.nz*w.pen}else{q.p[0]=q.o[0]+ddx*w.t+w.nx*.005;q.p[2]=q.o[2]+ddz*w.t+w.nz*.005}
         const vn=Math.min(0,ddx*w.nx+ddz*w.nz),e=vn<-.015?q.rest:.05;
@@ -5609,7 +5613,7 @@ if(wh>.08){wheelAir=true;
 sw.rotation.y=clamp(sw.rotation.y+swV*ds,-.6,.6);if(revWalk>.15)h+=-turn*.75*d;
 const oldX=x,oldZ=z,fx=-Math.sin(h),fz=-Math.cos(h);if(hitPeers(d,fx*v+shX,fz*v+shZ)==='fall'||hitCars(d,fx*v+shX,fz*v+shZ)==='fall')return;{const q=Math.exp(-4.5*d);shX*=q;shZ*=q;if(Math.abs(shX)+Math.abs(shZ)<.02)shX=shZ=0}
 let bvx=fx*v+shX,bvz=fz*v+shZ,rem=1,impCrashed=false,hitAny=false;
-for(let it=0;it<3&&rem>1e-3;it++){const dx=bvx*d*rem,dz=bvz*d*rem,c=sweepBike(x,z,dx,dz,h);if(!c){x+=dx;z+=dz;break}
+for(let it=0;it<3&&rem>1e-3;it++){const dx=bvx*d*rem,dz=bvz*d*rem,c=atY(root.position.y,()=>sweepBike(x,z,dx,dz,h));if(!c){x+=dx;z+=dz;break}
 hitAny=true;if(c.pen>0){x+=c.nx*(c.pen+.004);z+=c.nz*(c.pen+.004)}else{x+=dx*c.t+c.nx*.004;z+=dz*c.t+c.nz*.004}
 const vn=-(bvx*c.nx+bvz*c.nz);if(vn<=0){rem*=1-c.t;if(c.pen>0)break;continue}
 const v0=Math.hypot(bvx,bvz),tx=-c.nz,tz=c.nx,vt=bvx*tx+bvz*tz,ang=Math.atan2(Math.abs(vt),vn)*180/PI,sideS=Math.sign(fx*c.nz-fz*c.nx)||1;
@@ -7002,7 +7006,7 @@ const TRAF=(()=>{
   const stops=lines.map(()=>[]),dep=junctions.map(()=>[]),E=[];
   junctions.forEach((j,n)=>{stops[j.id].push([j.end?cum[j.id][cum[j.id].length-1]:0,n]);const a=lines[j.host],r=nearestOnArr(j,a),i=Math.max(0,r.i-1);stops[j.host].push([cum[j.host][i]+Math.hypot(r.x-a[i].x,r.z-a[i].z),n])});
   stops.forEach((l,id)=>{if(id===PISTA||id===ACC||id===CLIFF)return;l.sort((a,b)=>a[0]-b[0]);const L=cum[id][cum[id].length-1],n=l.length;for(let i=0;i<(id?n-1:n);i++){const a=l[i],b=l[(i+1)%n],s1=b[0]+(i===n-1?L:0),len=s1-a[0];if(len<1)continue;
-    const f={id,s0:a[0],s1,dir:1,from:a[1],to:b[1],len,use:0},g={id,s0:a[0],s1,dir:-1,from:b[1],to:a[1],len,use:0};if(id!==11){E.push(f);dep[f.from].push(f)}if(id!==12){E.push(g);dep[g.from].push(g)}}});
+    const f={id,s0:a[0],s1,dir:1,from:a[1],to:b[1],len,use:0},g={id,s0:a[0],s1,dir:-1,from:b[1],to:a[1],len,use:0};if(id===9&&[.2,.5,.8].some(u=>{const q=at(id,a[0]+len*u);return inCity(q[0],q[1])}))continue;if(id!==11){E.push(f);dep[f.from].push(f)}if(id!==12){E.push(g);dep[g.from].push(g)}}});
   const next=e=>dep[e.to].filter(g=>!(g.id===e.id&&g.s0===e.s0)&&(g.id!==e.id||g.dir===e.dir));
   const close=e=>{const D=new Map([[e,0]]),P=new Map(),Q=[e],done=new Set();while(Q.length){let k=0;for(let i=1;i<Q.length;i++)if(D.get(Q[i])<D.get(Q[k]))k=i;const c=Q.splice(k,1)[0];if(c===e&&done.has('x')){const r=[];let q=P.get(e);while(q!==e){r.unshift(q);q=P.get(q)}return[e,...r]}if(c!==e){if(done.has(c))continue;done.add(c)}else done.add('x');
       for(const g of next(c)){if(g===e?0:done.has(g))continue;const w=D.get(c)+g.len*(1+g.use*2.2)*(.7+rn()*.6);if(g===e){if(!P.has(e)||w<D._e){D._e=w;P.set(e,c);D.set(e,w);if(!Q.includes(e))Q.push(e)}}else if(!D.has(g)||w<D.get(g)){D.set(g,w);P.set(g,c);Q.push(g)}}}return null};
