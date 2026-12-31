@@ -80,7 +80,7 @@ En pantallas táctiles los botones aparecen solos.
 
 ## Novedades 1.5.5
 
-- **KTM 450 EXC:** en el aire, A y D cruzan la cola hacia ese lado (whip); al soltar vuelve sola. Si aterrizas muy cruzado, te caes.
+- **KTM 450 EXC:** en el aire, A cruza la cola a la derecha y D a la izquierda, poco a poco (whip); al soltar vuelve sola. Si aterrizas muy cruzado, te caes.
 
 ## Novedades 1.5.4
 

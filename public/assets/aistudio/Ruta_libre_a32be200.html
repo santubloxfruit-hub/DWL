@@ -339,7 +339,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.5.5 · 31 dic 2026</p>
+    <p class="menu-ver">Versión 1.5.6 · 31 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -5180,9 +5180,9 @@ if(wh>0||lift>0){
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
   if(wh>capW){wh=capW;if(wv>0)wv*=-.12}
 }
-// whip (solo motos con spec.whip): en el aire A y D no inclinan, cruzan la cola hacia ese lado; al soltar vuelve a su sitio
+// whip (solo motos con spec.whip): en el aire A y D no inclinan, cruzan la cola poco a poco: A a la derecha, D a la izquierda; al soltar vuelve a su sitio
 const turnIn=clamp((K.a?1:0)-(K.d?1:0)+(I.turn||0),-1,1),whipOn=!!spec.whip&&airborne,turn=whipOn?0:turnIn;
-if(whipOn||whY||whV){const q=whipOn&&turnIn,D=Math.min(d,.03);whV+=((q?-turnIn*1.05-whY:-whY)*(q?46:whipOn?70:150)-whV*(q?11:whipOn?15:24))*D;whY+=whV*D;if(!whipOn&&Math.abs(whY)<.004&&Math.abs(whV)<.05)whY=whV=0}
+if(whipOn||whY||whV){const q=whipOn&&turnIn,D=Math.min(d,.03);whV+=((q?turnIn*1.05-whY:-whY)*(q?15:whipOn?60:150)-whV*(q?7.6:whipOn?15:24))*D;whY+=whV*D;if(!whipOn&&Math.abs(whY)<.004&&Math.abs(whV)<.05)whY=whV=0}
 // manejo ágil, ligero y realista: entra con rapidez y soltura, y se endereza suave sin dar latigazos
 const sr=turn?(turn*inp>=0?2.95:3.60):1.85;
 inp+=clamp(turn-inp,-sr*d,sr*d);
