@@ -303,7 +303,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   </nav>
   <footer class="menu-bar">
     <h3 id="msName"></h3><dl id="msSpec"></dl>
-    <div class="menu-id"><p class="menu-ver">Versión 1.10.1 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 13 motocicletas y salas online</p></div>
+    <div class="menu-id"><p class="menu-ver">Versión 1.10.2 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 13 motocicletas y salas online</p></div>
   </footer>
 </div>
 <!-- TELETRANSPORTE -->
@@ -5961,8 +5961,8 @@ const NAV=(()=>{const caja=()=>['recordsPanel','exitOverlay','onlinePanel','trav
     const q=a.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;let s=1e9,to=null;for(const e of L){if(e===a)continue;const r=e.getBoundingClientRect(),u=dx?(dx>0?r.left-q.right:q.left-r.right):(dy>0?r.top-q.bottom:q.top-r.bottom);if(u<-2)continue;const w=dx?Math.max(0,Math.max(r.top-q.bottom,q.top-r.bottom)+q.height/2)+Math.abs(r.top+r.height/2-Y)*.4:Math.max(0,Math.max(r.left-q.right,q.left-r.right))+Math.abs(Math.max(r.left,Math.min(X,r.right))-X)*.4,c=u+w*2.2;if(c<s){s=c;to=e}}
     if(to){to.focus({focusVisible:true});to.scrollIntoView({block:'nearest',inline:'nearest'})}return true}
   addEventListener('keydown',e=>{if(!(paused||menuOpen||garageOpen)||e.ctrlKey||e.altKey)return;const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],a=document.activeElement;if(!k||a&&a.type==='range'&&k[0]||a&&a.type==='text'&&k[0])return;if(ve(...k))e.preventDefault()});
-  return{ve,pad(g,hit){const t=performance.now(),ax=g.axes[0]||0,ay=g.axes[1]||0,dn=i=>g.buttons[i]&&g.buttons[i].value>.5,d=dn(12)||ay<-.6?[0,-1]:dn(13)||ay>.6?[0,1]:dn(14)||ax<-.6?[-1,0]:dn(15)||ax>.6?[1,0]:null,k=d?d.join():'';
-      if(d&&(k!==was||t>rep)){rep=t+(k!==was?380:120);const a=document.activeElement;if(d[0]&&a&&a.type==='range'){d[0]>0?a.stepUp(Math.max(1,(a.max-a.min)/a.step/20|0)):a.stepDown(Math.max(1,(a.max-a.min)/a.step/20|0));a.dispatchEvent(new Event('input'))}else ve(...d)}was=k;
+  return{ve,pad(g,hit){const t=performance.now(),ax=g.axes[0]||0,ay=g.axes[1]||0,dn=i=>g.buttons[i]&&g.buttons[i].value>.5,U=was?.4:.6/* la palanca suelta más tarde de lo que entra: así no cuenta dos veces */,d=dn(12)||ay<-U?[0,-1]:dn(13)||ay>U?[0,1]:dn(14)||ax<-U?[-1,0]:dn(15)||ax>U?[1,0]:null,k=d?d.join():'';
+      if(d&&(k!==was||t>rep)){rep=t+(k!==was?600:150);const a=document.activeElement;if(d[0]&&a&&a.type==='range'){d[0]>0?a.stepUp(Math.max(1,(a.max-a.min)/a.step/20|0)):a.stepDown(Math.max(1,(a.max-a.min)/a.step/20|0));a.dispatchEvent(new Event('input'))}else ve(...d)}was=k;
       if(hit(0)){const b=caja(),a=document.activeElement;if(b&&b.contains(a)&&a!==b)a.click();else if(menuOpen&&!$('menuOverlay').hidden)startGame()}if(hit(1)&&!(menuOpen&&!$('menuOverlay').hidden))onkeydown({key:'Escape',preventDefault(){}})}}})();
 // --- motos: por marca o por tipo, con la otra clasificación como subcategoría ---
 const BKT=[['Naked','Naked'],['Hypernaked','Hypernaked'],['Superdeportiva','Superdeportivas'],['Trail','Trail y aventura'],['Off-road','Off-road'],['Cruiser','Cruiser']],bkMarca=b=>b.marca||'Otras marcas',bkTipo=b=>b.tipo||'Naked',BKF={por:0,a:'',b:''},MINI_N=13;// MINI_N: motos que trae motos_mini.webp; las que falten salen con su color
