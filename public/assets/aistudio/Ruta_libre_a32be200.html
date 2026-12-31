@@ -426,7 +426,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   </nav>
   <footer class="menu-bar">
     <h3 id="msName"></h3><dl id="msSpec"></dl>
-    <div class="menu-id"><p class="menu-ver">Versión 1.13.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 16 motocicletas y salas online</p></div>
+    <div class="menu-id"><p class="menu-ver">Versión 1.13.1 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 16 motocicletas y salas online</p></div>
   </footer>
 </div>
 <!-- TELETRANSPORTE -->
@@ -3334,7 +3334,7 @@ const BIKES=[
     gr:[2.833,1.875,1.412,1.143,.957,.818],prim:3.227,fd:3.563,tr:.323,L:1.385,H:.66,lean:.80,
     tq:[[1300,6.5],[3000,8.5],[4800,10],[6000,13],[7000,16],[7800,16.5],[8600,15],[9500,11.5],[10500,8]]},
   // Yamaha YZF-R3: bicilíndrico en paralelo de 321 cc a 180°, 42 CV a 10750 y 29,6 Nm a 9000; batalla 1380 mm
-  {n:'Yamaha YZF-R3',marca:'Yamaha',tipo:'Superdeportiva',ano:2017,sit:[.92,.29,.86],key:[.654,.05,.6,.36],sk:{10:1},sim:'r3',model:'yamaha_r3',fair:1,cr:'Modelo 3D: e-restrepo1114, modificado · CC BY 4.0',flame:[.206,.449,.735],fp:-.25,peg:[.215,.325,.275],pk:.68,w:1,c:'#1650e0',cyl:2,kg:169,nm:29.6,red:12500,mode:'STD',cd:.52,cg:.64,ag:1.04,idle:1300,
+  {n:'Yamaha YZF-R3',marca:'Yamaha',tipo:'Superdeportiva',ano:2017,sit:[.92,.29,.86],key:[.654,.05,.6,.36],sk:{10:1},sim:'r3',model:'yamaha_r3',fair:1,cr:'Modelo 3D: e-restrepo1114, modificado · CC BY 4.0',flame:[.206,.449,.735],fp:-.25,peg:[.215,.325,.275],pk:.68,w:1,c:'#1650e0',cyl:2,kg:169,nm:29.6,red:12500,pica:1.6,mode:'STD',cd:.52,cg:.64,ag:1.04,idle:1300,
     gr:[2.5,1.824,1.348,1.087,.92,.8],prim:3.043,fd:3.071,tr:.313,L:1.38,H:.58,lean:.90,
     tq:[[1300,15],[3000,21],[5000,25],[7000,28],[9000,29.6],[10000,28.8],[10750,27.4],[12000,22],[12500,18]]},
   // Husqvarna FS 450: supermoto de 449,9 cc, 63 CV a 9500 y 50 Nm; ruedas de 17 lisas, 110 kg con líquidos; batalla 1459 mm
@@ -5540,10 +5540,12 @@ if(wh>0||lift>0){
   const capW=back?0.94:natCap;
   // amortiguación suave cerca del punto de equilibrio (evita golpes/teletransportes al piso)
   const balBrake=back&&wh>.72?Math.max(0,(wh-.72)*14):0;
-  wv+=(lift*(back?2.25:1.10)-wv*(back?4.2:7.4)-fb*5.2-rb*3.6-balBrake)*d;
+  // al soltar el caballito la rueda cae por su peso, cada vez más rápido, y no salta al límite de abajo
+  const cae=!back&&wh>capW+.004,wh0=wh;
+  wv+=(cae?-(3.4+3*(1-Math.min(1,wh))-Math.max(0,thr-.2)*1.6)-wv*1.7-fb*5.2-rb*3.6:lift*(back?2.25:1.10)-wv*(back?4.2:7.4)-fb*5.2-rb*3.6-balBrake)*d;
   wh+=wv*d;
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
-  if(wh>capW){wh=capW;if(wv>0)wv*=-.12}
+  if(wh>capW){wh=cae?Math.min(wh,wh0):capW;if(wv>0)wv*=-.12}
 }
 // whip (solo motos con spec.whip): en el aire A y D no inclinan, cruzan la cola poco a poco: A a la derecha, D a la izquierda; al soltar vuelve a su sitio
 const turnIn=clamp((K.a?1:0)-(K.d?1:0)+(I.turn||0),-1,1),whipOn=!!spec.whip&&airborne,turn=whipOn?0:turnIn;
