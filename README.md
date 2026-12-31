@@ -78,6 +78,14 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.5.2
+
+- **Tráfico:** los coches adelantan a los lentos solo si el carril contrario está libre, y pitan (con ráfagas) si te metes en su carril.
+- **Esfuerzo:** tras unos segundos a más de 150 km/h se oye la respiración del piloto y un pitido de oídos tapados; se pasa al aflojar.
+- **Escape:** tarda unos 15 s a fondo en empezar a ponerse naranja y unos 30 s en apagarse parado.
+- **Cámara del casco:** gran angular mirando abajo; se ven depósito, manos y manillar.
+- **Ciudad:** el reflejo de los charcos es de baja calidad y solo se dibuja si hay alguno a la vista.
+
 ## Rendimiento
 
 - **Portátiles con dos gráficas (Intel + NVIDIA/AMD):** la aplicación de Windows pide la gráfica potente. En el navegador lo decide Windows: Configuración → Pantalla → Gráficos → tu navegador → Alto rendimiento. En Ajustes del juego se ve la gráfica en uso.
