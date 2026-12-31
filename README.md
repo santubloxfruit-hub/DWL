@@ -77,3 +77,9 @@ En pantallas táctiles los botones aparecen solos.
 - `src/`: página contenedora e instalación como app.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
+
+## Rendimiento
+
+- **Portátiles con dos gráficas (Intel + NVIDIA/AMD):** la aplicación de Windows pide la gráfica potente. En el navegador lo decide Windows: Configuración → Pantalla → Gráficos → tu navegador → Alto rendimiento. En Ajustes del juego se ve la gráfica en uso.
+- **Barro:** de lejos es una imagen plana; el relieve 3D y las huellas se crean al llegar a la tierra y se liberan al alejarse.
+- Las gráficas modestas empiezan sin multimuestreo (el suavizado FXAA sigue activo) y suben solas si van sobradas.

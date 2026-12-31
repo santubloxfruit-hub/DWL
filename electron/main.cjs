@@ -22,6 +22,8 @@ const MIME = {
   '.mp3': 'audio/mpeg',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
+  '.bin': 'application/octet-stream',
+  '.webmanifest': 'application/manifest+json',
 };
 
 // Puerto fijo: localStorage (nombre, ajustes, progreso) depende del origen, y con un puerto
@@ -34,6 +36,9 @@ let win;
 // Ensure smooth WebGL / 3D acceleration on Windows laptops and desktops
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('enable-webgl');
+// Portátiles con dos gráficas (Intel + NVIDIA/AMD): sin esto Windows abre la app en la integrada
+app.commandLine.appendSwitch('force_high_performance_gpu');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
 
 function startStaticServer() {
   return new Promise((resolve, reject) => {
