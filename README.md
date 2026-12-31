@@ -78,6 +78,10 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.7.0
+
+- **Moto nueva:** Kawasaki Ninja ZX-6R, con física, postura, escapes y voz de cuatro en línea ajustada a grabaciones reales. Modelo 3D de [valvetin](https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa), modificado (CC BY 4.0).
+
 ## Novedades 1.6.1
 
 - **KTM 1290 Super Duke:** aristas y metales suavizados, asiento de cuero con costuras y texturas PBR (relieve, brillo y metal) en motor, escape, carbono, plásticos, radiador, discos y neumáticos.
