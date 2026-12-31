@@ -81,7 +81,7 @@ En pantallas táctiles los botones aparecen solos.
 ## Novedades 1.11.0
 
 - Moto nueva: Yamaha DT 125 (dos tiempos, 14 en total), con física, postura, sonido propio, tres escapes y whip.
-- Hayabusa, GSX-R 600, YZF-R3, YZ450F, FS 450 y Twister 300 salen en el menú como «En preparación» y no se pueden escoger.
+- Hayabusa, GSX-R 600, YZF-R3, YZ450F, FS 450 y Twister 300 salen en el menú como «En preparación»: se ven y se giran, pero no se pueden escoger todavía.
 
 ## Novedades 1.10.1
 
