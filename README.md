@@ -78,6 +78,11 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.10.1
+
+- Ciclo del día nuevo: 20 minutos de día, 11 de atardecer, 3 de amanecer y menos de 6 de noche.
+- Atardecer con sol bajo y cálido, y opción «Siempre al atardecer» en Ajustes, Mundo.
+
 ## Novedades 1.10.0
 
 - Banco de potencia en el taller: la moto va sobre un rodillo y la gráfica sale del mismo par que usa la física.
