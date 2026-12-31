@@ -5503,7 +5503,7 @@ let bf=fb*m*G*1.5*LFS.bb()*LFS.br(),br=rb*m*G*1.5*(1-LFS.bb())*LFS.br();const lo
 // neumáticos con gran agarre lateral y control de tracción progresivo
 const lim=mu*m*G*Math.sqrt(Math.max(.52,1-(lat/(mu*G*1.32))**2)),over=F/lim,wetSlip=pud>.4&&over>1&&!airborne&&v>1,spin=n0.d>=6.5&&over>1.02||wetSlip||wSlip>.2;F=clamp(F,-mu*m*G,lim)*(wetSlip?.86:1)*(1-.62*wSlip);if(hv&&v<4&&gasM>.66)F*=1-hv*(spec.adv?.55:.80)*clamp((gasM-.66)/.2,0,1)*(1-v/4);if(spec.vmax&&F>0)F*=clamp((spec.vmax-v)*.6,0,1);if(airborne)F=bf=br=0;
 // anti-wheelie realista: permite una leve flotación delantera (~3°–6.5°) al acelerar fuerte sin levantarse demasiado
-if(!back){if(wh>.052)F*=clamp(1-(wh-.052)*5.8,.56,1);}else if(wh>.26)F*=clamp(1-(wh-.26)*2.4,.2,1);
+if(!back&&wh>.052)F*=clamp(1-(wh-.052)*5.8,.56,1);
 const rhoF=Math.hypot(fb*m*G*1.05/(mu*Math.max(Nf,1)),lat/(mu*G));
 if(v>7&&Math.abs(lean)>.42&&fb>.38&&rhoF>1.36)washT+=(rhoF-1.26)*d;else washT=Math.max(0,washT-d*1.1);
 if(washT>0)camShake=Math.max(camShake,Math.min(.04,washT*.7));
@@ -5537,18 +5537,29 @@ if(wantRev){
 // power-wheelie leve y realista (~3°–6.5° según relación par/peso) + caballito manual con Espacio
 const netF=F-drag;
 const pica=spec.pica&&!airborne&&v>1.2&&n0.d<20?spec.pica*thr*([1,.85,.6,.3][gear-1]||0):0;// motos ligeras que se pican: el tirón de gas y embrague levanta la rueda en marchas cortas
-const pLift=netF/m*H+pica-G*(cg*Math.cos(wh)-H*Math.sin(wh))*(back?1:0.985);
+const wheelieTop=spec.vmax||spec.red*TR*PI/(Math.max(totG(6),.01)*30),speedRatio=clamp(v/Math.max(wheelieTop,18),0,1.15),pitchInertia=clamp((spec.kg/195)*((spec.L||1.45)/1.45)**2*(1+speedRatio*.18),.62,1.72),aeroPitch=G*speedRatio*speedRatio*(spec.fair?.045:spec.adv?.025:.03);\nconst pLift=netF/m*H+pica-G*(cg*Math.cos(wh)-H*Math.sin(wh))*(back?1:0.985)-aeroPitch;
 const lift=back?pLift:(n0.d<6.5&&Math.abs(lean)<.38?pLift:Math.min(pLift,-.5));
 if(wh>0||lift>0){
   const natCap=pica>0?.20*(gear===1?1:.6):clamp((spec.nm/spec.kg-.32)*.26+.055,.052,.115);
-  const capW=back?0.94:natCap;
-  // amortiguación suave cerca del punto de equilibrio (evita golpes/teletransportes al piso)
-  const balBrake=back&&wh>.72?Math.max(0,(wh-.72)*14):0;
-  // al soltar el caballito la rueda cae por su peso, cada vez más rápido, y no salta al límite de abajo
-  const cae=!back&&wh>capW+.004,wh0=wh;
-  wv+=(cae?-(3.4+3*(1-Math.min(1,wh))-Math.max(0,thr-.2)*1.6)-wv*1.7-fb*5.2-rb*3.6:lift*(back?2.25:1.10)-wv*(back?4.2:7.4)-fb*5.2-rb*3.6-balBrake)*d;
+  const capW=back?1.46:natCap;
+  // Sin estabilizador artificial: la inclinación manual responde al par del motor y a la gravedad.
+  const cae=!back&&wh>capW+.004,wh0=wh,pitchDamp=back?1.75+speedRatio*.75:7.4;
+  wv+=(cae?-(3.4+3*(1-Math.min(1,wh))-Math.max(0,thr-.2)*1.6)-wv*1.7-fb*5.2-rb*3.6:lift*(back?2.25:1.10)/pitchInertia-wv*pitchDamp-fb*5.2-rb*3.6)*d;
   wh+=wv*d;
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
+  if(back){
+    // El límite de vuelco depende del centro de gravedad, altura, masa, batalla y velocidad punta real de esta moto.
+    const balanceAngle=Math.atan2(cg,Math.max(H,.32)),loopAngle=clamp(balanceAngle+.31+speedRatio*.045+(pitchInertia-1)*.035,1.05,1.36);
+    if(wh>loopAngle&&wv>.10){
+      // El piloto sale hacia atrás respecto a la moto y la moto continúa rotando sobre el eje trasero.
+      const backKick=clamp(v*.12+wv*.26,1.2,3.8);
+      startFall(d,{vx:-Math.sin(h)*v,vz:-Math.cos(h)*v,bvy:clamp(1.2+v*.025,1.2,2.6),
+        rvx:-Math.sin(h)*v+Math.sin(h)*backKick,rvz:-Math.cos(h)*v+Math.cos(h)*backKick,
+        rvy:clamp(2.4+v*.035+wv*.28,2.4,5.5),spin:0,leanV:0,pitchV:Math.max(2.2,wv),
+        rSpin:[Math.cos(h)*1.4,1.8,-Math.sin(h)*1.4],shake:.28});
+      return;
+    }
+  }
   if(wh>capW){wh=cae?Math.min(wh,wh0):capW;if(wv>0)wv*=-.12}
 }
 // whip (solo motos con spec.whip): en el aire A y D no inclinan, cruzan la cola poco a poco: A a la derecha, D a la izquierda; al soltar vuelve a su sitio
