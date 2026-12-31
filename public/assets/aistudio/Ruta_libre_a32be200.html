@@ -5547,7 +5547,7 @@ const naturalLift=n0.d<6.5&&Math.abs(lean)<.38?pLift:Math.min(pLift,-.5);
 const lift=naturalLift+(pLift-naturalLift)*whReq;
 if(wh>0||lift>0){
   const natCap=pica>0?.20*(gear===1?1:.6):clamp((spec.nm/spec.kg-.32)*.26+.055,.052,.115);
-  const capW=natCap+(1.46-natCap)*whReq;
+  const capW=natCap+(1.60-natCap)*whReq;
   // La solicitud de caballito entra y sale con rampa; el chasis no recibe un golpe instantáneo.
   const cae=whReq<.12&&wh>capW+.004,wh0=wh,pitchDamp=7.4-3.6*whReq;
   const pitchAccel=cae?-(3.4+3*(1-Math.min(1,wh))-Math.max(0,thr-.2)*1.6)-wv*1.7-fb*5.2-rb*3.6:lift*(1.10+1.15*whReq)/pitchInertia-wv*pitchDamp-fb*5.2-rb*3.6;
@@ -5556,7 +5556,8 @@ if(wh>0||lift>0){
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
   if(back&&whReq>.12){
     // El límite de vuelco depende del centro de gravedad, altura, masa, batalla y velocidad punta real de esta moto.
-    const balanceAngle=Math.atan2(cg,Math.max(H,.32)),loopAngle=clamp(balanceAngle+.31+speedRatio*.045+(pitchInertia-1)*.035,1.05,1.36);
+    // El vuelco se retrasa hasta que la parte trasera pueda llegar a apoyar.
+    const loopAngle=clamp(1.56+speedRatio*.015+(pitchInertia-1)*.01,1.54,1.59);
     if(wh>loopAngle&&wv>.10){
       // El piloto sale hacia atrás respecto a la moto y la moto continúa rotando sobre el eje trasero.
       const backKick=clamp(v*.12+wv*.26,1.2,3.8);
