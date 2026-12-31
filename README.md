@@ -78,6 +78,11 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.13.0
+
+- Moto nueva: Husqvarna FS 450 (supermoto, 16 en total), con física, postura, sonido propio, tres escapes y whip.
+- DT 125: sonido mucho más agudo, corte a 10 500 rpm, acelerador nervioso de dos tiempos y se pica al dar gas.
+
 ## Novedades 1.12.0
 
 - Moto nueva: Yamaha YZF-R3 (bicilíndrica a 180°, 15 en total), con física, postura, sonido propio y tres escapes.
@@ -85,7 +90,7 @@ En pantallas táctiles los botones aparecen solos.
 ## Novedades 1.11.0
 
 - Moto nueva: Yamaha DT 125 (dos tiempos, 14 en total), con física, postura, sonido propio, tres escapes y whip.
-- Hayabusa, GSX-R 600, YZ450F, FS 450 y Twister 300 salen en el menú como «En preparación»: se ven y se giran, pero no se pueden escoger todavía.
+- Hayabusa, GSX-R 600, YZ450F y Twister 300 salen en el menú como «En preparación»: se ven y se giran, pero no se pueden escoger todavía.
 
 ## Novedades 1.10.1
 
