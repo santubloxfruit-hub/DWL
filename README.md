@@ -78,6 +78,11 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.11.0
+
+- Moto nueva: Yamaha DT 125 (dos tiempos, 14 en total), con física, postura, sonido propio, tres escapes y whip.
+- Hayabusa, GSX-R 600, YZF-R3, YZ450F, FS 450 y Twister 300 salen en el menú como «En preparación» y no se pueden escoger.
+
 ## Novedades 1.10.1
 
 - Ciclo del día nuevo: 20 minutos de día, 11 de atardecer, 3 de amanecer y menos de 6 de noche.
