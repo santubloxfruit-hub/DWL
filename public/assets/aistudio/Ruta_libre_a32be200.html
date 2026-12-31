@@ -4585,7 +4585,7 @@ const closeGarage=(rideNow)=>{
   syncHudVis();updateCameraFov();
 };
 function updateGarageUI(){
-  const cont=$('bikeCards');if(!cont||!window._dwlReady)return;bkLista();
+  const cont=$('bikeCards');if(!cont||!window._menus)return;bkLista();
   const b=BIKES[previewIdx],mia=BIKES[selectedBikeIdx],k=BKI(b),km0=BKI(mia),isSel=previewIdx===selectedBikeIdx,num=n=>n.toLocaleString('es-ES');
   cont.querySelectorAll('.bike-card').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('sel',i===previewIdx);el.classList.toggle('mia',i===selectedBikeIdx);el.setAttribute('aria-pressed',i===previewIdx)});
   $('gdName').textContent=b.n;$('gdCred').textContent=b.cr||'';$('gdMeta').innerHTML=[bkMarca(b)==='Otras marcas'?'Sin marca real':bkMarca(b),bkTipo(b),b.ano||''].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
@@ -5787,6 +5787,7 @@ function bkLista(){const F=BKF,cont=$('bikeCards'),key=[F.por,F.a,F.b].join('|')
       e.children[1].textContent=b.n.replace(new RegExp('^'+bkMarca(b)+' '),'');e.children[2].textContent=BKI(b).cv+' CV, '+b.kg+' kg';e.title=b.n;e.onclick=()=>{bkVer(i);updateGarageUI()};e.ondblclick=()=>$('btnSelectBike').click();G.lastChild.appendChild(e)});cont.appendChild(G)});
   const s=cont.querySelector('[data-i="'+previewIdx+'"]');if(s)cont.scrollLeft=s.offsetLeft-cont.offsetLeft-40}
 const bkSel=()=>BIKES.map((_,i)=>i).filter(i=>(!BKF.a||bkDe(BIKES[i],BKF.por)===BKF.a)&&(!BKF.b||bkDe(BIKES[i],1-BKF.por)===BKF.b)),bkVer=i=>{previewIdx=i;if(bikeIdx!==i){setBike(i);$('sel').value=String(i)}};
+window._menus=1;// desde aquí updateGarageUI() ya puede dibujar la lista (al cargar la partida guardada se la llama antes)
 $('bikeCards').addEventListener('wheel',e=>{if(e.deltaY&&!e.shiftKey){$('bikeCards').scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 // --- ajustes: pestañas por categoría y botones a la vista en lugar de listas ---
 const SEGS=[],SETCAT=(()=>{const P0=[...$('setPages').children],T0=$('setTabs');
