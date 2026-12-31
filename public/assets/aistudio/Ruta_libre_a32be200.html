@@ -5501,7 +5501,7 @@ rpm=spec.sim&&clutch&&engineOn?simRev(rpm,tgtRpm,d):rpm+(tgtRpm-rpm)*Math.min(1,
 const n=rpm/spec.red,torque=engNm(rpm);
 let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/TR*LFS.power()*(lugging?clamp(1-bogStallT*.92,.12,1):1):v>1?-spec.nm*.22*n*LFS.eb()*tot/TR:0;
 const L=spec.L||1.42,H=spec.H||.62,back=!!(K[' ']||I.lift);
-whReq+=((back?1:0)-whReq)*Math.min(1,d*(back?2.4:3.2));
+whReq+=((back?1:0)-whReq)*Math.min(1,d*(back?2.8:3.2));
 const wheelieDemand=whReq*whReq*(3-2*whReq),cgBase=spec.cg||.62,cg=cgBase+(.48-cgBase)*wheelieDemand,Nf=clamp(m*(G*(1-cg/L)-ax*H/L),0,m*G),Nr=m*G-Nf,lat=G*Math.abs(Math.tan(lean));
 let bf=fb*m*G*1.5*LFS.bb()*LFS.br(),br=rb*m*G*1.5*(1-LFS.bb())*LFS.br();const lockF=bf>mu*Nf*1.02,lockR=br>mu*Nr;bf=Math.min(bf,mu*Nf*(lockF?.8:1));br=Math.min(br,mu*Nr*(lockR?.8:1));
 // neumáticos con gran agarre lateral y control de tracción progresivo
@@ -5551,7 +5551,7 @@ if(wh>0||lift>0){
   // La solicitud de caballito entra y sale con rampa; el chasis no recibe un golpe instantáneo.
   const cae=whReq<.12&&wh>capW+.004,wh0=wh,pitchDamp=7.4-3.6*whReq;
   const pitchAccel=cae?-(3.4+3*(1-Math.min(1,wh))-Math.max(0,thr-.2)*1.6)-wv*1.7-fb*5.2-rb*3.6:lift*(1.10+1.15*whReq)/pitchInertia-wv*pitchDamp-fb*5.2-rb*3.6;
-  wv=clamp(wv+clamp(pitchAccel,-8,2.4)*d,-1.05,.52);
+  wv=clamp(wv+clamp(pitchAccel,-8,2.75)*d,-1.05,.57);
   wh+=wv*d;
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
   if(back&&whReq>.12){
