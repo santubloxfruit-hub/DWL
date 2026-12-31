@@ -339,7 +339,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.5.8 · 31 dic 2026</p>
+    <p class="menu-ver">Versión 1.5.9 · 31 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -2891,7 +2891,7 @@ const BIKES=[
     gr:[2.571,1.882,1.474,1.182,.958,.808],prim:2.303,fd:3.846,tr:.336,L:1.482,H:.70,lean:.80,
     tq:[[1300,24],[3000,36],[5000,44],[7000,48],[8500,45],[9500,39],[10000,35]]},
   // MV Agusta Brutale 1000 Serie Oro: 998 cc, 208 CV a 13000, 116 Nm a 11000; batalla 1415 mm
-  {n:'MV Agusta Brutale 1000',sit:[.93,.28,.74],key:[0,.045,.6,.58],sk:{3:1},sim:'mv_brutale',model:'mv_brutale',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.17,.665,.665],fp:-.30,peg:[.235,.40,.30],pst:[.21,.36,.22],pk:.68,w:1,c:'#c4060d',cyl:4,kg:198,nm:116,red:13500,mode:'RACE',cd:.80,cg:.70,ag:1.04,idle:1250,
+  {n:'MV Agusta Brutale 1000',sit:[.93,.28,.74],key:[0,.045,.6,.58],sk:{3:1},sim:'mv_brutale',model:'mv_brutale',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.17,.665,.665],fp:-.30,peg:[.235,.40,.30],pst:[.21,.36,.22],pk:.68,w:1,c:'#c4060d',cyl:4,kg:198,nm:116,red:13500,mode:'RACE',cd:.80,cg:.70,ag:1.04,idle:1400,
     gr:[2.6,2.063,1.762,1.545,1.381,1.25],prim:1.681,fd:2.60,tr:.316,L:1.415,H:.60,lean:.90,
     tq:[[1300,58],[2500,74],[4000,88],[6000,98],[8000,108],[9500,114],[11000,116.5],[12200,115],[13000,112.4],[13500,103]]}
 ];
@@ -4840,22 +4840,30 @@ class E4{
     const D=ms=>({b:new Float32Array(Math.max(2,Math.round(ms*sr/1000))),i:0,lp:0});
     // colectores casi iguales: esas diferencias son las que dan el tono ronco entre explosiones
     this.off=K.off;this.nc=K.off.length;this.h=K.h.map(D);this.p=K.p.map(D);this.tail=D(K.t);this.gr=[D(9.7),D(15.1)];
-    this.c=K.off.map(()=>({q:0,a:0,s:0,f:0,n:0}));this.k=K.k;
+    this.c=K.off.map(()=>({q:0,a:0,s:0,f:0,n:0}));this.k=K.k;if(K.fir){this.fi=E4.mk(K,sr);this.fz=new Float32Array(this.fi[0].length*2);this.fc=new Float32Array(this.fi[0].length);this.fp=0}
     this.bq=K.bq.map(([f,q])=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al;return{b:al/a0,a1:-2*Math.cos(w)/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}});
     this.lp1=this.lp2=this.hp=this.nl=this.vn=this.vh=0;this.eq=[90,180,340,640,1250,2500,5000,9000].map(f=>({f,a:0,b:0,c:0,d:0,e:0,x1:0,x2:0,y1:0,y2:0}));this.pop=0;this.popN=0;this.popP=0;this.rich=0;this.wob=0;this.lo=0;this.xg=1;this.ex('st')}
   // cambiar de escape no crea otra voz: es el mismo motor con otro tubo, con un fundido de 40 ms
   ex(x){if(x===this.xk)return;this.xn=x;if(!this.xk)this.exNow()}
   exNow(){const x=this.xk=this.xn,X=this.X=E4.EX[x]||E4.EX.st,sr=this.sr;this.xn=null;this.tail={b:new Float32Array(Math.max(2,Math.round(this.K.t*X.tl*sr/1000))),i:0,lp:0};this.rs=X.rs.map(([f,q,g])=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al;return{g,b:al/a0,a1:-2*Math.cos(w)/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}});this.lo=0}
+  // timbre medido en grabación: tres curvas en dB (ralentí, a fondo, reteniendo) de 70 Hz a 14 kHz, pasadas a filtros de fase mínima para la frecuencia de muestreo que toque
+  static mk(K,sr){const S=E4.fk||(E4.fk={}),id=K.fir[1][9]+'|'+K.red+'|'+sr;if(S[id])return S[id];const L=384,M=1024,R=Math.log(200);return S[id]=K.fir.map(C=>{
+    const G=new Float64Array(M+1),c=new Float64Array(L),h=new Float32Array(L),n=C.length-1;for(let i=0;i<=M;i++){const f=Math.max(1,i*sr/2/M),u=Math.min(n,Math.max(0,Math.log(f/70)/R*n)),a=Math.min(n-1,u|0);G[i]=(C[a]+(C[a+1]-C[a])*(u-a)-(f<70?(70-f)*.3:0))*.1151293}
+    for(let k=0;k<L;k++){let s=(G[0]+(k&1?-1:1)*G[M])/2;const q=2*Math.cos(Math.PI*k/M);let a=Math.cos(Math.PI*k/M),b=1;for(let i=1;i<M;i++){s+=G[i]*a;const t=q*a-b;b=a;a=t}c[k]=s/M*(k?2:1)}
+    h[0]=Math.exp(c[0]);for(let k=1;k<L;k++){let s=0;for(let j=1;j<=k;j++)s+=j*c[j]*h[k-j];h[k]=s/k}
+    for(let k=L-64;k<L;k++)h[k]*=(L-k)/64;return h})}
   rn(){this.sd=(this.sd*16807)%2147483647;return this.sd/1073741823.5-1}
   comb(d,x,g,k){const y0=d.b[d.i];d.lp+=(y0-d.lp)*k;const y=x+g*d.lp;d.b[d.i]=y;if(++d.i>=d.b.length)d.i=0;return y}
   bp(q,x){const y=q.b*(x-q.x2)-q.a1*q.y1-q.a2*q.y2;q.x2=q.x1;q.x1=x;q.y2=q.y1;q.y1=y;return y}
   // rpm y gas pedidos; on: motor en marcha; cut: en el limitador; free: sin carga (punto muerto o embrague); open: escape abierto 0..1
   run(out,rpm,thr,on,cut,free,open){const sr=this.sr,N=out.length,dt=1/sr;if(!on&&this.g<1e-4){out.fill(0);this.g=0;this.r=rpm;return}
     if(!Number.isFinite(this.lp2+this.tail.lp))return this.constructor===E4&&Object.assign(this,new E4(sr,this.key)),out.fill(0);
-    if(this.xn&&this.xg<.02)this.exNow();const X=this.X,xt=this.xn?0:1,kx=1-Math.exp(-dt/.01),kl=1-Math.exp(-2*Math.PI*150*dt);const K=this.K,nc=this.nc,R0=K.red*.4,R1=K.red*.43478,Q=K.ct;
+    if(this.xn&&this.xg<.02)this.exNow();const X=this.X,xt=this.xn?0:1,kx=1-Math.exp(-dt/.01),kl=1-Math.exp(-2*Math.PI*150*dt);const K=this.K,nc=this.nc,NZ=(K.nz||1),XV=X.v*(K.xv&&K.xv[this.xk]||1),KU=K.ku||0,R0=K.red*.4,R1=K.red*.43478,Q=K.ct;
     const kr=1-Math.exp(-dt/.014),kt=1-Math.exp(-dt/.010),kg=1-Math.exp(-dt/.02);
     // ecualización sacada de la grabación: una curva al ralentí y otra a fondo
     for(let k=0;k<8;k++){const q=this.eq[k],G=K.eq[0][k]+(K.eq[1][k]-K.eq[0][k])*Math.min(1,this.t*1.3+Math.max(0,this.r-2500)/16000),A=Math.pow(10,G/40),w=2*Math.PI*q.f/sr,al=Math.sin(w)/1.7,c=-2*Math.cos(w),a0=1+al/A;q.a=(1+al*A)/a0;q.b=c/a0;q.c=(1-al*A)/a0;q.d=c/a0;q.e=(1-al/A)/a0}
+    if(K.qs){if(thr<.2&&thr>.04&&this.pT>.6&&this.r>R0){this.pop=K.qs*X.cr*(.8+.3*Math.abs(this.rn()));this.popN=0;this.popP=0;this.rich=4;this.pT=0}this.pT=Math.max(thr,(this.pT||0)-.04)}// chasquido del cambio rápido
+    if(this.fi){const q=Math.min(1,Math.max(0,(this.r-1900)/3600)),T=Math.min(1,this.t*1.35),a=(1-q)*(1-.55*T),b=q*T+(1-q)*.55*T,c=1-a-b,[A,B,C]=this.fi;for(let k=0;k<this.fc.length;k++)this.fc[k]=A[k]*a+B[k]*b+C[k]*c}
     for(let n=0;n<N;n++){
       this.r+=(rpm-this.r)*kr;this.t+=(thr-this.t)*kt;this.g+=(on-this.g)*kg;this.op+=(open-this.op)*kt;
       // CORTE, medido en un vídeo de una XJ6 real: 19,3 golpes por segundo, uno fuerte y uno flojo alternos,
@@ -4869,11 +4877,11 @@ class E4{
       for(let c=0;c<nc;c++){const C=this.c[c];let q=this.ph-this.off[c];if(q<0)q+=1;
         if(q<C.q){// se abre el escape de este cilindro
           const idle=Math.max(0,1-r/2600),mis=K.al&&cut&&this.alt&&!this.cut&&T>.5,J=mis?Math.max(.12,.95+this.rn()*1.05):1+this.rn()*(.055+idle*.16+T*hi*.06+(cut?K.j:0));C.f=!this.cut&&(T>.04||r<2600||this.rn()>.1);
-          C.a=this.k[c]*J*(C.f?.17+idle*.16+T*(.66+.17*hi)+(this.rich>0?K.bo:0):.055+(this.cut?(this.alt?K.ca[0]:K.ca[1]):0));if(this.rich>0)this.rich--;C.n=0;
+          C.a=(1+(this.k[c]-1)*(1+KU*(1-T)))*J*(C.f?.17+idle*.16+T*(.66+.17*hi)+(this.rich>0?K.bo:0):.055+(this.cut?(this.alt?K.ca[0]:K.ca[1]):0));if(this.rich>0)this.rich--;C.n=0;
           // gasolina sin quemar que prende en el tubo caliente: al cortar y al soltar gas arriba
           const pr=this.cut?(this.ct<.016&&!this.pd?K.pp:0):(T<.05&&r>R0?K.pd*(r-R0)/R1:0);if((this.rn()*.5+.5)<pr*(.55+.75*this.op)*X.cr){this.pd=1;this.pop=(this.cut?K.pg:.60)*(.65+.5*Math.abs(this.rn()));this.popN=0;this.popP=0}}
         C.q=q;C.n+=dt;let e=0;
-        if(q<.38){const tb=Math.min(K.tb,.125/(inc*sr)),bl=(1-Math.exp(-C.n/.00008))*Math.exp(-C.n/tb),hu=Math.sin(Math.PI*q/.38);e=C.a*(bl*1.55+hu*hu*.34*(C.f?1:-.8));e+=this.nl*e*(.10+.34*T+(this.cut?.5:0))}
+        if(q<.38){const tb=Math.min(K.tb,.125/(inc*sr)),bl=(1-Math.exp(-C.n/.00008))*Math.exp(-C.n/tb),hu=Math.sin(Math.PI*q/.38);e=C.a*(bl*1.55+hu*hu*.34*(C.f?1:-.8));e+=this.nl*e*(.10+.34*T+(this.cut?.5:0))*NZ}
         const y=this.comb(this.h[c],e,-.47,.52);if(K.g[c])pair1+=y;else pair0+=y;
         let u=q-.52;if(u>0&&u<.33){const s=Math.sin(Math.PI*u/.33);intake-=s*s*(1+w*.22)}
         if(q<inc*2.01&&q>=inc)click+=1}
@@ -4891,8 +4899,9 @@ class E4{
       // tapa de balancines y cadena de distribución, sobre todo al ralentí
       this.vn=this.vn*Math.exp(-dt/.0011)+click*(.5+.5*Math.abs(w));this.vh+=(w-this.vh)*.35;const me=(w-this.vh)*this.vn*.030*(1.15-T*.7);
       let v=y*.62+ad*.34+me;for(let k=0;k<8;k++){const q=this.eq[k],u=q.a*v+q.b*q.x1+q.c*q.x2-q.d*q.y1-q.e*q.y2;q.x2=q.x1;q.x1=v;q.y2=q.y1;q.y1=u;v=u}
+      if(this.fi){const F=this.fc,Z=this.fz,L=F.length;let i=this.fp=(this.fp||L)-1,s=0;Z[i]=Z[i+L]=v;for(let k=0;k<L;k++)s+=F[k]*Z[i++];v=s}
       // rebote en el suelo y en el cuerpo de la moto
-      v*=X.v;v=v*.86+(this.comb(this.gr[0],v,.52,.6)-v)*.34-(this.comb(this.gr[1],v,-.48,.5)-v)*.30;
+      v*=XV;v=v*.86+(this.comb(this.gr[0],v,.52,.6)-v)*.34-(this.comb(this.gr[1],v,-.48,.5)-v)*.30;
       out[n]=Math.tanh(v*K.lv*(K.li[0]-K.li[1]*Math.min(1,T*1.3)))*.86*this.g*this.xg}}
 }
 // off: orden de encendido (fracción de 720°); h, p, t: retardos de colector, pareja y cola en ms; g: a qué pareja va cada cilindro;
@@ -4907,7 +4916,8 @@ E4.CF={
   // sin grabación de referencia: Naked Roja (bicilíndrico 270°), Carenada (4 en línea) y Ninja H2 (4 en línea con compresor)
   b0:{off:[0,.375],h:[2.30,2.74],p:[1.48,1.48],t:4.40,g:[0,0],k:[1,.90],bq:[[165,2.4],[360,2.2],[195,1.5],[840,1.6],[2100,1.2]],red:10000,ct:[.046,.042,.050,.058,.07],al:1,j:.20,ca:[.08,.12],dr:15000,dm:800,bo:.55,pp:.18,pd:.045,pg:1.7,pf:120,bk:1.7,tb:.00200,lp:1.0,eq:[[3,5,-4,3,-5,1,5,-6],[-7,4,3,-3,2,-2,1,-1]],lv:1.0,li:[1.4,.4]},
   b3:{off:[0,.25,.75,.5],h:[1.76,2.02,1.90,1.68],p:[1.16,1.34],t:3.25,g:[0,1,1,0],k:[1,.88,.94,1.09],bq:[[235,2.6],[560,2.2],[275,1.5],[1220,1.8],[2850,1.3]],red:13500,ct:[.022,.020,.027,.028,.09],al:0,j:.30,ca:[.08,.09],dr:25000,dm:680,bo:.50,pp:.14,pd:.045,pg:1.45,pf:160,bk:1.2,tb:.00135,lp:1.12,eq:[[10,-2,-2,-4,-5,3,11,-9],[-3,-4,3,1,-1,4,2,-4]],lv:.7,li:[2.1,1.1]},
-  mv_brutale:{off:[0,.25,.75,.5],h:[1.76,2.02,1.90,1.68],p:[1.16,1.34],t:3.25,g:[0,1,1,0],k:[1,.74,.90,1.18],bq:[[175,2.7],[520,2.6],[235,1.6],[1180,2.0],[2900,1.6]],red:13500,ct:[.022,.020,.027,.028,.09],al:0,j:.30,ca:[.08,.09],dr:25000,dm:680,bo:.50,pp:.14,pd:.045,pg:1.45,pf:160,bk:1.2,tb:.00135,lp:1.12,eq:[[10,-2,-2,-4,-5,3,11,-9],[-3,-4,3,1,-1,4,2,-4]],lv:.7,li:[2.1,1.1]},
+  // Brutale 1000: colectores, desigualdad entre cilindros y las tres curvas de fir ajustados a una de verdad en banco (7.400-12.900 a fondo), reteniendo y al ralentí (1.400)
+  mv_brutale:{off:[0,.25,.75,.5],h:[1.542,1.692,1.521,1.461],p:[1.249,1.296],t:3.25,g:[0,1,1,0],k:[1.0,1.049,0.951,1.288],bq:[[175,2.7],[520,2.6],[235,1.6],[1180,2.0],[2900,1.6]],red:13500,ct:[.021,.019,.026,.027,.07],al:0,j:.30,ca:[.08,.09],dr:25000,dm:680,bo:.50,pp:.20,pd:.07,pg:1.8,pf:150,bk:1.9,tb:.00135,lp:1.12,eq:[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],lv:1,li:[1,0],nz:0.47,ku:4.0,qs:1.5,xv:{te:.92,yo:.66,ar:.74,sc:.70,au:.66},fir:[[32.0,8.3,-40.7,-12.3,37.4,-7.5,-13.6,43.3,17.2,-27.8,-18.0,-3.4,-11.7,-8.1,7.7,-9.8,-26.0,-5.7,12.0,3.4,-5.4,-2.7,-5.9,-13.7,-10.3,-5.5,-5.4,-6.7,-6.0,-1.9,-0.3,0.7,2.4,1.8,3.3,2.3,1.9,8.8,11.8,11.2,10.8,10.7,6.2,-10.7,-15.9,7.2],[-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,3.1,-2.3,-9.2,-5.8,-1.4,-23.2,-0.1,20.9,16.5,2.1,6.0,11.2,-2.8,7.3,7.1,15.7,3.9,4.2,4.8,9.0,3.7,6.5,4.9,5.4,4.8,9.3,2.1,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7],[-0.5,-0.5,-0.5,-0.5,-0.5,-0.5,-0.5,-4.8,-8.6,-11.1,-11.6,-12.1,-9.0,0.9,7.6,10.1,8.4,12.2,14.4,11.8,6.6,12.9,9.9,-2.9,13.2,8.0,12.0,12.7,10.3,13.0,17.5,21.1,8.7,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5,-12.5]]},
   ninja_h2:{off:[0,.25,.75,.5],h:[1.90,2.24,2.08,1.80],p:[1.30,1.52],t:3.70,g:[0,1,1,0],k:[1,.83,.92,1.13],bq:[[190,2.6],[440,2.2],[220,1.5],[1080,1.7],[2500,1.2]],red:14000,ct:[.026,.024,.028,.033,.08],al:1,j:.26,ca:[.06,.08],dr:22000,dm:820,bo:.60,pp:.20,pd:.05,pg:1.7,pf:140,bk:1.6,tb:.00155,lp:1.12,eq:[[8,4,-8,2,-8,2,9,-7],[-8,4,-3,6,2,-1,2,2]],lv:.75,li:[1.8,.8]}};
 // escapes: tl largo de la cola, fb rebote, ct apertura de agudos, cr petardeo, ra rasgado, rs resonancias propias del silenciador [Hz, Q, cuánto], lo cuerpo grave
 E4.EX={

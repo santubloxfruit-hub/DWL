@@ -78,6 +78,10 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.5.9
+
+- **Sonido de la MV Agusta:** voz nueva ajustada a grabaciones de una Brutale 1000 real (ralentí, a fondo, reteniendo y cambio rápido).
+
 ## Novedades 1.5.8
 
 - **Moto nueva:** MV Agusta Brutale 1000 Serie Oro, con física, postura, escapes a los dos lados y voz propia. Modelo 3D de [VTX_car](https://sketchfab.com/3d-models/mv-agusta-brutale-1000-serie-oro-2019-42f4de7b525646e39e0c68e63889df9e), modificado (CC BY-NC-SA 4.0, sin uso comercial).
