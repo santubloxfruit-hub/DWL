@@ -16,65 +16,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #g.dim{opacity:.42}
 
 
-/* Menú principal sobre la imagen de referencia */
-#menuOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;overflow-x:hidden;overflow-y:auto;background:#070a11;transition:opacity .35s ease,transform .35s ease}
-#menuOverlay.closing{opacity:0;transform:scale(1.015);pointer-events:none}
-.menu-bg{position:absolute;inset:0;pointer-events:none;background:url('/assets/aistudio/menu_riders_road.jpg') 62% 52%/cover no-repeat;transform:scale(1.01)}
-/* Cobertura degradada izquierda para eliminar texto/botones integrados en la imagen y mantener intactos pilotos, carretera, bosque y montaña */
-.menu-scrim{position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(90deg,rgba(5,7,11,.97) 0%,rgba(6,8,13,.94) 24%,rgba(7,9,15,.82) 34%,rgba(8,10,16,.28) 46%,rgba(8,10,16,.04) 64%,rgba(5,7,12,.14) 100%),
-  radial-gradient(ellipse 360px 120px at 95% 4%,rgba(5,7,12,.86) 0%,rgba(5,7,12,.52) 55%,rgba(5,7,12,0) 100%),
-  linear-gradient(180deg,rgba(4,6,10,.36) 0%,rgba(4,6,10,0) 20%,rgba(4,6,10,0) 80%,rgba(4,6,10,.45) 100%)}
-.menu-content{position:relative;z-index:2;width:min(460px,92vw);padding:clamp(14px,3vh,34px) 24px clamp(14px,3vh,34px) clamp(20px,5.2vw,68px);display:flex;flex-direction:column;gap:clamp(12px,2.4vh,26px)}
-.dwl-logo{margin:0;display:flex;flex-direction:column;line-height:.88;user-select:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.85))}
-.dwl-logo .t-drive{font:900 italic clamp(38px,4.8vw,64px)/.9 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;
-  background:linear-gradient(180deg,#ffffff 0%,#e5eaf1 38%,#8a939f 52%,#d6dce6 86%,#98a1ae 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(20,24,30,.75);
-  text-shadow:0 1px 0 rgba(255,255,255,.22)}
-.dwl-logo .t-with{font:900 italic clamp(26px,3.2vw,42px)/.95 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-left:10px;
-  background:linear-gradient(180deg,#f5f7fa 0%,#cfd6e0 44%,#6f7885 58%,#b9c2cf 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.8px rgba(15,18,24,.7)}
-.dwl-logo .t-lag{font:900 italic clamp(50px,6.4vw,88px)/.82 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:-6px 0 0 88px;
-  background:linear-gradient(180deg,#ff8078 0%,#ef2622 36%,#8f0808 56%,#e01f1b 92%,#7a0404 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(45,4,4,.85);
-  filter:drop-shadow(0 0 18px rgba(235,28,24,.55))}
-.menu-nav{display:flex;flex-direction:column;gap:clamp(7px,1.4vh,11px);width:min(312px,82vw);margin-top:4px}
-.skew-btn{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:clamp(9px,1.5vh,13px) 22px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(12,14,19,.86) 0%,rgba(16,18,24,.62) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f3f6fb;font:800 italic 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.09em;text-transform:uppercase;transform:skewX(-12deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.48),0 8px 22px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
-.skew-btn{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.skew-btn>*{transform:skewX(12deg);pointer-events:none}
-.skew-btn svg{width:19px;height:19px;flex:0 0 19px;opacity:.92}
-.skew-btn:hover{transform:skewX(-12deg) translateX(7px);border-color:rgba(245,65,65,.88);background:linear-gradient(90deg,rgba(78,12,14,.9) 0%,rgba(22,12,15,.72) 100%);box-shadow:inset 0 1px 0 rgba(255,140,140,.28),0 0 18px rgba(225,29,29,.42),0 10px 24px rgba(0,0,0,.55)}
-.skew-btn:active{transform:skewX(-12deg) translateX(4px) scale(.985)}
-.skew-btn.primary{border-color:rgba(255,66,58,.95);background:linear-gradient(90deg,rgba(165,18,18,.94) 0%,rgba(54,8,10,.82) 72%,rgba(20,10,12,.72) 100%);box-shadow:inset 0 1px 0 rgba(255,175,170,.42),0 0 24px rgba(235,28,24,.55),0 10px 26px rgba(0,0,0,.6)}
-.skew-btn.primary:hover{background:linear-gradient(90deg,rgba(212,26,24,.98) 0%,rgba(86,12,14,.88) 76%,rgba(34,12,14,.82) 100%);box-shadow:inset 0 1px 0 rgba(255,215,210,.55),0 0 32px rgba(255,36,30,.72),0 12px 30px rgba(0,0,0,.65)}
-.skew-btn.primary svg{color:#ff2c24;filter:drop-shadow(0 0 6px rgba(255,50,40,.9))}
-.menu-ver{font:600 12px/1.3 system-ui,sans-serif;color:#ffc23a;margin:4px 0 0}
-.menu-foot{font:500 12px/1.35 system-ui,sans-serif;color:rgba(200,212,228,.62);letter-spacing:.03em;margin-top:4px;max-width:300px}
-
-/* Panel de pausa lateral compacto */
-.pause-card{width:min(520px,94vw)!important;display:flex;flex-direction:column;gap:9px;padding:20px}
-.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.p-vol{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font:700 12px/1 system-ui,sans-serif;color:#dbe4ef}.p-vol input{accent-color:#e11d1d;width:100%}
-.p-help summary{cursor:pointer;color:#e2e8f0;font-weight:700}
-.p-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:4px}
-.p-head h2{margin:0;font:900 italic 20px/1 "Arial Black",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
-.p-head span{font:700 11px/1 system-ui,sans-serif;color:#ff4c44;letter-spacing:.12em;text-transform:uppercase}
-.ui-btn{width:100%;padding:10px 13px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,rgba(32,38,48,.86) 0%,rgba(16,20,27,.9) 100%);color:#f1f5f9;font:700 13px/1.1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:left;transition:border-color .15s,background .15s,transform .12s}
-.ui-btn:hover{border-color:rgba(240,65,65,.78);background:linear-gradient(180deg,rgba(68,18,20,.88) 0%,rgba(28,14,16,.92) 100%)}
-.ui-btn.red{background:linear-gradient(90deg,rgba(182,22,20,.96),rgba(116,12,14,.94));border-color:rgba(255,95,88,.85);text-align:center;box-shadow:0 0 16px rgba(225,29,29,.38)}
-.ui-btn.red:hover{background:linear-gradient(90deg,rgba(220,30,26,1),rgba(148,16,18,.98))}
-.ui-btn.active{border-color:#ff4238;box-shadow:inset 3px 0 0 #ff3228,0 0 14px rgba(225,29,29,.25)}
-.p-help{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font:400 12px/1.45 system-ui,sans-serif;color:var(--muted)}
-.p-help strong{color:#e2e8f0}
-
-/* Modales oscuros */
-.modal-back{position:fixed;inset:0;z-index:35;background:rgba(4,6,11,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .2s ease}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal-card{width:min(680px,96vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,rgba(11,15,23,.95) 0%,rgba(7,9,14,.96) 100%);border:1px solid rgba(255,255,255,.18);border-top:3px solid var(--accent);border-radius:12px;padding:22px 24px;box-shadow:0 28px 68px rgba(0,0,0,.8),0 0 36px rgba(225,29,29,.16);display:flex;flex-direction:column;gap:16px}
-.modal-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:12px}
-.modal-head h2{margin:0;font:900 italic 24px/1 "Arial Black",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
-.modal-head .sub{font:600 11px/1 system-ui,sans-serif;color:#ff4c44;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
-.x-btn{width:auto;padding:8px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#eef2f7}
-.x-btn:hover{border-color:#ff4040;background:rgba(225,29,29,.22)}
 #crono{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:21;display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;font-family:system-ui,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.85);pointer-events:none;text-align:center}
 #crono[hidden],#tele[hidden]{display:none}#crono b{font-size:13px;font-weight:600;opacity:.85}#crono i{font-style:normal;font-weight:800;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}#crono small{font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}#crono .ok{color:#6dffa8}#crono .ko{color:#ff9b8f}
 #crono .tree{display:flex;gap:8px;margin:6px 0}#crono .tree u{width:22px;height:22px;border-radius:50%;background:#3a0d0a;border:2px solid #0008}#crono .tree u.a{background:#ff3b2f;box-shadow:0 0 14px #ff3b2f}
@@ -206,10 +147,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #onlineBtn{position:fixed;left:16px;top:16px;z-index:42;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(11,15,23,.88);color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #onlineBtn[hidden]{display:none}
 #onlineBtn:hover{background:#c81c1a}
-#onlineDot,.menu-online-dot{width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:0 0 6px currentColor;flex:none}
-#onlineBtn.on #onlineDot,#btnOnline.on .menu-online-dot{background:#22c55e;color:#22c55e}
-#onlineBtn.err #onlineDot,#btnOnline.err .menu-online-dot{background:#ef4444;color:#ef4444}
-#btnOnline .menu-online-dot{margin-left:auto;transform:skewX(12deg)}
+#onlineDot{width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:0 0 6px currentColor;flex:none}
+#onlineBtn.on #onlineDot{background:#22c55e;color:#22c55e}
+#onlineBtn.err #onlineDot{background:#ef4444;color:#ef4444}
 #onlinePanel{position:fixed;left:16px;top:54px;z-index:48;pointer-events:auto;width:min(274px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.96);color:#eef2f7;font:500 12px/1.4 system-ui,sans-serif;backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(0,0,0,.68)}
 #onlinePanel.in-menu{left:min(410px,50vw);top:50%;transform:translate(-50%,-50%)}
 @media(min-width:900px){#onlinePanel.in-menu{left:clamp(390px,42vw,520px);transform:translateY(-50%)}}
@@ -230,18 +170,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #onlineGo{width:100%;margin-top:11px;padding:8px;border-radius:7px;border:0;background:#c81c1a;color:#fff;font:800 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 #onlineGo.leave{background:#334155}
 #onlineStatus{margin-top:8px;font-size:11px;color:#cbd5e1}
-/* menú principal: lista plana + ficha de la moto */
-.menu-content{width:min(1120px,100%);margin:0 auto;display:grid;grid-template-columns:minmax(230px,300px) minmax(240px,330px);grid-template-rows:auto auto auto;justify-content:space-between;column-gap:40px}
-.menu-content .dwl-logo{grid-column:1}.menu-side{grid-column:2;grid-row:1/3}
-.menu-nav{width:100%;gap:4px}
-.skew-btn,.skew-btn:hover,.skew-btn:active{transform:none;border-radius:4px}.skew-btn>*,#btnOnline .menu-online-dot{transform:none}
-.skew-btn{border:1px solid rgba(255,255,255,.13);background:rgba(13,17,25,.82);box-shadow:none}
-.skew-btn:hover{background:rgba(44,53,70,.92);border-color:rgba(255,255,255,.4);box-shadow:none}
-.menu-side{align-self:start;background:rgba(10,14,21,.84);border:1px solid rgba(255,255,255,.13);border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.menu-side h3{margin:0;font:800 19px/1.1 system-ui,sans-serif;color:#fff}
-.menu-side small{font:700 11px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.menu-side dl{margin:4px 0 0;display:grid;grid-template-columns:1fr auto;gap:7px 12px;font:500 13px/1.2 system-ui,sans-serif;color:#b8c4d4}.menu-side dd{margin:0;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
-@media(max-width:620px){.menu-content{grid-template-columns:1fr}.menu-side{display:none}}
 /* salpicaduras y mapa grande */
 #spl{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 #spl i{position:absolute;background:center/contain no-repeat;opacity:0;animation:spl 10s ease-in both;filter:brightness(var(--b))}
@@ -267,10 +195,51 @@ body.fp #g,body.fp #map{visibility:hidden}
 .touch #g{right:auto;left:50%;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(150px,36vmin)}
 .touch #map{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}
 .touch .act-btn kbd{display:none}.touch #actionBar{max-width:34vw}
-/* pantallas bajas (móvil apaisado): el menú entero debe caber */
-@media(max-height:600px){.dwl-logo{zoom:.72}.menu-content{gap:10px;padding-top:10px;padding-bottom:10px}.menu-nav{gap:6px}.skew-btn{padding-top:7px;padding-bottom:7px}.menu-foot{display:none}}
-@media(max-height:400px){.dwl-logo{zoom:.5}.menu-nav{gap:4px}.skew-btn{padding-top:5px;padding-bottom:5px}}
+/* === MENÚS: fondo en vídeo, logo, principal, pausa, ajustes, teletransporte, motos y online ===
+   Simulador clásico: placas planas oscuras y botones rectangulares compactos. Blanco para lo elegido; ámbar de cuadro solo para la acción principal y los valores. */
+:root{--ft:Tahoma,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--pl:rgba(21,25,28,.86);--bt:rgba(66,75,82,.72);--cl:#e9edef;--osc:#14181b;--amb:#ff9a2e;--gr:#b7c1c8;--ln:rgba(255,255,255,.12);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+/* texto fijo de arriba: siempre visible y nunca recibe toques. El reloj y el velocímetro táctil bajan un poco para dejarle sitio */
+#prio{position:fixed;left:50%;top:calc(var(--st) + 4px);transform:translateX(-50%);z-index:2147483000;pointer-events:none;color:#fff;font:400 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
+#crono{top:calc(var(--st) + 22px)}.touch #g{top:calc(var(--st) + 20px)}@media(max-height:480px){#wash{top:calc(var(--st) + 22px)}}
+.logo{display:block;aspect-ratio:1293/100;height:auto;color:#fff;overflow:visible}
+/* botones */
+.mb,.ui-btn,.x-btn,.switch-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;margin:0;padding:7px 13px;border:0;border-radius:2px;background:var(--bt);color:#f3f6f7;font:400 14.5px/1.2 var(--ft);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.x-btn,.switch-btn{width:auto;justify-content:center}
+.mb:focus-visible,.ui-btn:focus-visible,.x-btn:focus-visible,.switch-btn:focus-visible,.ui-btn.active,.switch-btn.on{background:var(--cl);color:var(--osc)}
+@media(hover:hover){.mb:hover,.ui-btn:hover,.x-btn:hover,.switch-btn:hover{background:var(--cl);color:var(--osc)}}
+.mb.pri,.ui-btn.red{background:var(--amb);color:var(--osc);font-weight:700}
+.mb.pri:focus-visible,.ui-btn.red:focus-visible{background:#fff}@media(hover:hover){.mb.pri:hover,.ui-btn.red:hover{background:#fff}}
+.ui-btn:disabled,.ui-btn:disabled:hover{background:rgba(66,75,82,.4);color:var(--gr);cursor:default}
+.mb:active,.ui-btn:active,.x-btn:active{filter:brightness(.86)}
+/* fondo */
+#menuBg{position:fixed;inset:0;z-index:29;overflow:hidden;background:#14181b url('/assets/aistudio/menu_poster.jpg') 50% 50%/cover no-repeat}
+#menuBg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}#menuBg video.on{opacity:1}
+#menuBg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,17,19,.62),rgba(14,17,19,.06) 48%)}#menuBg.sub::after{background:rgba(14,17,19,.5)}
+/* principal */
+#menuOverlay{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden auto;font-family:var(--ft);color:#f3f6f7}
+#menuOverlay .dwl-logo{margin:0;padding:calc(var(--st) + clamp(26px,6.4vh,54px)) calc(var(--sr) + 24px) 14px calc(var(--sl) + clamp(16px,3.6vw,48px))}#menuOverlay .logo{width:min(620px,100%)}
+.menu-nav{margin-top:auto;display:flex;flex-direction:column;gap:3px;width:min(248px,82vw);padding:0 0 clamp(10px,3.4vh,30px);margin-left:calc(var(--sl) + clamp(16px,3.6vw,48px))}
+.menu-nav .mb{min-height:clamp(31px,5.2vh,38px);background:rgba(40,47,52,.82);font-size:15px}.menu-nav .mb.pri{background:var(--amb)}
+.menu-nav .mb:focus-visible{background:var(--cl)}@media(hover:hover){.menu-nav .mb:hover{background:var(--cl)}}
+/* la señal de la conexión: tres barras, como las de la E del logo */
+.menu-online-dot{margin-left:auto;display:flex;align-items:flex-end;gap:2px;color:rgba(140,152,160,.75)}.menu-online-dot i{width:4px;height:5px;background:currentColor}.menu-online-dot i:nth-child(2){height:9px}.menu-online-dot i:nth-child(3){height:13px}
+#btnOnline.on .menu-online-dot{color:#37b866}#btnOnline.err .menu-online-dot{color:#d8433a}#btnOnline.err .menu-online-dot i+i{opacity:.35}
+.menu-bar{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;background:var(--pl);padding:11px calc(var(--sr) + clamp(16px,3.6vw,48px)) calc(var(--sb) + 11px) calc(var(--sl) + clamp(16px,3.6vw,48px))}
+.menu-bar h3{margin:0;font:700 17px/1.2 var(--ft);color:#fff}
+.menu-bar dl{margin:0;display:flex;flex-wrap:wrap;gap:4px 22px;font:400 13px/1.3 var(--ft)}.menu-bar dl div{display:flex;gap:7px}.menu-bar dt{color:var(--gr)}.menu-bar dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.menu-id{margin-left:auto;text-align:right;font:400 12px/1.4 var(--ft);color:var(--gr)}.menu-id p{margin:0}.menu-ver{color:#fff}
+@media(max-width:1020px){.menu-foot{display:none}}@media(max-width:860px){.menu-bar dl div:nth-child(n+4){display:none}}
+@media(max-width:620px){.menu-nav{width:auto;margin-right:calc(var(--sr) + 16px)}.menu-nav .mb{min-height:46px;font-size:16px}.menu-id{margin-left:0;text-align:left}}
+@media(max-height:480px){#menuOverlay .dwl-logo{padding-top:calc(var(--st) + 24px);padding-bottom:8px}#menuOverlay .logo{width:min(400px,60vw)}.menu-bar{padding-top:6px;padding-bottom:calc(var(--sb) + 6px)}.menu-bar h3{font-size:14.5px}.menu-bar dl{font-size:12px}}
+/* ventanas */
+.modal-back{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);background:rgba(12,15,17,.46)}
+.modal-card{width:min(680px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--pl);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:12px;font-family:var(--ft);color:#f3f6f7}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal-head h2{margin:0;font:700 20px/1.15 var(--ft);color:#fff}.modal-head .sub{margin-top:3px;font:400 12.5px/1.3 var(--ft);color:var(--gr)}
 </style></head><body>
+<!-- Texto fijo de arriba: se cambia solo aquí -->
+<div id="prio">PRIORITY</div>
+<!-- Logotipo: LAG llega tarde y deja atrás dos fotogramas. Se usa con <svg class="logo"><use href="#dwlLogo"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dwlLogo" viewBox="0 0 1293 100"><path fill="currentColor" d="M480.8 23L594.8 23L600.1 0L486.1 0ZM0 100L92 100L128.5 72L138.6 28L115.1 0L23.1 0ZM99.8 23L106.5 33L98.6 67L87.3 77L36.3 77L48.8 23ZM247.8 66L268.5 50L275.5 20L258.1 0L160.1 0L137 100L168 100L175.2 69L214.2 69L224 100L259 100ZM236.8 23L242.2 30L239.9 40L231.2 47L180.2 47L185.8 23ZM305 100L328.1 0L297.1 0L274 100ZM343.1 0L366 100L402 100L471.1 0L436.1 0L391.8 66L378.1 0ZM579.2 38.5L477.2 38.5L471.9 61.5L573.9 61.5ZM695.7 0L682.5 0L671.6 24.8L667.7 3.2L656.5 3.2L642.8 24.8L643.3 0L630.1 0L631.3 40L644.9 40L658.5 19.2L662.5 40L676.1 40ZM694.1 40L706.5 40L715.7 0L703.3 0ZM721.2 9.2L737.2 9.2L730.1 40L742.5 40L749.6 9.2L766 9.2L768.1 0L751.7 0L739.3 0L723.3 0ZM782.5 24.4L804.9 24.4L801.3 40L813.7 40L822.9 0L810.5 0L806.9 15.6L784.5 15.6L788.1 0L775.7 0L772.1 15.6L770.1 24.4L766.5 40L778.9 40ZM468.3 77L463 100L577 100L582.3 77ZM884.9 0L867.1 77L861.8 100L892.8 100L969.8 100L975.1 77L898.1 77L915.9 0ZM1044.6 79L1086.6 79L1090.8 100L1125.8 100L1102.9 0L1064.9 0L995.8 100L1030.8 100ZM1057.3 59L1077.4 28L1083.3 59ZM1157.8 74L1179.8 100L1269.8 100L1283 43L1227 43L1222.1 64L1248.1 64L1245.1 77L1197.1 77L1190.2 68L1198.5 32L1209.6 23L1287.6 23L1292.9 0L1202.9 0L1168.9 26Z"/><path fill="#ff9a2e" d="M606.3 77L601 100L647 100L652.3 77ZM664 100L698 100L703.3 77L669.3 77ZM715 100L737 100L742.3 77L720.3 77ZM850.1 77L844.8 100L855.3 100L878.4 0L867.9 0ZM1047.9 0L978.8 100L988.6 100L1057.7 0ZM1140.8 74L1162.8 100L1170.2 100L1150.6 76.8L1163 23.2L1193.3 0L1185.9 0L1151.9 26Z"/><path fill="#ff9a2e" opacity=".62" d="M980 84L982.7 84L988.9 75L982.1 75ZM999.3 60L992.4 60L986.2 69L993.1 69ZM1009.6 45L1002.8 45L996.6 54L1003.4 54ZM1020 30L1013.2 30L1006.9 39L1013.8 39ZM1030.4 15L1023.5 15L1017.3 24L1024.2 24ZM1040.7 0L1033.9 0L1027.7 9L1034.5 9ZM840.6 90L833.1 90L831 99L838.5 99ZM844.1 75L836.6 75L836.1 77L834.5 84L842 84ZM847.5 60L840 60L838 69L845.5 69ZM851 45L843.5 45L841.4 54L848.9 54ZM854.5 30L847 30L844.9 39L852.4 39ZM857.9 15L850.4 15L848.3 24L855.8 24ZM861.4 0L853.9 0L851.8 9L859.3 9ZM1135.3 84L1139.7 84L1133.6 76.8L1134.1 75L1127.6 75ZM1148 99L1152.4 99L1144.8 90L1140.3 90ZM1137.5 60L1130 60L1128 69L1135.5 69ZM1141 45L1133.5 45L1131.4 54L1138.9 54ZM1144.5 30L1137 30L1134.9 39L1142.4 39ZM1146 23.2L1156.7 15L1152.3 15L1140.5 24L1145.8 24ZM1176.3 0L1171.9 0L1160.1 9L1164.6 9Z"/></symbol></svg>
 <canvas id="g" width="400" height="190" aria-label="Velocímetro digital TFT" hidden></canvas>
 
 <button id="onlineBtn" type="button" title="Multijugador online" hidden><span id="onlineDot"></span><span id="onlineTxt">ONLINE</span></button>
@@ -303,46 +272,24 @@ body.fp #g,body.fp #map{visibility:hidden}
   <button id="onlineGo" type="button">Conectar y jugar</button>
   <div id="onlineStatus">Desconectado</div>
 </div>
-<!-- Marca permanente superior derecha -->
-
 <!-- MENÚ PRINCIPAL -->
-<div id="menuOverlay" role="dialog" aria-label="Menú principal Drive With Lag">
-  <div class="menu-bg" aria-hidden="true"></div>
-  <div class="menu-scrim" aria-hidden="true"></div>
-  <div class="menu-content">
-    <h1 class="dwl-logo">
-      <span class="t-drive">DRIVE</span>
-      <span class="t-with">WITH</span>
-      <span class="t-lag">LAG</span>
-    </h1>
-    <nav class="menu-nav" aria-label="Opciones principales">
-      <button id="btnPlay" class="skew-btn primary" type="button">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8V4z"/></svg>
-        <span>JUGAR</span>
-      </button>
-      <button id="btnOnline" class="skew-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
-        <span>ONLINE</span>
-        <span class="menu-online-dot" aria-hidden="true"></span>
-      </button>
-      <button id="btnBikes" class="skew-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l2 6h-5l-2-4H7l-1.5 4.5"/><path d="M5.5 17.5L9 11l3 4h6.5"/></svg>
-        <span>MOTOCICLETAS</span>
-      </button>
-      <button id="btnSettings" class="skew-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>AJUSTES</span>
-      </button>
-      <button id="btnExit" class="skew-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span>SALIR</span>
-      </button>
-    </nav>
-    <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.8.0 · 31 dic 2026</p>
-    <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
-  </div>
+<div id="menuBg" aria-hidden="true"></div>
+<div id="menuOverlay" role="dialog" aria-label="Menú principal de Drive With Lag">
+  <h1 class="dwl-logo"><svg class="logo" viewBox="0 0 1293 100" role="img" aria-label="Drive With Lag"><use href="#dwlLogo"/></svg></h1>
+  <nav class="menu-nav" aria-label="Opciones principales">
+    <button id="btnPlay" class="mb pri" type="button">Jugar</button>
+    <button id="btnOnline" class="mb" type="button">Online<span class="menu-online-dot" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <button id="btnBikes" class="mb" type="button">Motocicletas</button>
+    <button id="btnTravel" class="mb" type="button">Teletransporte</button>
+    <button id="btnSettings" class="mb" type="button">Ajustes</button>
+    <button id="btnExit" class="mb" type="button">Salir</button>
+  </nav>
+  <footer class="menu-bar">
+    <h3 id="msName"></h3><dl id="msSpec"></dl>
+    <div class="menu-id"><p class="menu-ver">Versión 1.8.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 13 motocicletas y salas online</p></div>
+  </footer>
 </div>
+<div id="travelPanel" hidden></div>
 
 <!-- MENÚ DE PAUSA (centrado) -->
 <div id="m" class="modal-back" role="dialog" aria-label="Pausa" hidden>
@@ -4532,15 +4479,15 @@ document.addEventListener('mousemove',e=>{if(paused||away||menuOpen||garageOpen|
 let menuOpen=true,returnToMenu=true,previewIdx=0,garDrag=null;
 const _showMenu=on=>{const el=$('menuOverlay');if(!el)return;el.hidden=!on;if(on)el.classList.remove('closing');};
 const syncHudVis=()=>{
-  if(menuOpen&&spec){$('msName').textContent=spec.n;$('msSpec').innerHTML=[['Peso',spec.kg+' kg'],['Par motor',spec.nm+' Nm'],['Cilindros',spec.cyl],['Línea roja',spec.red.toLocaleString('es-ES')+' rpm'],['Recorrido total',km.toFixed(1)+' km']].map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')}
-  const subOpen=menuOpen||garageOpen||!$('settingsPanel').hidden||!$('exitOverlay').hidden;
+  if(menuOpen&&spec){$('msName').textContent=spec.n;const k=BKI(spec);$('msSpec').innerHTML=[['Potencia',k.cv+' CV'],['Par motor',spec.nm+' Nm'],['Peso',spec.kg+' kg'],['Punta',k.top+' km/h'],['Recorrido',km.toFixed(1).replace('.',',')+' km']].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')}
+  const subOpen=menuOpen||garageOpen||!$('settingsPanel').hidden||!$('exitOverlay').hidden||!$('travelPanel').hidden;if(window._dwlReady)MENUBG(menuOpen&&!garageOpen);
   $('g').hidden=subOpen;
   $('g').classList.toggle('dim',paused&&!subOpen);
   const ob=$('onlineBtn');if(ob)ob.hidden=subOpen;
   const ab=$('actionBar');if(ab)ab.hidden=subOpen||paused;
   $('map').hidden=subOpen||paused||(window._dwlReady&&!cfg.mini);if(subOpen||paused)$('bigMap').hidden=true;$('spl').hidden=subOpen;
   $('touch').hidden=!touchMode||subOpen||paused;document.body.classList.toggle('touch',touchMode);
-  if(parent!==window)parent.postMessage({type:'dwl:menu',open:menuOpen},location.origin);
+  if(parent!==window)parent.postMessage({type:'dwl:menu',open:menuOpen&&!$('menuOverlay').hidden},location.origin);
   const op=$('onlinePanel');if(op)op.classList.toggle('in-menu',menuOpen);
   try{if(typeof poolLightA!=='undefined'&&typeof poolLightB!=='undefined'){if(garageOpen){poolLightA.color.setHex(0xeef5ff);poolLightA.intensity=1.25;poolLightA.distance=14;poolLightA.position.set(root.position.x+2.8,root.position.y+2.6,root.position.z+2.8);poolLightB.color.setHex(0xff3830);poolLightB.intensity=.75;poolLightB.distance=10;poolLightB.position.set(root.position.x-2.6,root.position.y+1.8,root.position.z-2.2);}else if(typeof updatePooledLights==='function'){updatePooledLights();}}}catch(e){console.error('light err:',e);}
 };
@@ -5031,7 +4978,7 @@ function musicOn(){
 function soundOn(){try{const c=new AudioContext();c._out=c.createGain();c._out.gain.value=cfg.vol;c._ear=c.createBiquadFilter();c._ear.type='lowpass';c._ear.Q.value=.4;c._ear.frequency.value=2e4;c._out.connect(c._ear);c._ear.connect(c.destination);const g=c.createGain(),f=c.createBiquadFilter(),o=[c.createOscillator(),c.createOscillator()],wg=c.createGain(),wf=c.createBiquadFilter(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate,c.sampleRate);o[0].type='sawtooth';o[1].type='square';o.forEach(a=>{a.connect(f);a.start()});f.connect(g);g.connect(c._out);b.getChannelData(0).forEach((_,i,a)=>a[i]=Math.random()*2-1);n.buffer=b;n.loop=true;wf.type='lowpass';wf.frequency.value=700;n.connect(wf);wf.connect(wg);wg.connect(c._out);n.start();const rg=c.createGain(),rf=c.createBiquadFilter();rf.type='bandpass';rf.frequency.value=2600;rf.Q.value=.35;rg.gain.value=0;n.connect(rf);rf.connect(rg);rg.connect(c._out);au={c,g,f,o,wg,rg};engineVoice(au,spec);if(paused)c.suspend();else if(c.state==='suspended')c.resume()}catch(e){console.warn('sin audio:',e)}label()}
 $('snd').onclick=()=>{if(au){au.c.close();au=null;wantSnd=false}else{wantSnd=true;soundOn()}label();saveProgress()};
 let pv={};function pad(){let pads=[];try{pads=[...(navigator.getGamepads?.()||[])]}catch{} // la vista previa puede bloquear el mando
-  const g=pads.find(a=>a);if(!g)return null;const b=i=>g.buttons[i]?.value||0,hit=i=>{const n=b(i)>.5,r=n&&!pv[i];pv[i]=n;return r};if(hit(9)||menuOpen&&hit(0)){if(menuOpen&&$('settingsPanel').hidden&&$('exitOverlay').hidden)startGame();else pause(!paused)}if(!paused){if(hit(12))toggleMount();if(hit(13)&&state==='ride')toggleNeutral();if(hit(14))togglePush();if(hit(15))toggleEngine()}if(hit(3)&&!paused)nextCam();padHorn=b(11)>.5;if(hit(10)&&!paused)padKick=1;if(hit(2))once.q=1;if(hit(1))once.e=1;if(hit(8))once.r=1;const a=g.axes[0]||0,mv=g.axes[1]||0;return{move:Math.abs(mv)>.15?-mv:0,turn:Math.abs(a)>.12?-Math.sign(a)*(Math.abs(a)-.12)/.88:0,gas:b(7),front:b(6),rear:b(0),clutch:b(4)>.5,lift:b(5)>.5}}
+  const g=pads.find(a=>a);if(!g)return null;const b=i=>g.buttons[i]?.value||0,hit=i=>{const n=b(i)>.5,r=n&&!pv[i];pv[i]=n;return r};if(paused||menuOpen||garageOpen)NAV.pad(g,hit);if(hit(9)){if(menuOpen&&$('settingsPanel').hidden&&$('exitOverlay').hidden)startGame();else pause(!paused)}if(!paused){if(hit(12))toggleMount();if(hit(13)&&state==='ride')toggleNeutral();if(hit(14))togglePush();if(hit(15))toggleEngine()}if(hit(3)&&!paused)nextCam();padHorn=b(11)>.5;if(hit(10)&&!paused)padKick=1;if(hit(2))once.q=1;if(hit(1))once.e=1;if(hit(8))once.r=1;const a=g.axes[0]||0,mv=g.axes[1]||0;return{move:Math.abs(mv)>.15?-mv:0,turn:Math.abs(a)>.12?-Math.sign(a)*(Math.abs(a)-.12)/.88:0,gas:b(7),front:b(6),rear:b(0),clutch:b(4)>.5,lift:b(5)>.5}}
 // Choque con otros jugadores: cada moto es una cápsula de 1,9 m. Cada equipo calcula su mitad del golpe (misma masa),
 // así los dos salen empujados. Quien aparece encima de otro lo atraviesa hasta separarse.
 function segNear(ax,az,bx,bz,cx,cz,dx,dz){let b=null;const t=(px,pz,qx,qz,rx,rz,s)=>{const ux=rx-qx,uz=rz-qz,f=clamp(((px-qx)*ux+(pz-qz)*uz)/(ux*ux+uz*uz||1),0,1),ex=px-qx-ux*f,ez=pz-qz-uz*f,l=Math.hypot(ex,ez);if(!b||l<b.l)b={l,x:ex*s,z:ez*s,px:s>0?px:qx+ux*f,pz:s>0?pz:qz+uz*f}};
@@ -5798,6 +5745,27 @@ function drawBig(){
   if(MP.on)for(const q of MP.peers.values()){const X=q.cur.x*k+ox,Y=q.cur.z*k+oy;g.fillStyle=q.color||'#ff7a1a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(X,Y,6,0,7);g.fill();g.stroke();txt(q.name||'Amigo',X,Y-11,'#fff',1)}
   g.save();g.translate(px,py);g.rotate(-(foot?footH:h));g.fillStyle='#ef4444';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.stroke();g.fill();g.restore();
   g.textAlign='center';g.font='600 13px Inter,system-ui,sans-serif';g.fillStyle='#9fb0c5';g.fillText('M o Esc para cerrar',W/2,Hh-14)}
+// === MENÚS: ficha de cada moto, fondo en vídeo, manejo con flechas y mando, motos por marca y tipo, teletransporte y ajustes ===
+// potencia y punta salen de la curva de par, el cambio y el aire de cada moto, con las mismas cuentas que la física
+function BKI(b){if(b._k)return b._k;let w=0,at=0;for(let r=1500;r<=b.red;r+=50){const q=torqueAt(b,r)*r/7023.5;if(q>w){w=q;at=r}}
+  const A=b.gr||GR,k=(b.prim||1.93)*(b.fd||2.8),R0=b.tr||.31,m=b.kg+75,cd=b.cd||(b.fair?.64:.88);let top=0;for(let u=15;u<130;u+=.2){let F=0;for(const g of A)F=Math.max(F,torqueAt(b,u/R0*g*k*30/PI)*g*k*.9/R0);if(F<m*9.81*.012+.28*u*u*cd)break;top=u}
+  return b._k={cv:Math.round(w),at,top:Math.round(Math.min(top,b.vmax||999)*3.6)}}
+// fondo: el vídeo solo existe mientras el menú está a la vista. Se baja entero para que repita sin saltos con cualquier servidor; si falla, sin conexión o con movimiento reducido queda la foto
+function MENUBG(on){const S0=MENUBG,box=$('menuBg');box.hidden=!on;box.classList.toggle('sub',$('menuOverlay').hidden);if(!on){S0.n=(S0.n||0)+1;const o=S0.v;S0.v=null;if(o){o.onerror=null;o.pause();o.removeAttribute('src');o.load();o.remove()}if(S0.u)URL.revokeObjectURL(S0.u);S0.u='';return}
+  if(S0.v||S0.mal||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection&&navigator.connection.saveData)return;
+  const n=S0.n=(S0.n||0)+1,o=S0.v=document.createElement('video');o.muted=o.loop=o.playsInline=o.autoplay=true;o.preload='auto';for(const a of['muted','playsinline','loop','autoplay'])o.setAttribute(a,'');o.onplaying=()=>o.classList.add('on');box.appendChild(o);
+  const f=o.canPlayType('video/webm; codecs="vp9"')?'/assets/aistudio/menu_loop.webm':'/assets/aistudio/menu_loop.mp4',directo=()=>{if(n!==S0.n)return;o.onerror=()=>{S0.mal=1;S0.v=null;o.remove()};o.src=f};o.onerror=directo;
+  fetch(f).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(n!==S0.n)return;o.src=S0.u=URL.createObjectURL(b);o.play().catch(()=>{})}).catch(directo)}
+// flechas del teclado, cruceta y palanca: el foco salta al botón más cercano en esa dirección dentro de la ventana abierta
+const NAV=(()=>{const caja=()=>['recordsPanel','exitOverlay','onlinePanel','travelPanel','settingsPanel','garagePanel','m','menuOverlay'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetParent!==undefined&&e.getClientRects().length),
+    ls=b=>[...b.querySelectorAll('button,input,select')].filter(e=>!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');let rep=0,was='';
+  function ve(dx,dy){const b=caja();if(!b)return false;const L=ls(b),a=document.activeElement;if(!L.length)return false;if(!L.includes(a)){L[0].focus({focusVisible:true});return true}
+    const q=a.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;let s=1e9,to=null;for(const e of L){if(e===a)continue;const r=e.getBoundingClientRect(),u=dx?(dx>0?r.left-q.right:q.left-r.right):(dy>0?r.top-q.bottom:q.top-r.bottom);if(u<-2)continue;const w=dx?Math.max(0,Math.max(r.top-q.bottom,q.top-r.bottom)+q.height/2)+Math.abs(r.top+r.height/2-Y)*.4:Math.max(0,Math.max(r.left-q.right,q.left-r.right))+Math.abs(Math.max(r.left,Math.min(X,r.right))-X)*.4,c=u+w*2.2;if(c<s){s=c;to=e}}
+    if(to){to.focus({focusVisible:true});to.scrollIntoView({block:'nearest',inline:'nearest'})}return true}
+  addEventListener('keydown',e=>{if(!(paused||menuOpen||garageOpen)||e.ctrlKey||e.altKey)return;const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],a=document.activeElement;if(!k||a&&a.type==='range'&&k[0]||a&&a.type==='text'&&k[0])return;if(ve(...k))e.preventDefault()});
+  return{ve,pad(g,hit){const t=performance.now(),ax=g.axes[0]||0,ay=g.axes[1]||0,dn=i=>g.buttons[i]&&g.buttons[i].value>.5,d=dn(12)||ay<-.6?[0,-1]:dn(13)||ay>.6?[0,1]:dn(14)||ax<-.6?[-1,0]:dn(15)||ax>.6?[1,0]:null,k=d?d.join():'';
+      if(d&&(k!==was||t>rep)){rep=t+(k!==was?380:120);const a=document.activeElement;if(d[0]&&a&&a.type==='range'){d[0]>0?a.stepUp(Math.max(1,(a.max-a.min)/a.step/20|0)):a.stepDown(Math.max(1,(a.max-a.min)/a.step/20|0));a.dispatchEvent(new Event('input'))}else ve(...d)}was=k;
+      if(hit(0)){const b=caja(),a=document.activeElement;if(b&&b.contains(a)&&a!==b)a.click();else if(menuOpen&&!$('menuOverlay').hidden)startGame()}if(hit(1)&&!(menuOpen&&!$('menuOverlay').hidden))onkeydown({key:'Escape',preventDefault(){}})}}})();
 try{syncSettingsUI();}catch(e){console.error('syncSettingsUI:',e);}
 try{quality();}catch(e){console.error('quality:',e);}
 try{label();}catch(e){console.error('label:',e);}
@@ -6573,7 +6541,7 @@ function loop(t){
   }
   if(!Number.isFinite(C.position.x)||!Number.isFinite(C.position.y)||!Number.isFinite(C.position.z)){place(safe);now.p.copy(root.position);now.q.copy(root.quaternion);camRig.init=false;updateCam(t,0.016);}
   mpTick(nowSec,d);LFS.draw();
-  try{render(nowSec);}catch(e){console.error('render err:',e);R.setRenderTarget(null);}
+  try{if(!menuOpen||garageOpen||frame<150||frame%90===0)render(nowSec)}catch(e){console.error('render err:',e);R.setRenderTarget(null);}
   // la posición exacta de la física se repone después de dibujar: antes la moto salía por delante de la cámara
   if(!paused){root.position.copy(now.p);root.quaternion.copy(now.q)}gauge();if(frame%2===0)drawMap();if(frame%6===0)drawBig();requestAnimationFrame(loop)
 }
