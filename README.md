@@ -1,6 +1,6 @@
 # Drive With Lag
 
-Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Diez motos, 16 rutas con nombre en 44 km de vías (puertos, costa, autovía, avenidas), una ciudad de 500 × 500 m con túnel y aparcamiento subterráneo, y cuatro pistas de barro (5,8 km) donde las ruedas dejan huella, modo a pie y multijugador por salas.
+Simulador 3D nocturno de motos en mundo abierto, para navegador, móvil y Windows. Once motos, 16 rutas con nombre en 44 km de vías (puertos, costa, autovía, avenidas), una ciudad de 500 × 500 m con túnel y aparcamiento subterráneo, y cuatro pistas de barro (5,8 km) donde las ruedas dejan huella, modo a pie y multijugador por salas.
 
 ## Ejecutar
 
@@ -77,6 +77,10 @@ En pantallas táctiles los botones aparecen solos.
 - `src/`: página contenedora e instalación como app.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
+
+## Novedades 1.6.0
+
+- **Moto nueva:** KTM 1290 Super Duke, con física, postura, escapes y voz de V2 propias. Modelo 3D de [Moon1376464](https://sketchfab.com/3d-models/ktm-1290-super-duke-low-poly-and-stylized-d6616c83ea324308bd36e34ea745b5e1), modificado (CC BY 4.0).
 
 ## Novedades 1.5.9
 
