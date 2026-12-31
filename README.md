@@ -78,6 +78,14 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.9.0
+
+- Logotipo propio y menú principal nuevo, con un vídeo en bucle de nueve tomas del juego de fondo.
+- Motocicletas en un menú aparte, por marca y por tipo, con miniatura, potencia, punta y comparación con la moto actual.
+- Teletransporte por zonas desplegables con mapa en el que se puede pulsar.
+- Ajustes por categorías; pausa, online y tiempos con el mismo estilo. Todo se maneja también con flechas y mando.
+- Texto fijo PRIORITY arriba de la pantalla.
+
 ## Novedades 1.8.0
 
 - **Ducati Monster 1100** en el puesto de la Naked Roja: escaneo limpio, ruedas y discos nuevos, dos silenciosos de titanio, física y postura propias. Modelo 3D de [charlyhayoz](https://sketchfab.com/3d-models/ducati-monster-8c5f5943533e47b8af90873f6c6c8563), modificado (CC BY 4.0).
