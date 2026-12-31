@@ -426,7 +426,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   </nav>
   <footer class="menu-bar">
     <h3 id="msName"></h3><dl id="msSpec"></dl>
-    <div class="menu-id"><p class="menu-ver">Versión 1.11.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 14 motocicletas y salas online</p></div>
+    <div class="menu-id"><p class="menu-ver">Versión 1.12.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 15 motocicletas y salas online</p></div>
   </footer>
 </div>
 <!-- TELETRANSPORTE -->
@@ -3332,7 +3332,11 @@ const BIKES=[
   // Yamaha DT 125: dos tiempos de 123 cc refrigerado por aire, 16 CV a 7000; batalla 1385 mm, freno de disco y suspensión larga
   {n:'Yamaha DT 125',marca:'Yamaha',tipo:'Off-road',ano:2004,sit:[.93,.24,.36],key:[.49,.06,.45,.42],sk:{3:1},sim:'dt125',cy:1,model:'dt_125',adv:1,cr:'Modelo 3D: e-restrepo1114, modificado · CC BY 4.0',flame:[-.131,.73,.99],fp:-.35,peg:[.19,.33,.215],pk:.67,w:1,c:'#1f7f7a',cyl:2,kg:110,nm:16.5,red:8500,mode:'2T',cd:.72,cg:.68,ag:.80,idle:1350,
     gr:[2.833,1.875,1.412,1.143,.957,.818],prim:3.227,fd:3.563,tr:.323,L:1.385,H:.66,lean:.80,
-    tq:[[1300,6.5],[3000,9],[4500,11.5],[5500,14.5],[6500,16.5],[7200,16],[8000,12.5],[8500,9.5]]}
+    tq:[[1300,6.5],[3000,9],[4500,11.5],[5500,14.5],[6500,16.5],[7200,16],[8000,12.5],[8500,9.5]]},
+  // Yamaha YZF-R3: bicilíndrico en paralelo de 321 cc a 180°, 42 CV a 10750 y 29,6 Nm a 9000; batalla 1380 mm
+  {n:'Yamaha YZF-R3',marca:'Yamaha',tipo:'Superdeportiva',ano:2017,sit:[.92,.29,.86],key:[.654,.05,.6,.36],sk:{10:1},sim:'r3',model:'yamaha_r3',fair:1,cr:'Modelo 3D: e-restrepo1114, modificado · CC BY 4.0',flame:[.206,.449,.735],fp:-.25,peg:[.215,.325,.275],pk:.68,w:1,c:'#1650e0',cyl:2,kg:169,nm:29.6,red:12500,mode:'STD',cd:.52,cg:.64,ag:1.04,idle:1300,
+    gr:[2.5,1.824,1.348,1.087,.92,.8],prim:3.043,fd:3.071,tr:.313,L:1.38,H:.58,lean:.90,
+    tq:[[1300,15],[3000,21],[5000,25],[7000,28],[9000,29.6],[10000,28.8],[10750,27.4],[12000,22],[12500,18]]}
 ];
 const black=std('#14151a',.2,.55),dark=std('#34373d',.8,.45),chrome=std('#d5d8dc',1,.22),rubber=std('#0b0b0c',0,.95),gold=std('#c99a2e',1,.3),blue=std('#1558d6',.8,.3),red=std('#c41e1e',.2,.4),white=std('#e8e8e8',.1,.4),glass=std('#05070a',1,.05),lamp=new T.MeshBasicMaterial({color:new T.Color(3,3.3,3.6)});
 // Reloj redondo: esfera negra con el cuentavueltas de rayas alrededor, marcha en ámbar, velocidad, parcial y gasolina
@@ -3383,7 +3387,8 @@ const EXB=[
   [['ak','Tipo Akrapovič titanio','Trueno grave y redondo'],['au','Tipo Austin Racing','Casi libre, llamaradas azules'],['te','Tipo Termignoni','Latido profundo, llama violeta']],
   [['sc','Tipo SC-Project corto','Chillido de pista, llama azul'],['ak','Tipo Akrapovič','Lleno y afilado'],['au','Tipo Austin Racing','Sin filtro, llamaradas azules']],
   [['te','Tipo Termignoni','Trueno grave, llama violeta'],['ak','Tipo Akrapovič','Hondo y lleno, titanio'],['sc','Tipo SC-Project corto','Ladrido seco, llama azul']],
-  [['ar','Tipo Arrow','Seco y metálico'],['yo','Tipo Yoshimura','Más ronco en medios'],['sc','Tipo SC-Project corto','Casi libre, chillón arriba']]];
+  [['ar','Tipo Arrow','Seco y metálico'],['yo','Tipo Yoshimura','Más ronco en medios'],['sc','Tipo SC-Project corto','Casi libre, chillón arriba']],
+  [['ak','Tipo Akrapovič','Lleno y redondo, titanio'],['yo','Tipo Yoshimura','Ronco en medios'],['sc','Tipo SC-Project corto','Seco y agudo, llama azul']]];
 EXT.mt={...EXT.st,fl:2,fk:1.3};// la MT-09 de serie escupe llama azul violeta (vídeo de referencia)
 const exK=(i,x)=>x?EXB[i][x-1][0]:'st',exT=(i,x)=>EXT[!x&&BIKES[i].model==='mt09_sp'?'mt':exK(i,x)];
 // silenciadores a la vista: se montan sobre la boca del escape (eje z hacia atrás) y comparten geometría entre motos y jugadores
@@ -3398,7 +3403,7 @@ const canM={},canOf=(()=>{const m=(k,c,a,b)=>canM[k]||(canM[k]=(()=>{const q=std
   return k=>H[k]||(H[k]=mk[k]())})();
 // monta el escape elegido en una moto (propia o ajena): silenciador y color de la llama
 // dónde se corta el escape de serie de cada moto y dónde empalma el nuevo: [z del corte, empalme xyz, boca xyz]. La Z1000 lleva uno por lado
-const EXCUT=[[.42,.15,.615,.36,.185,.775,.80],[.44,.19,.34,.42,.22,.50,.84],[.27,.158,.255,.25,.19,.42,.76],[.38,.155,.335,.36,.205,.465,.80],[.42,.185,.385,.41,.215,.516,.72],[.42,.185,.43,.40,.21,.80,.92],[.42,.175,.36,.41,.21,.53,.86],[.04,.055,.17,.02,.215,.36,.62],[.31,.110,.618,.29,.125,.94,.82],[.44,.125,.600,.41,.185,.74,.72],[.305,.135,.262,.30,.200,.500,.69],[.425,.185,.375,.415,.205,.45,.78],[.16,.150,.215,.15,.215,.335,.56],[.66,-.115,.715,.62,-.128,.742,.97]],EXLEN={sc:.215,au:.245,ak:.275,yo:.305,te:.285,ar:.275},linkC={};
+const EXCUT=[[.42,.15,.615,.36,.185,.775,.80],[.44,.19,.34,.42,.22,.50,.84],[.27,.158,.255,.25,.19,.42,.76],[.38,.155,.335,.36,.205,.465,.80],[.42,.185,.385,.41,.215,.516,.72],[.42,.185,.43,.40,.21,.80,.92],[.42,.175,.36,.41,.21,.53,.86],[.04,.055,.17,.02,.215,.36,.62],[.31,.110,.618,.29,.125,.94,.82],[.44,.125,.600,.41,.185,.74,.72],[.305,.135,.262,.30,.200,.500,.69],[.425,.185,.375,.415,.205,.45,.78],[.16,.150,.215,.15,.215,.335,.56],[.66,-.115,.715,.62,-.128,.742,.97],[.265,.165,.36,.25,.205,.47,.745]],EXLEN={sc:.215,au:.245,ak:.275,yo:.305,te:.285,ar:.275},linkC={};
 const exHeat=(G,f)=>{const A=G.attributes.position,H=new Float32Array(A.count);for(let q=0;q<A.count;q++)H[q]=f(A,q);G.setAttribute('aHt',new T.BufferAttribute(H,1))};
 // tubo que une el colector de la moto con el silenciador nuevo
 function linkGeo(i,k,grp){const id=i+k;if(linkC[id])return linkC[id];const c=EXCUT[i],ax=V(0,0,1).applyEuler(grp.rotation),J=V(c[1],c[2],c[3]),E=V(c[4],c[5],c[6]).addScaledVector(ax,-EXLEN[k]),P=[J.clone().add(V(-.004,-.018,-.05)),J,E.clone().addScaledVector(ax,-.07),E.clone().addScaledVector(ax,.015)];
@@ -3620,7 +3625,7 @@ function build(b){return addKit(addStand(build0(b),b),b)}
 // ACCESORIOS del manillar: reloj redondo, móvil con GPS y retrovisores que reflejan de verdad
 const kitMat=std('#141518',.25,.5),kitRim=std('#3a3d42',.6,.35),mirOff=std('#aebccb',.3,.36),MIRT=new T.WebGLRenderTarget(384,192,{type:T.HalfFloatType}),mirCam=new T.PerspectiveCamera(33,2,.5,3200),
   mirMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:{value:MIRT.texture}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 q;void main(){gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(4.))*.94+.004,1.);}'}),
-  KIT=[[1.075,-.475],[1.100,-.435],[1.030,-.430,-.92],[1.205,-.44],[1.065,-.440],[1.235,-.49],[1.045,-.520],[1.085,-.445,-.80],[1.215,-.385],[1.075,-.415,-.85],[1.16,-.400,-.85],[1.045,-.520],[1.09,-.36,-.95],[1.225,-.245,-.75]];
+  KIT=[[1.075,-.475],[1.100,-.435],[1.030,-.430,-.92],[1.205,-.44],[1.065,-.440],[1.235,-.49],[1.045,-.520],[1.085,-.445,-.80],[1.215,-.385],[1.075,-.415,-.85],[1.16,-.400,-.85],[1.045,-.520],[1.09,-.36,-.95],[1.225,-.245,-.75],[1.03,-.47,-.85]];
 // cada cristal enseña su lado de la vista trasera, invertida como en un espejo
 const mirUV=(s,x,y,a)=>[1-((s<0?0:.5)+.5*(.5+(x-.5)*Math.min(1,a))),.5+(y-.5)*Math.min(1,1/a)];
 function rrect(w,h,q){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+q,y);s.lineTo(x+w-q,y);s.quadraticCurveTo(x+w,y,x+w,y+q);s.lineTo(x+w,y+h-q);s.quadraticCurveTo(x+w,y+h,x+w-q,y+h);s.lineTo(x+q,y+h);s.quadraticCurveTo(x,y+h,x,y+h-q);s.lineTo(x,y+q);s.quadraticCurveTo(x,y,x+q,y);return s}
@@ -3752,6 +3757,7 @@ function loadModel(name){return modelCache[name]||(modelCache[name]=getBin(name)
   return{H,meshes}}).catch(e=>{delete modelCache[name];console.warn('modelo no disponible:',e);throw e}))}
 // medidas de cada moto (las calcula el conversor a partir del modelo)
 const MODEL_DIM={
+  yamaha_r3:{wf:[.2951,-.6702],wr:[.3134,.71],rf:.2951,rr:.3134,piv:[.95,-.365],ang:.436,grip:[.308,.93,-.254],arm:[.416,.138]},
   dt_125:{wf:[.364,-.6734],wr:[.323,.71],rf:.364,rr:.323,piv:[.95,-.27],ang:.507,grip:[.304,1.153,-.188],arm:[.498,.259]},
   mt09_sp:{wf:[.2991,-.72],wr:[.3138,.71],rf:.2996,rr:.3134,piv:[.913,-.4031],ang:.4395,grip:[.37,1.053,-.247],arm:[.4221,.2355]},
   africa_twin:{wf:[.3425,-.865],wr:[.3288,.71],rf:.3407,rr:.3306,piv:[.9988,-.4362],ang:.5,grip:[.369,1.143,-.235],arm:[.4553,.1476]},
@@ -3989,7 +3995,8 @@ const HTP=[
   [['g8',-.3,.1,-.5,.3,.8,.8]],
   [['g8',-.3,.1,-.5,.3,.8,.9]],
   [['g3',-.3,.1,-.4,.3,.5,.55]],
-  [['g9',-.3,.5,.7,.1,.9,1.1]]];
+  [['g9',-.3,.5,.7,.1,.9,1.1]],
+  [['g12',-.3,.1,-.4,.3,.62,.9],['g11',-.1,.15,.2,.4,.75,.9]]];
 function heatGeo(g,b){if(g._htD)return;g._htD=1;const L=HTP[BIKES.indexOf(b)],U=g.userData,zt=U.flames?U.flames.grp.position.z:.8,p=V(),inv=new T.Matrix4(),M=new T.Matrix4();if(!L)return;g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
   g.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material.isMeshStandardMaterial||o.material.transparent)return;const m=o.material._pm||o.material,k=o._mk||(m._mi===undefined||m._mi==='s'?'':String(m._mi)),Q=L.filter(q=>q[0]===k),G=o.geometry;if(!Q.length||G._ht)return;for(let q=o.parent;q&&q!==g;q=q.parent)if(q===U.wf||q===U.wr||q===U.lug||q===U.std)return;G._ht=1;
     // islas de triángulos unidos por posición
@@ -4234,7 +4241,7 @@ const BIKE_PTS=[
   [.36,1.22,-.45,.06,.22,.34]  // espejo der
 ];
 // medidas reales de cada modelo: morro, colín, manillar (medio ancho, alto, fondo) y estribos (medio ancho, alto)
-const BDIM=[[1.05,1.02,.43,1.03,-.42,.29,.36],[1.02,1.02,.47,1.06,-.24,.29,.35],[1.02,1.03,.40,.98,-.28,.32,.45],[1.20,1.20,.44,1.23,-.45,.25,.46],[1.00,1.02,.40,1.09,-.51,.32,.41],[1.21,1.12,.48,1.35,-.27,.42,.52],[1.05,1.06,.43,1.02,-.60,.29,.50],[1.02,1.00,.41,1.05,-.32,.30,.38],[1.11,1.05,.47,1.22,-.26,.25,.40],[1.01,1.03,.41,.98,-.34,.29,.40],[1.04,1.06,.42,1.04,-.32,.28,.36],[1.00,1.02,.42,1.02,-.60,.28,.38],[1.16,1.11,.48,1.10,-.26,.29,.32],[1.04,1.17,.42,1.16,-.19,.21,.33]],bikeL=i=>(BDIM[i][0]+BDIM[i][1])/2-.27;
+const BDIM=[[1.05,1.02,.43,1.03,-.42,.29,.36],[1.02,1.02,.47,1.06,-.24,.29,.35],[1.02,1.03,.40,.98,-.28,.32,.45],[1.20,1.20,.44,1.23,-.45,.25,.46],[1.00,1.02,.40,1.09,-.51,.32,.41],[1.21,1.12,.48,1.35,-.27,.42,.52],[1.05,1.06,.43,1.02,-.60,.29,.50],[1.02,1.00,.41,1.05,-.32,.30,.38],[1.11,1.05,.47,1.22,-.26,.25,.40],[1.01,1.03,.41,.98,-.34,.29,.40],[1.04,1.06,.42,1.04,-.32,.28,.36],[1.00,1.02,.42,1.02,-.60,.28,.38],[1.16,1.11,.48,1.10,-.26,.29,.32],[1.04,1.17,.42,1.16,-.19,.21,.33],[1.08,1.12,.40,1.00,-.25,.27,.33]],bikeL=i=>(BDIM[i][0]+BDIM[i][1])/2-.27;
 const bikePts=i=>{const [f,r,b,by,bz,p,py]=BDIM[i],P=BIKE_PTS.map(q=>q.slice()),st=(k,x,y,z)=>{P[k][0]=Math.sign(P[k][0])*x;P[k][1]=y;P[k][2]=z};st(0,0,.30,.29-f);st(1,0,.30,r-.29);for(const k of[2,3])st(k,b-.05,by-.05,bz);for(const k of[4,5])st(k,p-.04,py,.20);st(10,0,.96,.26-f);st(11,0,.99,r-.16);for(const k of[12,13])st(k,b-.10,by+.05,bz-.06);return P};
 function gNorm(px,pz,out){const e=.25,hx=ground(px+e,pz)-ground(px-e,pz),hz=ground(px,pz+e)-ground(px,pz-e);out.set(-hx,2*e,-hz).normalize();if(out.y<.45)out.set(out.x,.45,out.z).normalize();return out}
 function applyInvI(vIn,q,invI,out){_q3.copy(q).invert();out.copy(vIn).applyQuaternion(_q3);out.set(out.x*invI.x,out.y*invI.y,out.z*invI.z);return out.applyQuaternion(q)}
@@ -5096,6 +5103,7 @@ function mkTunnelIR(ctx){
 // Motor por explosiones: bucles de ~1,4 s con cada encendido en su ángulo, variación entre cilindros y ciclos,
 // y el escape como tubo resonante. Se sintetizan una vez por moto y se mezclan según las rpm.
 const ENGINE_SYN={
+  yamaha_r3:{ang:[0,180],cyl:[1,.93],tau:.0024,noise:.30,pipe:.0042,fb:-.58,damp:.40,res:[[210,4,.7],[620,4,.55],[1900,3,.22]],refs:[1350,3800,7000,10800]},
   dt_125:{ang:[0,360],cyl:[1,.93],tau:.0024,noise:.34,pipe:.0046,fb:-.52,damp:.34,res:[[235,4,.8],[720,4,.6],[1900,3,.3]],refs:[1350,3200,5400,7800]},
   b0:{ang:[0,270],cyl:[1,.90],tau:.0031,noise:.28,pipe:.0048,fb:-.60,damp:.46,res:[[170,4,.7],[480,4,.5],[1400,3,.18]],refs:[1400,3300,5800,8800]},
   b3:{ang:[0,180,360,540],cyl:[1,.95,.98,1.04],tau:.0019,noise:.33,pipe:.0035,fb:-.60,damp:.36,res:[[240,4,.55],[760,4,.55],[2350,3,.24]],refs:[1400,3900,7400,11500]},
@@ -5204,6 +5212,8 @@ class E4{
 // ct: corte fuerte/flojo, encendido fuerte/flojo (s) y desorden; dr, dm: caída de vueltas; bo: golpe al volver la chispa; pp, pg, pf: petardeo.
 // Medido en vídeos: XJ6 19,3 golpes/s a 11.500; Z1000 16/s a 11.400; Africa Twin 6,4/s a 8.260; S1000RR 21/s a 14.740. MT-09 20/s a 10.200. bk: petardazo suelto al bajar de vueltas
 E4.CF={
+  // YZF-R3: dos cilindros a 180° (explosiones a 180° y 540°), pulso cojo abajo y zumbido agudo arriba
+  r3:{off:[0,.25],h:[1.95,2.28],p:[1.32,1.32],t:3.75,g:[0,0],k:[1,.92],bq:[[205,2.5],[470,2.2],[235,1.5],[1020,1.7],[2500,1.3]],red:12500,ct:[.030,.028,.034,.038,.08],al:1,j:.20,ca:[.08,.11],dr:19000,dm:760,bo:.42,pp:.13,pd:.035,pg:1.35,pf:145,bk:1.2,tb:.00160,lp:1.08,eq:[[3,4,-2,0,-4,2,5,-6],[-6,2,4,1,1,2,3,-3]],lv:.95,li:[1.6,.6],nz:.7,ku:1.6},
   // DT 125: monocilíndrico de dos tiempos, una explosión por vuelta; tubarro que resuena arriba, sin freno motor ni petardeo
   dt125:{off:[0,.5],h:[3.1,3.1],p:[2.2,2.2],t:4.3,g:[0,0],k:[1,.95],bq:[[260,2.4],[610,2.4],[245,3.2],[960,2.6],[2750,1.6]],red:8500,ct:[.034,.030,.036,.040,.09],al:1,j:.26,ca:[.10,.14],dr:15000,dm:700,bo:.25,pp:.03,pd:.004,pg:.8,pf:170,bk:0,tb:.00135,lp:1.25,eq:[[-2,3,4,1,2,3,2,-4],[-9,0,6,4,3,4,2,-3]],lv:1.0,li:[1.5,.5],nz:.9},
   xj6n:{off:[0,.25,.75,.5],h:[1.86,2.22,2.06,1.78],p:[1.24,1.46],t:3.55,g:[0,1,1,0],k:[1,.84,.93,1.12],bq:[[205,2.6],[470,2.2],[238,1.5],[930,1.7],[2350,1.3]],red:11500,ct:[.030,.021,.024,.0286,.07],al:1,j:0,ca:[0.17,0.27],dr:24000,dm:1050,bo:.22,pp:.07,pd:.030,pg:1.25,pf:150,bk:0,tb:.00150,lp:1,eq:[[8.0,-6.3,1,-1.8,.6,6,11.4,.4],[-2.0,-8.3,-2,1.2,4.6,6,8.4,3.4]],lv:.78,li:[2.1,1.1]},
@@ -6475,16 +6485,16 @@ const NAV=(()=>{const caja=()=>['prView','recordsPanel','exitOverlay','onlinePan
       if(d&&(k!==was||t>rep)){rep=t+(k!==was?600:150);const a=document.activeElement;if(d[0]&&a&&a.type==='range'){d[0]>0?a.stepUp(Math.max(1,(a.max-a.min)/a.step/20|0)):a.stepDown(Math.max(1,(a.max-a.min)/a.step/20|0));a.dispatchEvent(new Event('input'))}else ve(...d)}was=k;
       if(hit(0)){const b=caja(),a=document.activeElement;if(b&&b.contains(a)&&a!==b)a.click();else if(menuOpen&&!$('menuOverlay').hidden)startGame()}if(hit(1)&&!$('prView').hidden)$('prX').click();else if(hit(1)&&!(menuOpen&&!$('menuOverlay').hidden))onkeydown({key:'Escape',preventDefault(){}})}}})();
 // --- motos: por marca o por tipo, con la otra clasificación como subcategoría ---
-const BKT=[['Naked','Naked'],['Hypernaked','Hypernaked'],['Superdeportiva','Superdeportivas'],['Trail','Trail y aventura'],['Off-road','Off-road'],['Cruiser','Cruiser']],bkMarca=b=>b.marca||'Otras marcas',bkTipo=b=>b.tipo||'Naked',BKF={por:0,a:'',b:''},MINI_N=14;// MINI_N: motos que trae motos_mini.webp; las que falten salen con su color
+const BKT=[['Naked','Naked'],['Hypernaked','Hypernaked'],['Superdeportiva','Superdeportivas'],['Trail','Trail y aventura'],['Off-road','Off-road'],['Cruiser','Cruiser']],bkMarca=b=>b.marca||'Otras marcas',bkTipo=b=>b.tipo||'Naked',BKF={por:0,a:'',b:''},MINI_N=15;// MINI_N: motos que trae motos_mini.webp; las que falten salen con su color
 function bkCuenta(L,k){const m=new Map(),o=BKT.map(q=>q[0]);L.forEach(b=>{const v=k?bkTipo(b):bkMarca(b);m.set(v,(m.get(v)||0)+1)});return[...m].sort((p,q)=>k?(o.indexOf(p[0])+99)%99-(o.indexOf(q[0])+99)%99:(p[0]==='Otras marcas')-(q[0]==='Otras marcas')||p[0].localeCompare(q[0]))}
 const bkNom=(k,v)=>k?(BKT.find(q=>q[0]===v)||[0,v])[1]:v,bkDe=(b,k)=>k?bkTipo(b):bkMarca(b);
 // modelos que ya están en modelos/ pero sin física, sonido ni postura: se ven en la lista y no se pueden escoger
-const PRONTO=[['Suzuki','Hayabusa','Superdeportiva','haya','Modelo 3D: amogusstrikesback2 · CC BY 4.0'],['Suzuki','GSX-R 600','Superdeportiva','gsxr','Modelo 3D: dragos12_ · CC BY 4.0'],['Yamaha','YZF-R3','Superdeportiva','r3','Modelo 3D: e-restrepo1114 · CC BY 4.0'],['Yamaha','YZ450F','Off-road','yz','Modelo 3D: Res1n · CC BY 4.0'],['Husqvarna','FS 450','Off-road','fs','Modelo 3D: OUTPISTON · CC BY-NC-SA 4.0'],['Honda','Twister 300','Naked','tw','Modelo 3D: DevanirGrau']];
+const PRONTO=[['Suzuki','Hayabusa','Superdeportiva','haya','Modelo 3D: amogusstrikesback2 · CC BY 4.0'],['Suzuki','GSX-R 600','Superdeportiva','gsxr','Modelo 3D: dragos12_ · CC BY 4.0'],['Yamaha','YZ450F','Off-road','yz','Modelo 3D: Res1n · CC BY 4.0'],['Husqvarna','FS 450','Off-road','fs','Modelo 3D: OUTPISTON · CC BY-NC-SA 4.0'],['Honda','Twister 300','Naked','tw','Modelo 3D: DevanirGrau']];
 // visor: 24 fotos de cada modelo en una lámina de 6x4; arrastrar pasa de una a otra
 const prVer=(()=>{const V=$('prView'),G=$('prGiro');let k=0,x0=null,k0=0,de=null;const pon=n=>{k=(n%24+24)%24;G.style.backgroundPosition=k%6*20+'% '+(k/6|0)*100/3+'%'},cierra=()=>{V.hidden=true;de&&de.isConnected&&de.focus()};
   G.onpointerdown=e=>{x0=e.clientX;k0=k;G.setPointerCapture(e.pointerId)};G.onpointermove=e=>{if(x0!==null)pon(k0+Math.round((e.clientX-x0)/18))};G.onpointerup=G.onpointercancel=()=>{x0=null};
   $('prX').onclick=cierra;V.onclick=e=>{if(e.target===V)cierra()};addEventListener('keydown',e=>{if(V.hidden||$('garagePanel').hidden)return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)pon(k+d);else if(e.key==='Escape')cierra();else if(e.key==='Enter'||e.key===' '||e.key==='Tab'){if(e.key==='Tab')e.preventDefault();$('prX').focus();return}else return;e.preventDefault();e.stopImmediatePropagation()},true);
-  return(q,e)=>{de=e;$('prNom').textContent=q[0]+' '+q[1];$('prCred').textContent=q[4];G.style.backgroundImage=PRSRC[q[3]];pon(0);V.hidden=false;$('prX').focus()}})(),PRSRC={haya:"url('/assets/aistudio/giro_haya.webp')",gsxr:"url('/assets/aistudio/giro_gsxr.webp')",r3:"url('/assets/aistudio/giro_r3.webp')",yz:"url('/assets/aistudio/giro_yz.webp')",fs:"url('/assets/aistudio/giro_fs.webp')",tw:"url('/assets/aistudio/giro_tw.webp')"};
+  return(q,e)=>{de=e;$('prNom').textContent=q[0]+' '+q[1];$('prCred').textContent=q[4];G.style.backgroundImage=PRSRC[q[3]];pon(0);V.hidden=false;$('prX').focus()}})(),PRSRC={haya:"url('/assets/aistudio/giro_haya.webp')",gsxr:"url('/assets/aistudio/giro_gsxr.webp')",yz:"url('/assets/aistudio/giro_yz.webp')",fs:"url('/assets/aistudio/giro_fs.webp')",tw:"url('/assets/aistudio/giro_tw.webp')"};
 function bkLista(){const F=BKF,cont=$('bikeCards'),key=[F.por,F.a,F.b].join('|');if(cont.dataset.k===key)return;cont.dataset.k=key;
   [...$('bkPor').children].forEach((e,i)=>{e.classList.toggle('on',i===F.por);e.setAttribute('aria-pressed',i===F.por);e.onclick=()=>{F.por=i;F.a=F.b='';updateGarageUI()}});
   const box=$('bkCats');box.innerHTML='';const fila=(t,n,on,sub,f)=>{const e=document.createElement('button');e.type='button';e.className='bk-cat'+(sub?' sub':'')+(on?' on':'');e.innerHTML='<span></span><i></i>';e.firstChild.textContent=t;e.lastChild.textContent=n;e.setAttribute('aria-pressed',on);e.onclick=()=>{f();const L=bkSel();if(!L.includes(previewIdx))bkVer(L[0]);updateGarageUI();[...box.children].find(q=>q.firstChild.textContent===t)?.focus({focusVisible:document.activeElement&&false})};box.appendChild(e)};

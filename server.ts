@@ -258,7 +258,7 @@ function sanitizeRecordEntry(raw: unknown, track: Track): RecordEntry | null {
   const [minT, maxT] = TRACK_BOUNDS[track];
   if (typeof o.t !== 'number' || !Number.isFinite(o.t) || o.t < minT || o.t > maxT) return null;
   const name = cleanName(o.name, 'Piloto');
-  const bikeIdx = Math.round(clamp(o.bikeIdx, 0, 13, 0));
+  const bikeIdx = Math.round(clamp(o.bikeIdx, 0, 14, 0));
   const at = typeof o.at === 'number' && Number.isFinite(o.at) && o.at > 0 ? Math.round(o.at) : Date.now();
   return {name, bikeIdx, t: Math.round(o.t * 1000) / 1000, at};
 }
@@ -312,7 +312,7 @@ function submitRecord(track: Track, rawName: unknown, rawBikeIdx: unknown, rawT:
   }
   const t = Math.round(rawT * 1000) / 1000;
   const name = cleanName(rawName, 'Piloto');
-  const bikeIdx = Math.round(clamp(rawBikeIdx, 0, 13, 0));
+  const bikeIdx = Math.round(clamp(rawBikeIdx, 0, 14, 0));
   const key = name.toLowerCase();
   const list = records[track];
   const existingIdx = list.findIndex((e) => e.name.toLowerCase() === key);
@@ -642,7 +642,7 @@ export class ErrorOverlay extends HTMLElement {}
       if (msg.type === 'join') {
         const nextRoom = cleanRoom(msg.room);
         const name = cleanName(msg.name, id);
-        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 13, 0));
+        const bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 14, 0));
 
         const target = rooms.get(nextRoom);
         if (target && !target.has(id) && target.size >= MAX_PLAYERS_PER_ROOM) {
@@ -765,7 +765,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.v = clamp(msg.v, -5, 150, player.v);
         player.gear = Math.round(clamp(msg.gear, 1, 6, player.gear));
         player.rpm = clamp(msg.rpm, 0, 18000, player.rpm);
-        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 13, player.bikeIdx));
+        player.bikeIdx = Math.round(clamp(msg.bikeIdx, 0, 14, player.bikeIdx));
         player.steer = clamp(msg.steer, -0.8, 0.8, player.steer);
         player.sus0 = clamp(msg.sus0, -0.15, 0.15, player.sus0);
         player.sus1 = clamp(msg.sus1, -0.15, 0.15, player.sus1);
