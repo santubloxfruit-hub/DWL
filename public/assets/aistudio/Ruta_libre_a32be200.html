@@ -339,7 +339,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.5.3 · 31 dic 2026</p>
+    <p class="menu-ver">Versión 1.5.4 · 31 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -2885,7 +2885,11 @@ const BIKES=[
   // Yamaha XJ6N: 600 cc, 78 CV a 10000, 59,7 Nm a 8500; primaria 86/44, final 46/16, batalla 1440 mm
   {n:'Yamaha XJ6N',sit:[.93,.26,.56],key:'w',sk:{28:1,25:1,g5:'step(.69,vDL.y)',l0:'step(.29,length(vDL.yz-vec2(.297,-.733)))*step(abs(vDL.x),.108)*step(vDL.y,.625)'},sim:'xj6n',model:'xj6n',cr:'Modelo 3D: VTX_car, modificado · CC BY-NC-SA 4.0',flame:[.15,.25,.30],peg:[.21,.425,.255],pst:[.21,.38,.20],pk:.65,w:1,c:'#e9ebee',cyl:4,kg:205,nm:60,red:11500,mode:'STD',cd:.92,cg:.66,ag:.95,idle:1130,up:.94,
     gr:[2.846,1.947,1.556,1.333,1.19,1.083],prim:1.955,fd:2.875,tr:.312,L:1.44,H:.59,lean:.855,
-    tq:[[1300,38],[3000,50],[4500,55],[6000,57],[7500,58.6],[8500,59.7],[10000,54.8],[11500,45]]}
+    tq:[[1300,38],[3000,50],[4500,55],[6000,57],[7500,58.6],[8500,59.7],[10000,54.8],[11500,45]]},
+  // KTM 450 EXC: enduro ligera; postura y animaciones de la Africa Twin (adv) y sonido de la Naked Roja (sim b0)
+  {n:'KTM 450 EXC',sit:[.99,.15,.34],key:[.026,.035,.6,.62],sk:{13:1,1:'step(.5,p.b)'},sim:'b0',cy:1,model:'ktm_450',adv:1,cr:'Modelo 3D: Motocross 3D, modificado · CC BY 4.0',flame:[.115,.93,.81],fp:-.55,peg:[.20,.41,.13],pk:.67,w:1,c:'#f26a00',cyl:2,kg:114,nm:48,red:10000,mode:'ENDURO',cd:.95,cg:.70,ag:.72,
+    gr:[2.571,1.882,1.474,1.182,.958,.808],prim:2.303,fd:3.846,tr:.336,L:1.482,H:.70,lean:.80,
+    tq:[[1300,24],[3000,36],[5000,44],[7000,48],[8500,45],[9500,39],[10000,35]]}
 ];
 const black=std('#14151a',.2,.55),dark=std('#34373d',.8,.45),chrome=std('#d5d8dc',1,.22),rubber=std('#0b0b0c',0,.95),gold=std('#c99a2e',1,.3),blue=std('#1558d6',.8,.3),red=std('#c41e1e',.2,.4),white=std('#e8e8e8',.1,.4),glass=std('#05070a',1,.05),lamp=new T.MeshBasicMaterial({color:new T.Color(3,3.3,3.6)});
 // Reloj redondo: esfera negra con el cuentavueltas de rayas alrededor, marcha en ámbar, velocidad, parcial y gasolina
@@ -2930,7 +2934,8 @@ const EXB=[
   [['ak','Tipo Akrapovič completo','Grave y lleno abajo'],['sc','Tipo SC-Project GP','Chillido de pista, llama azul'],['au','Tipo Austin Racing GP','Sin filtro, llamaradas azules']],
   [['te','Tipo Termignoni','Latido profundo, llama violeta'],['ar','Tipo Arrow Dakar','Más seco y claro'],['sc','Tipo SC-Project rally','Golpe seco, llama azul']],
   [['au','Tipo Austin Racing','Sin filtro, llamaradas azules'],['ak','Tipo Akrapovič titanio','Grave y lleno'],['ar','Tipo Arrow','Agudo, llama violeta']],
-  [['sc','Tipo SC-Project corto','Más seco y agudo, llama azul'],['yo','Tipo Yoshimura','Medios rasgados'],['ak','Tipo Akrapovič','Más grave y redondo']]];
+  [['sc','Tipo SC-Project corto','Más seco y agudo, llama azul'],['yo','Tipo Yoshimura','Medios rasgados'],['ak','Tipo Akrapovič','Más grave y redondo']],
+  [['ak','Tipo Akrapovič','Grave y redondo, titanio'],['yo','Tipo Yoshimura','Medios rasgados'],['sc','Tipo SC-Project corto','Seco y rabioso, llama azul']]];
 EXT.mt={...EXT.st,fl:2,fk:1.3};// la MT-09 de serie escupe llama azul violeta (vídeo de referencia)
 const exK=(i,x)=>x?EXB[i][x-1][0]:'st',exT=(i,x)=>EXT[!x&&BIKES[i].model==='mt09_sp'?'mt':exK(i,x)];
 // silenciadores a la vista: se montan sobre la boca del escape (eje z hacia atrás) y comparten geometría entre motos y jugadores
@@ -2945,11 +2950,11 @@ const canM={},canOf=(()=>{const m=(k,c,a,b)=>canM[k]||(canM[k]=(()=>{const q=std
   return k=>H[k]||(H[k]=mk[k]())})();
 // monta el escape elegido en una moto (propia o ajena): silenciador y color de la llama
 // dónde se corta el escape de serie de cada moto y dónde empalma el nuevo: [z del corte, empalme xyz, boca xyz]. La Z1000 lleva uno por lado
-const EXCUT=[[.33,.205,.385,.30,.215,.58,.82],[.44,.19,.34,.42,.22,.50,.84],[.27,.158,.255,.25,.19,.42,.76],[.38,.155,.335,.36,.205,.465,.80],[.42,.185,.385,.41,.215,.516,.72],[.42,.185,.43,.40,.21,.80,.92],[.42,.175,.36,.41,.21,.53,.86],[.04,.055,.17,.02,.215,.36,.62]],EXLEN={sc:.215,au:.245,ak:.275,yo:.305,te:.285,ar:.275},linkC={};
+const EXCUT=[[.33,.205,.385,.30,.215,.58,.82],[.44,.19,.34,.42,.22,.50,.84],[.27,.158,.255,.25,.19,.42,.76],[.38,.155,.335,.36,.205,.465,.80],[.42,.185,.385,.41,.215,.516,.72],[.42,.185,.43,.40,.21,.80,.92],[.42,.175,.36,.41,.21,.53,.86],[.04,.055,.17,.02,.215,.36,.62],[.31,.110,.618,.29,.125,.94,.82]],EXLEN={sc:.215,au:.245,ak:.275,yo:.305,te:.285,ar:.275},linkC={};
 const exHeat=(G,f)=>{const A=G.attributes.position,H=new Float32Array(A.count);for(let q=0;q<A.count;q++)H[q]=f(A,q);G.setAttribute('aHt',new T.BufferAttribute(H,1))};
 // tubo que une el colector de la moto con el silenciador nuevo
 function linkGeo(i,k,grp){const id=i+k;if(linkC[id])return linkC[id];const c=EXCUT[i],ax=V(0,0,1).applyEuler(grp.rotation),J=V(c[1],c[2],c[3]),E=V(c[4],c[5],c[6]).addScaledVector(ax,-EXLEN[k]),P=[J.clone().add(V(-.004,-.018,-.05)),J,E.clone().addScaledVector(ax,-.07),E.clone().addScaledVector(ax,.015)];
-  const G=new T.TubeGeometry(new T.CatmullRomCurve3(P,false,'centripetal'),18,i===5||i===0?.025:.029,14);exHeat(G,(A,q)=>.92-.24*clamp((A.getZ(q)-c[3])/(E.z-c[3]),0,1));return linkC[id]=G}
+  const G=new T.TubeGeometry(new T.CatmullRomCurve3(P,false,'centripetal'),18,i===8?.021:i===5||i===0?.025:.029,14);exHeat(G,(A,q)=>.92-.24*clamp((A.getZ(q)-c[3])/(E.z-c[3]),0,1));return linkC[id]=G}
 // con un escape de los nuevos no se dibuja el silenciador original: la malla usa otro índice sin esos triángulos
 function cutExh(g){const U=g.userData,x=U.flames&&U.flames.exI|0;for(const [o,G] of U.exM||[])o.geometry=x?G._cutG:G}
 function cutGeo(G,X,ok,zc){const I=G.index?G.index.array:null,n=I?I.length:G.attributes.position.count,k=[];for(let t=0;t<n;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;if(ok(a)){const p=X[a*3+2],q=X[b*3+2],r=X[c*3+2];if((p+q+r)/3>zc||Math.max(p,q,r)>zc+.08)continue}k.push(a,b,c)}
@@ -3167,7 +3172,7 @@ function build(b){return addKit(addStand(build0(b),b),b)}
 // ACCESORIOS del manillar: reloj redondo, móvil con GPS y retrovisores que reflejan de verdad
 const kitMat=std('#141518',.25,.5),kitRim=std('#3a3d42',.6,.35),mirOff=std('#aebccb',.3,.36),MIRT=new T.WebGLRenderTarget(384,192,{type:T.HalfFloatType}),mirCam=new T.PerspectiveCamera(33,2,.5,3200),
   mirMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:{value:MIRT.texture}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 q;void main(){gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(4.))*.94+.004,1.);}'}),
-  KIT=[[1.235,-.44],[1.100,-.435],[1.030,-.430,-.92],[1.205,-.44],[1.065,-.440],[1.235,-.49],[1.045,-.520],[1.085,-.445,-.80]];
+  KIT=[[1.235,-.44],[1.100,-.435],[1.030,-.430,-.92],[1.205,-.44],[1.065,-.440],[1.235,-.49],[1.045,-.520],[1.085,-.445,-.80],[1.215,-.385]];
 // cada cristal enseña su lado de la vista trasera, invertida como en un espejo
 const mirUV=(s,x,y,a)=>[1-((s<0?0:.5)+.5*(.5+(x-.5)*Math.min(1,a))),.5+(y-.5)*Math.min(1,1/a)];
 function rrect(w,h,q){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+q,y);s.lineTo(x+w-q,y);s.quadraticCurveTo(x+w,y,x+w,y+q);s.lineTo(x+w,y+h-q);s.quadraticCurveTo(x+w,y+h,x+w-q,y+h);s.lineTo(x+q,y+h);s.quadraticCurveTo(x,y+h,x,y+h-q);s.lineTo(x,y+q);s.quadraticCurveTo(x,y,x+q,y);return s}
@@ -3385,6 +3390,7 @@ const MODEL_DIM={
   africa_twin:{wf:[.3425,-.865],wr:[.3288,.71],rf:.3407,rr:.3306,piv:[.9988,-.4362],ang:.5,grip:[.369,1.143,-.235],arm:[.4553,.1476]},
   ninja_h2:{wf:[0.3083,-0.7449],wr:[0.3373,0.71],rf:0.3083,rr:0.3373,piv:[0.88,-0.4521],ang:0.4423,grip:[0.327,0.846,-0.413],arm:[0.413,0.144]},
   xj6n:{wf:[.2969,-.7330],wr:[.3053,.71],rf:.2835,rr:.2796,piv:[.95,-.3775],ang:.4572,grip:[.317,1.048,-.317],arm:[.41,.12]},
+  ktm_450:{wf:[.3444,-.7720],wr:[.3364,.71],rf:.3394,rr:.3364,piv:[.95,-.3747],ang:.4748,grip:[.385,1.193,-.257],arm:[.4489,.1412]},
   z1000:{wf:[0.2985,-0.7249],wr:[0.3191,0.71],rf:0.2985,rr:0.3191,piv:[0.95,-0.4068],ang:0.4167,grip:[.325,.975,-.34],arm:[0.42,0.12]}
 };
 // Apoya las dos ruedas en el suelo. Al inclinar, el eje baja: la rueda pisa con el flanco (sección de 6,5 cm), no con el centro.
@@ -3403,7 +3409,7 @@ function buildModel(b){
   f.add(low);low.add(wf);wf.position.set(0,...D.wf);
   g.add(swing);swing.position.set(0,...D.arm);swing.add(sIn);sIn.position.set(0,-D.arm[0],-D.arm[1]);sIn.add(wr);wr.position.set(0,...D.wr);
   const piv=V(0,...D.piv),to={g,f,l:low,s:sIn,wf,wr};
-  g.userData={wf,wr,low,swing,grip:D.grip,peg:b.peg,piv,axis:V(0,Math.cos(D.ang),Math.sin(D.ang)),tan:Math.tan(D.ang),arm:D.wr[1]-D.arm[1],rf:D.rf,rr:D.rr,fz:D.wf[1],adv:b.adv,steer:rig(g,f,piv,D.ang),flames:addExhaustFlames(g,...b.flame,-.2)};
+  g.userData={wf,wr,low,swing,grip:D.grip,peg:b.peg,piv,axis:V(0,Math.cos(D.ang),Math.sin(D.ang)),tan:Math.tan(D.ang),arm:D.wr[1]-D.arm[1],rf:D.rf,rr:D.rr,fz:D.wf[1],adv:b.adv,steer:rig(g,f,piv,D.ang),flames:addExhaustFlames(g,...b.flame,b.fp||-.2)};
   g.userData.ready=loadModel(b.model).then(({meshes})=>{meshes.forEach(([k,geo,mt])=>{const o=new T.Mesh(geo,mt);o._mk=k+mt._mi;o.castShadow=!mt.transparent;o.receiveShadow=true;to[k].add(o)})}).catch(()=>{});
   return g}
 // MIA_DATA y MIA_MATS (modelo de la RTW T1000RR) están en moto_t1000rr.js
@@ -3739,7 +3745,8 @@ const HTP=[
   [['12',.21,.465,.525],['12',.145,.34,.365],['12',.14,.33,.355],['14',-.17,.17,-.34,.16,.57,.39]],
   [['g32',-.1,.2,-.5,.3,.7,.6],['g6',.185,.42,.33],['g5',.13,.45,.45,.28,.90,.96],['g3',.12,.53,.52,.28,.79,.73]],
   [['g1',-.17,.14,-.44,.22,.53,.48],['g8',.20,.50,.62],['g8',.11,.46,.63,.26,.70,.85],['g12',.185,.47,.41],['g12',.16,.32,.26]],
-  [['g10',-.13,.13,-.35,.13,.51,-.07],['g9',.01,.245,.22],['g9',-.09,.12,-.09,.08,.22,.12],['g9',.11,.28,.355],['g6',.10,.285,.355]]];
+  [['g10',-.13,.13,-.35,.13,.51,-.07],['g9',.01,.245,.22],['g9',-.09,.12,-.09,.08,.22,.12],['g9',.11,.28,.355],['g6',.10,.285,.355]],
+  [['g12',-.2,.1,-.5,.3,1.1,1],['g4',.05,.85,.68,.19,.99,.82]]];
 function heatGeo(g,b){if(g._htD)return;g._htD=1;const L=HTP[BIKES.indexOf(b)],U=g.userData,zt=U.flames?U.flames.grp.position.z:.8,p=V(),inv=new T.Matrix4(),M=new T.Matrix4();if(!L)return;g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
   g.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material.isMeshStandardMaterial||o.material.transparent)return;const m=o.material._pm||o.material,k=o._mk||(m._mi===undefined||m._mi==='s'?'':String(m._mi)),Q=L.filter(q=>q[0]===k),G=o.geometry;if(!Q.length||G._ht)return;for(let q=o.parent;q&&q!==g;q=q.parent)if(q===U.wf||q===U.wr||q===U.lug||q===U.std)return;G._ht=1;
     // islas de triángulos unidos por posición
@@ -3752,7 +3759,7 @@ function heatGeo(g,b){if(g._htD)return;g._htD=1;const L=HTP[BIKES.indexOf(b)],U=
   U.exM=[];g.traverse(o=>{const G=o.isMesh&&(o.geometry._fullG||o.geometry);if(G&&G._cutG)U.exM.push([o,G])});cutExh(g)}
 // el escape se calienta en el corte y cerca del límite; se enfría solo, antes con aire y lluvia
 // de -1 (frío) a 0 el metal se calienta sin verse: unos 15 s cortando hasta el primer naranja; de 0 a 1 brilla. Al soltar, parado, tarda unos 30 s en apagarse
-const bikeHt=new Float32Array(8).fill(-1);function heatStep(k,rN,q,s,d){const up=rN>.975&&q>.5?.16:rN>.80?.075*(rN-.80)/.175*q:0;if(k<0)return clamp(k+(up?up*.445:-.03)*d,-1,1);return clamp(k+(up-(.05+s*.0007+rain*.03)*(.28+k))*d,up?0:-1,1)}
+const bikeHt=new Float32Array(BIKES.length).fill(-1);function heatStep(k,rN,q,s,d){const up=rN>.975&&q>.5?.16:rN>.80?.075*(rN-.80)/.175*q:0;if(k<0)return clamp(k+(up?up*.445:-.03)*d,-1,1);return clamp(k+(up-(.05+s*.0007+rain*.03)*(.28+k))*d,up?0:-1,1)}
 const DIRTU={value:[...Array(6)].map(()=>new T.Vector4(1e6,0,0,0))},DIRT_V='attribute float aHt;varying vec3 vDL;varying float vDk,vDm,vDh,vHt,vTi;uniform vec4 uDB[6];uniform float uHT[6];\n',DIRT_F=`varying vec3 vDL;varying float vDk,vDm,vDh,vHt,vTi;uniform vec2 uHTt;
 float dh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float dn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(dh3(i),dh3(i+vec3(1,0,0)),f.x),mix(dh3(i+vec3(0,1,0)),dh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh3(i+vec3(0,0,1)),dh3(i+vec3(1,0,1)),f.x),mix(dh3(i+vec3(0,1,1)),dh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -3934,7 +3941,7 @@ const BIKE_PTS=[
   [.36,1.22,-.45,.06,.22,.34]  // espejo der
 ];
 // medidas reales de cada modelo: morro, colín, manillar (medio ancho, alto, fondo) y estribos (medio ancho, alto)
-const BDIM=[[1.05,1.10,.45,1.24,-.42,.30,.40],[1.02,1.02,.47,1.06,-.24,.29,.35],[1.02,1.03,.40,.98,-.28,.32,.45],[1.20,1.20,.44,1.23,-.45,.25,.46],[1.00,1.02,.40,1.09,-.51,.32,.41],[1.21,1.12,.48,1.35,-.27,.42,.52],[1.05,1.06,.43,1.02,-.60,.29,.50],[1.02,1.00,.41,1.05,-.32,.30,.38]],bikeL=i=>(BDIM[i][0]+BDIM[i][1])/2-.27;
+const BDIM=[[1.05,1.10,.45,1.24,-.42,.30,.40],[1.02,1.02,.47,1.06,-.24,.29,.35],[1.02,1.03,.40,.98,-.28,.32,.45],[1.20,1.20,.44,1.23,-.45,.25,.46],[1.00,1.02,.40,1.09,-.51,.32,.41],[1.21,1.12,.48,1.35,-.27,.42,.52],[1.05,1.06,.43,1.02,-.60,.29,.50],[1.02,1.00,.41,1.05,-.32,.30,.38],[1.11,1.05,.47,1.22,-.26,.25,.40]],bikeL=i=>(BDIM[i][0]+BDIM[i][1])/2-.27;
 const bikePts=i=>{const [f,r,b,by,bz,p,py]=BDIM[i],P=BIKE_PTS.map(q=>q.slice()),st=(k,x,y,z)=>{P[k][0]=Math.sign(P[k][0])*x;P[k][1]=y;P[k][2]=z};st(0,0,.30,.29-f);st(1,0,.30,r-.29);for(const k of[2,3])st(k,b-.05,by-.05,bz);for(const k of[4,5])st(k,p-.04,py,.20);st(10,0,.96,.26-f);st(11,0,.99,r-.16);for(const k of[12,13])st(k,b-.10,by+.05,bz-.06);return P};
 function gNorm(px,pz,out){const e=.25,hx=ground(px+e,pz)-ground(px-e,pz),hz=ground(px,pz+e)-ground(px,pz-e);out.set(-hx,2*e,-hz).normalize();if(out.y<.45)out.set(out.x,.45,out.z).normalize();return out}
 function applyInvI(vIn,q,invI,out){_q3.copy(q).invert();out.copy(vIn).applyQuaternion(_q3);out.set(out.x*invI.x,out.y*invI.y,out.z*invI.z);return out.applyQuaternion(q)}
@@ -4671,7 +4678,7 @@ function updateGarageUI(){
   if(!cont.children.length){
     BIKES.forEach((b,i)=>{
       const card=document.createElement('button');card.type='button';card.className='bike-card';
-      card.innerHTML=`<div class="bc-top"><span class="bc-swatch" style="background:${b.c}"></span><span class="bc-name">${b.n}</span><span class="bc-badge" data-badge="${i}" hidden>ACTIVA</span></div><div class="bc-stats"><span>${b.kg} kg</span><span>${b.nm} Nm</span><span>${b.cyl} cil</span></div>`;
+      card.innerHTML=`<div class="bc-top"><span class="bc-swatch" style="background:${b.c}"></span><span class="bc-name">${b.n}</span><span class="bc-badge" data-badge="${i}" hidden>ACTIVA</span></div><div class="bc-stats"><span>${b.kg} kg</span><span>${b.nm} Nm</span><span>${b.cy||b.cyl} cil</span></div>`;
       card.onclick=()=>{previewIdx=i;if(bikeIdx!==i){setBike(i);$('sel').value=String(i)}updateGarageUI()};
       cont.appendChild(card);
     });
@@ -4918,7 +4925,7 @@ function e4Tick(a,run,free){
   a.e4.port.postMessage([rpm,T,run>0&&!stall?1:0,e4Cut(spec,rpm,thr),free?1:0,X.op,exK(bikeIdx,LFS.ex())]);
   a.e4G.gain.setTargetAtTime(run*(.50+.55*(1-thr)*(1-rN)),a.c.currentTime,.03)}
 // voz sintetizada de una moto con su escape. Los bucles se calculan una vez, de uno en uno entre fotogramas, y los comparten todas las motos iguales
-const synKey=i=>ENGINE_SYN[BIKES[i].model]?BIKES[i].model:ENGINE_SYN['b'+i]?'b'+i:'';
+ENGINE_SYN.b8=ENGINE_SYN.b0;const synKey=i=>ENGINE_SYN[BIKES[i].model]?BIKES[i].model:ENGINE_SYN['b'+i]?'b'+i:'';
 const synE=(E,T)=>T===EXT.st?E:{...E,tau:E.tau*T.ta,noise:E.noise*T.no,pipe:E.pipe*T.pi,fb:Math.max(-.80,E.fb*T.fb),damp:Math.min(.8,E.damp*T.da),res:E.res.map(([f,q,g],i)=>[f*T.rf,q,g*T.rg[i]])};
 const loopC=new Map(),loopQ=[];let loopT=0,loopW=null;
 // se calculan en un hilo aparte; si el navegador no deja, aquí mismo entre fotogramas
@@ -6502,7 +6509,7 @@ function loop(t){
   const rpmN=clamp(rpm/spec.red,0,1.05);
   const FX=exT(bikeIdx,LFS.ex()),contFlame=state==='ride'&&engineOn&&!stall&&rpmN>FX.al?clamp((rpmN-FX.al)*6.5*thr*(.88/FX.al),0,1.15):0;
   const targetFlame=Math.max(contFlame,flamePop>0.75?flamePop*1.35:0)*FX.fk*(1+.45*Math.max(0,bikeHt[bikeIdx]));
-  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<8;i++)if(bikeHt[i]>-1||i===bikeIdx)bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d)}
+  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx)bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d)}
   flamePow+=(targetFlame-flamePow)*Math.min(1,d*26);
   const U=bike.userData;
   if(U.flames){
