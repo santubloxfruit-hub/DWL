@@ -81,7 +81,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .gar-opt input[type=range]{width:100%;accent-color:#ff8a1f}.gar-opt output{font:800 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .gar-opt .sty-sw{grid-template-columns:repeat(5,1fr)}.gar-opt .sty-sw button,.gar-opt .sty-sw label{height:36px}
 @media(max-width:700px){#garagePanel{padding-top:12px}.gar-top{padding-right:0}.gar-tabs{order:3;width:100%}.gar-tabs button{flex:1;padding:10px 4px;font-size:11.5px}.gar-opt{position:fixed;left:12px;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:none;width:auto;max-height:42vh;gap:9px;padding:13px}.spot:not(.on) b{font-size:11px}#garShade{background:radial-gradient(ellipse 90% 60% at 50% 42%,rgba(4,6,9,0) 45%,rgba(4,6,9,.62) 100%)}}
-@media(max-height:560px) and (min-width:560px){.gar-opt{width:260px;top:auto;bottom:10px;right:14px;transform:none;max-height:calc(100% - 74px);padding:12px;gap:8px}.gar-tabs button{padding:9px 10px}}
+@media(max-height:560px) and (min-width:560px){.gar-opt{width:260px;top:auto;bottom:10px;right:14px;transform:none;max-height:calc(100% - 92px);padding:12px;gap:8px}.gar-tabs button{padding:9px 10px}}
 @media(max-width:560px){.touch #actionBar{bottom:calc(env(safe-area-inset-bottom,0px) + 190px);max-width:44vw}}
 .sty-sw .orig{background:#10141c;color:#fff;font:800 9px/1 system-ui,sans-serif}
 
@@ -245,6 +245,13 @@ body.fp #g,body.fp #map{visibility:hidden}
 @media(max-height:560px){.tl-bar{width:172px}}
 @media(max-height:560px) and (min-width:701px){#tlDyno{gap:6px}.tl-low{grid-template-columns:minmax(0,46%) minmax(0,1fr);flex:1;min-height:0}.tl-graf{height:100%;padding:7px 8px 4px;display:flex;flex-direction:column}.tl-graf canvas{flex:1;height:auto;min-height:0}.tl-num{gap:4px 12px;margin-bottom:5px;flex-wrap:nowrap}.tl-num b{font-size:16px}.tl-num .r b{font-size:20px}.tl-num .r{min-width:86px}.tl-num div{min-width:46px}.tl-num .x,.tl-res .rp,.tl-res h3{display:none}.tl-lado{padding:7px;display:grid;grid-template-columns:1fr 1fr;gap:5px;justify-self:end;width:min(100%,380px)}.tl-res{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:12px;padding-bottom:2px}.tl-res .g b{font-size:15px}.tl-lado .ui-btn{min-height:44px;padding:6px 8px;white-space:nowrap}}
 @media(max-width:700px){.tl-bar{width:100%;flex-direction:row;overflow-x:auto;scrollbar-width:none}.tl-bar .bk-cat{flex:none;min-height:38px}.tl-top{flex-wrap:wrap;gap:6px 10px}.tl-mar{width:100%;justify-content:space-between}.tl-mar .seg{flex:1}.tl-mar .seg button{min-height:36px}.tl-low{grid-template-columns:minmax(0,1fr)}.tl-graf canvas{height:clamp(170px,30vh,260px)}.tl-num{gap:4px 14px;flex-wrap:nowrap}.tl-num b{font-size:17px}.tl-num .r b{font-size:22px}.tl-num .r{min-width:92px}.tl-num div{min-width:0}.tl-num .x,.tl-res .rp,.tl-res h3{display:none}.tl-lado{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px}.tl-res{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;font-size:12.5px;padding-bottom:4px}.tl-lado .ui-btn{min-height:48px;padding:6px 4px;font-size:13px;white-space:nowrap}}
+#garSpots.tl-off{display:none}
+.gar-opt.tl-pan{gap:14px;padding:14px}.tl-fila{display:flex;flex-direction:column;gap:6px}.tl-rot{display:flex;justify-content:space-between;gap:10px;font:400 14px/1.2 var(--ft);color:#fff}.tl-rot b{font-weight:400;color:var(--gr);font-variant-numeric:tabular-nums}.tl-fila small{font:400 12.5px/1.35 var(--ft);color:var(--gr)}
+.tl-fila .seg{flex-wrap:wrap}.tl-fila .seg button{font-size:13px;padding:6px 8px}.tl-pas output{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bt);border-radius:2px}.gar-opt .tl-pas output{font:400 14px/1 var(--ft)}.tl-pas button:first-child,.tl-pas button:last-child{flex:0 0 44px;font-size:18px}.tl-pas button:disabled{opacity:.35;cursor:default}
+.gar-opt.tl-pan input[type=range]{accent-color:var(--amb)}.tl-ser{justify-content:center}.tl-ser:disabled{opacity:.4;cursor:default}
+.tl-fic{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding-bottom:12px;border-bottom:1px solid var(--ln)}.tl-fic div{display:grid;grid-template-columns:1fr auto;gap:1px 6px}.tl-fic span{grid-column:1/3;font:400 12.5px/1.2 var(--ft);color:var(--gr)}.tl-fic b{font:700 17px/1.15 var(--ft);font-variant-numeric:tabular-nums;white-space:nowrap}.tl-fic i{font:400 12.5px/1.2 var(--ft);color:var(--gr);align-self:end;white-space:nowrap;font-variant-numeric:tabular-nums}.tl-fic i.dif{color:var(--amb)}
+@media(max-height:560px) and (min-width:560px){.gar-opt.tl-pan{gap:11px;padding:10px 11px}.gar-opt.tl-pan h3{display:none}.tl-fic{gap:4px 12px;padding-bottom:8px}.tl-fic b{font-size:15px}.tl-fila .seg button{min-height:36px}}
+@media(max-width:700px){.gar-opt.tl-pan{gap:11px}.gar-opt.tl-pan h3{display:none}.tl-fic{grid-template-columns:repeat(4,1fr);gap:4px 8px;padding-bottom:8px}.tl-fic div{grid-template-columns:1fr}.tl-fic span{grid-column:1}.tl-fic b{font-size:14px}.tl-fila .seg button{min-height:40px}}
 </style></head><body>
 <!-- Texto fijo de arriba: se cambia solo aquí -->
 <div id="prio">PRIORITY</div>
@@ -296,7 +303,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   </nav>
   <footer class="menu-bar">
     <h3 id="msName"></h3><dl id="msSpec"></dl>
-    <div class="menu-id"><p class="menu-ver">Versión 1.9.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 13 motocicletas y salas online</p></div>
+    <div class="menu-id"><p class="menu-ver">Versión 1.10.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 13 motocicletas y salas online</p></div>
   </footer>
 </div>
 <!-- TELETRANSPORTE -->
@@ -4624,11 +4631,11 @@ const GPTS=[null,[
   {n:'Suspensión',t:'Dureza de horquilla y amortiguador.',F:[.33,.10],...GSET('sus',[[-1,'Blanda','Traga mejor baches y tierra'],[0,'Normal','Equilibrada'],[1,'Firme','Más precisa en asfalto liso']])},
   {n:'Carrocería',t:'Color de la pintura.',p:[.88,-.16],...GPAINT('b')},
   {n:'Color secundario',t:'Franjas y piezas de contraste.',p:[.72,-.30],...GPAINT('s')},
-  {n:'Mapa de motor',t:'Entrega de potencia y consumo.',p:[.47,-.06],...GSET('mp',[[0,'Calle','Potencia de serie'],[1,'Lluvia','−28 % de fuerza, gasta menos'],[2,'Carrera','+5 % de fuerza, gasta más']])},
+  {n:'Mapa de motor',t:'Entrega de potencia y consumo.',p:[.47,-.06],...GSET('mp',[[0,'Calle','Potencia de serie'],[1,'Lluvia','−28 % de fuerza, gasta menos'],[2,'Carrera','+5 % de fuerza, gasta más'],[3,'Eco','−8 % de fuerza, gasta un cuarto menos']])},
   {n:'Transmisión',t:'Relación entre el motor y la rueda.',p:[.30,.40],...GSET('gr',[[1,'Corta','Más aceleración, menos punta'],[0,'Normal','De serie'],[-1,'Larga','Más velocidad punta']])},
   {n:'Escape',t:'Cambia el sonido, la llama y el silenciador. También los demás lo ven y lo oyen.',ex:1,get o(){return[[0,'De serie','Sonido original'],...EXB[bikeIdx].map((e,i)=>[i+1,e[1],e[2]])]},get:()=>STYLE.x[bikeIdx]|0,set:q=>{STYLE.x[bikeIdx]=q;styleChanged();exTry()}},
   {n:'Llantas',t:'Color de las dos llantas.',R:[-.16,-.05],...GPAINT('r')},
-  {n:'Neumáticos',t:'Cada goma trabaja a su temperatura.',back:1,...GSET('ty',[[0,'Calle','Equilibrados y duraderos'],[1,'Deportivos','Más agarre, se gastan antes'],[2,'Mixtos','Mejores en tierra y barro']])},
+  {n:'Neumáticos',t:'Cada goma trabaja a su temperatura.',back:1,...GSET('ty',[[0,'Calle','Equilibrados y duraderos'],[1,'Deportivos','Más agarre, se gastan antes'],[2,'Mixtos','Mejores en tierra y barro'],[3,'Slick','El máximo agarre en seco y caliente; con agua, cuidado'],[4,'Tacos','Muerden en tierra y barro; en asfalto resbalan antes']])},
   {n:'Equipaje',t:'Va detrás del asiento. También lo ven los demás.',p:[.86,.60],o:[[0,'Sin equipaje','Moto limpia'],[1,'Rulo','Bolsa enrollada con correas'],[2,'Baúl','Maleta trasera grande'],[3,'Maletas','Dos maletas laterales'],[4,'Viaje largo','Baúl, maletas y rulo']],get:()=>STYLE.k[bikeIdx],set:q=>{STYLE.k[bikeIdx]=q;styleChanged()}},
   {n:'Neón',t:'Luz bajo la moto. También la ven los demás.',low:1,off:'SIN',...GPAINT('n')}],[
   {n:'Casco',t:'Color del casco.',b:()=>head,of:[0,.13,0],R0:.10,...GPAINT('h')},
@@ -4645,7 +4652,7 @@ const _gr=new T.Raycaster();function spotsOf(){const g=bike,U=g.userData;if(U.re
     if(s.ex&&U.flames){const q=U.flames.tip.getWorldPosition(V()).applyMatrix4(inv);o[s.n]=[q];return}const y=s.F?.31+s.F[0]:s.R?.31+s.R[0]:s.p[0],z0=s.F?zF+s.F[1]:s.R?.71+s.R[1]:s.p[1];o[s.n]=[1,-1].map(q=>cast([q*1.6,y,z0],[0,y,z0],[q*.16,y,z0]))});return g._sp=o}
 let _spN=[];function garUI(){const el=$('garTabs');if(!el||!window._dwlReady)return;[...el.children].forEach((b,i)=>{b.classList.toggle('on',i===styTab);b.setAttribute('aria-pressed',i===styTab)});document.querySelector('.gar-bottom').hidden=styTab>0;$('garHint').textContent=styTab?'Toca un punto para cambiar esa pieza · Arrastra para girar':'Arrastra para girar · Rueda o pellizco para acercar';
   const box=$('garSpots'),P=GPTS[styTab]||[],key=styTab+'';if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML='';_spN=P.map((s,i)=>{const b=document.createElement('button');b.type='button';b.className='spot';b.innerHTML='<i></i><b></b>';b.lastChild.textContent=s.n;b.onclick=()=>garPick(garSel===i?null:i);box.appendChild(b);return b})}_spN.forEach((b,i)=>{b.classList.toggle('on',i===garSel);b.setAttribute('aria-pressed',i===garSel)});
-  TL.ui();const op=$('garOpt'),s=P[garSel];op.hidden=!s;if(!s)return;op.innerHTML='<h3></h3><p></p>';op.children[0].textContent=s.n;op.children[1].textContent=s.t;
+  if(TL.ui())return;const op=$('garOpt'),s=P[garSel];op.hidden=!s;if(!s)return;op.innerHTML='<h3></h3><p></p>';op.children[0].textContent=s.n;op.children[1].textContent=s.t;
   if(s.r){const q=document.createElement('output'),i=document.createElement('input');i.type='range';i.min=.5;i.max=.8;i.step=.01;i.value=s.get();i.setAttribute('aria-label',s.n);const f=()=>q.textContent=Math.round(i.value*100)+' % delante';f();i.oninput=()=>{s.set(+i.value);f()};op.append(q,i)}
   else if(s.o){s.o.forEach(([k,n,t])=>{const b=document.createElement('button');b.type='button';b.className='opt'+(s.get()===k?' on':'');b.innerHTML='<span></span><small></small>';b.children[0].textContent=n;b.children[1].textContent=t;b.onclick=()=>{s.set(k);garUI()};op.appendChild(b)})}
   if(s.c){const sw=document.createElement('div'),cur=s.get(),set=c=>{s.set(c);garUI()};sw.className='sty-sw';const o=document.createElement('button');o.type='button';o.className='orig'+(cur?'':' on');o.textContent=s.off||'ORIG';o.title=s.off?'Sin luz':'Color original';o.onclick=()=>set('');sw.appendChild(o);
@@ -4661,7 +4668,7 @@ function garView(now){const N=innerWidth<=700,P=GPTS[styTab]||[],s=P[garSel];gar
   gYaw=((gYaw-garT.yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI+garT.yaw;garT.go=now?0:1;if(now){gYaw=garT.yaw;gPitch=garT.pitch;gDist=garT.d;garT.snap=true}}
 function garCam(d){if(garT.go){const k=1-Math.exp(-7*Math.min(d||.016,.05));gYaw+=(garT.yaw-gYaw)*k;gPitch+=(garT.pitch-gPitch)*k;gDist+=(garT.d-gDist)*k;if(Math.abs(garT.yaw-gYaw)+Math.abs(garT.d-gDist)<.004)garT.go=0}
   const c=styTab===2?V(rider.position.x,rider.position.y+.02,rider.position.z):V(root.position.x,root.position.y+.58,root.position.z);if(styTab===2)c.y=ground(c.x,c.z)+.92;
-  if(garT.s&&spotPos(garT.s,_gp))c.lerp(_gp,styTab===2?.85:.72);const N=innerWidth<=700,rx=Math.cos(gYaw),rz=-Math.sin(gYaw),off=N?0:garT.s?.20*gDist:0;c.x+=rx*off;c.z+=rz*off;if(N&&garT.s)c.y-=.22*gDist;else if(!styTab)c.y-=(N?.15:.075)*gDist;
+  if(garT.s&&spotPos(garT.s,_gp))c.lerp(_gp,styTab===2?.85:.72);const N=innerWidth<=700,rx=Math.cos(gYaw),rz=-Math.sin(gYaw),off=N?0:garT.s?.20*gDist:TL.cat?.10*gDist:0;c.x+=rx*off;c.z+=rz*off;if(N&&(garT.s||TL.cat))c.y-=.22*gDist;else if(!styTab)c.y-=(N?.15:.075)*gDist;
   if(garT.snap){garT.X=c.x;garT.Y=c.y;garT.Z=c.z;garT.snap=false}const k=1-Math.exp(-8*Math.min(d||.016,.05));garT.X+=(c.x-garT.X)*k;garT.Y+=(c.y-garT.Y)*k;garT.Z+=(c.z-garT.Z)*k;
   C.position.set(garT.X+Math.sin(gYaw)*Math.cos(gPitch)*gDist,Math.max(root.position.y+.22,garT.Y+Math.sin(gPitch)*gDist),garT.Z+Math.cos(gYaw)*Math.cos(gPitch)*gDist);C.lookAt(garT.X,garT.Y,garT.Z);C.updateMatrixWorld(true);
   const P=GPTS[styTab];if(!P)return;const sx=[],mid=innerWidth/2;P.forEach((s,i)=>{const b=_spN[i];if(!b)return;const q=spotPos(s,_gp);if(!q){b.style.opacity=0;b.style.pointerEvents='none';return}
@@ -5042,7 +5049,7 @@ const simRev=(r,tgt,d)=>Math.min(spec.red,r+clamp((tgt-r)*Math.min(1,d*8),-7300*
 const showRpm=()=>spec.sim&&engineOn&&rpm>spec.red*.985&&thr>.5?spec.red*(1-.0435*(1-Math.sin(performance.now()*(spec.adv?.040:.06)))):rpm;
 function step(d,G_){
 if(state==='foot'){BLV=setLV(root.position.y,x,z);setLV(rider.position.y,footX,footZ)}else if(state==='ride')BLV=setLV(bikeY,x,z);
-const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.36:mud0,G=9.81,m=spec.kg+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.80:.70)-mud*.16-wet*.05:.62-wet*.07),I=G_||{};
+const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.36:mud0,G=9.81,m=LFS.kg()+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.80:.70)-mud*.16-wet*.05:.62-wet*.07),I=G_||{};
 // rueda girando en el barro: si insistes con gas a fondo casi parado, cava un hoyo y la moto se queda atascada
 // hv: barro de verdad (el del circuito está pisado y no atrapa). gasM: gas medio del último segundo; a toques o a medio gas la rueda muerde y se sale despacio
 const hv=onTr&&!airborne?clamp((mud-.36)/.3,0,1):0;gasM+=(thr-gasM)*Math.min(1,d*1.5);
@@ -5070,7 +5077,7 @@ rpm=spec.sim&&clutch&&engineOn?simRev(rpm,tgtRpm,d):rpm+(tgtRpm-rpm)*Math.min(1,
 const n=rpm/spec.red,torque=engNm(rpm);
 let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/TR*LFS.power():v>1?-spec.nm*.22*n*LFS.eb()*tot/TR:0;
 const L=spec.L||1.42,H=spec.H||.62,back=K[' ']||I.lift,cg=back?.48:(spec.cg||.62),Nf=clamp(m*(G*(1-cg/L)-ax*H/L),0,m*G),Nr=m*G-Nf,lat=G*Math.abs(Math.tan(lean));
-let bf=fb*m*G*1.5*LFS.bb(),br=rb*m*G*1.5*(1-LFS.bb());const lockF=bf>mu*Nf*1.02,lockR=br>mu*Nr;bf=Math.min(bf,mu*Nf*(lockF?.8:1));br=Math.min(br,mu*Nr*(lockR?.8:1));
+let bf=fb*m*G*1.5*LFS.bb()*LFS.br(),br=rb*m*G*1.5*(1-LFS.bb())*LFS.br();const lockF=bf>mu*Nf*1.02,lockR=br>mu*Nr;bf=Math.min(bf,mu*Nf*(lockF?.8:1));br=Math.min(br,mu*Nr*(lockR?.8:1));
 // neumáticos con gran agarre lateral y control de tracción progresivo
 const lim=mu*m*G*Math.sqrt(Math.max(.52,1-(lat/(mu*G*1.32))**2)),over=F/lim,wetSlip=pud>.4&&over>1&&!airborne&&v>1,spin=n0.d>=6.5&&over>1.02||wetSlip||wSlip>.2;F=clamp(F,-mu*m*G,lim)*(wetSlip?.86:1)*(1-.62*wSlip);if(hv&&v<4&&gasM>.66)F*=1-hv*(spec.adv?.55:.80)*clamp((gasM-.66)/.2,0,1)*(1-v/4);if(spec.vmax&&F>0)F*=clamp((spec.vmax-v)*.6,0,1);if(airborne)F=bf=br=0;
 // anti-wheelie realista: permite una leve flotación delantera (~3°–6.5°) al acelerar fuerte sin levantarse demasiado
@@ -5127,7 +5134,7 @@ if(whipOn||whY||whL){const D=Math.min(d,.03),G0=!whipOn;if(whipOn&&!whA&&turnIn)
 // manejo ágil, ligero y realista: entra con rapidez y soltura, y se endereza suave sin dar latigazos
 const sr=turn?(turn*inp>=0?2.95:3.60):1.85;
 inp+=clamp(turn-inp,-sr*d,sr*d);
-const max=Math.min((spec.lean||(spec.fair?.91:.86))*(1+.06*thr),Math.atan(mu*.99))*clamp(v/6.8,0,1),ag=spec.ag||1,W=6.4*ag*Math.sqrt(185/spec.kg)*(1+.10*thr),rate=2.55*ag*(185/spec.kg)/(1+v*.0055);
+const max=Math.min((spec.lean||(spec.fair?.91:.86))*(1+.06*thr),Math.atan(mu*.99))*clamp(v/6.8,0,1),ag=spec.ag||1,W=6.4*ag*Math.sqrt(185/LFS.kg())*(1+.10*thr),rate=2.55*ag*(185/LFS.kg())/(1+v*.0055);
 const dampK=turn?1.92:2.18;
 lv+=(W*W*(Math.sign(inp)*Math.abs(inp)**1.05*max-lean)-dampK*W*lv)*d;lv=clamp(lv,-rate,rate);lean+=lv*d;
 // cuanto más gas, más se tumba la moto (el ancho del neumático obliga a inclinar más que el ángulo de giro); nunca hasta rozar el escape
@@ -5621,21 +5628,27 @@ $('setReset').onclick=()=>{Object.assign(cfg,DEF_CFG);camRig.sens=.0024*cfg.sens
 onresize=quality;$('ql').onchange=e=>{q=+e.target.value;cfg.fx=cfg.tex=cfg.light=q;cfg.shad=q===0?0:q+1;saveCfg();syncSettingsUI();quality()};
 // === EXTRAS DE SIMULADOR: neumáticos, gasolina, taller, pruebas con fantasma, telemetría y conos ===
 const LFS=(()=>{
-  const TY=[{n:'Calle',mu:1,off:0,op:62,w:1},{n:'Deportivo',mu:1.06,off:-.05,op:78,w:2.1},{n:'Mixto',mu:.95,off:.07,op:55,w:.85}],TANK=17;
-  const su=(()=>{let o=[];try{o=JSON.parse(localStorage.getItem('dwl_setup')||'[]')||[]}catch{}return BIKES.map((_,i)=>{const s=o[i]||{},n=(k,a,b,d)=>{const q=+s[k];return Number.isFinite(q)&&k in s?clamp(q,a,b):d};return{ty:Math.round(n('ty',0,2,BIKES[i].adv?2:0)),sus:Math.round(n('sus',-1,1,0)),gr:Math.round(n('gr',-1,1,0)),bb:n('bb',.5,.8,.7),mp:Math.round(n('mp',0,2,0)),ex:Math.round(n('ex',0,2,0))}})})(),saveSu=()=>{try{localStorage.setItem('dwl_setup',JSON.stringify(su))}catch{}};
+  const TY=[{n:'Calle',mu:1,off:0,op:62,w:1},{n:'Deportivo',mu:1.06,off:-.05,op:78,w:2.1},{n:'Mixto',mu:.95,off:.07,op:55,w:.85},{n:'Slick',mu:1.11,off:-.14,op:86,w:3,ag:.26},{n:'Tacos',mu:.87,off:.13,op:50,w:1.1,ag:-.03}],TANK=17;
+  // preparación de una moto: lo guardado, y de serie lo que falte (las partidas antiguas no traen los campos nuevos)
+  const lee=(i,s)=>{const n=(k,a,b,d)=>{const q=+s[k];return Number.isFinite(q)&&k in s?clamp(q,a,b):d},r=(...a)=>Math.round(n(...a));return{ty:r('ty',0,4,BIKES[i].adv?2:0),sus:r('sus',-1,1,0),gr:r('gr',-1,1,0),bb:n('bb',.5,.8,.7),mp:r('mp',0,3,0),ex:r('ex',0,2,0),ad:r('ad',0,2,0),lv:r('lv',0,2,0),co:r('co',-4,4,0),kg:r('kg',0,2,0),fr:r('fr',0,2,0),fm:r('fm',-1,1,0)}},base=i=>lee(i,{});
+  const su=(()=>{let o=[];try{o=JSON.parse(localStorage.getItem('dwl_setup')||'[]')||[]}catch{}return BIKES.map((_,i)=>lee(i,o[i]||{}))})(),saveSu=()=>{try{localStorage.setItem('dwl_setup',JSON.stringify(su))}catch{}};
   const T0=[26,26],W=[0,0],D=[0,0];let fuel=1,fuelMsg=0,gF=0,latG=0,longG=0,refT=0,grip=1;try{const q=JSON.parse(localStorage.getItem('dwl_tyres')||'null');if(q){fuel=clamp(+q[0]||0,.02,1);W[0]=clamp(+q[1]||0,0,1);W[1]=clamp(+q[2]||0,0,1)}}catch{}
   const S0=()=>su[bikeIdx]||su[0],wear=i=>1-.12*clamp((W[i]-.35)/.65,0,1),heat=i=>{const o=TY[S0().ty].op;return 1-.06*clamp((o-22-T0[i])/30,0,1)-.10*clamp((T0[i]-o-42)/40,0,1)};
   // agarre que ve la física: mezcla de los dos neumáticos
-  const mu=road=>{const t=TY[S0().ty];grip=Math.min(heat(0)*wear(0)-.08*D[0],heat(1)*wear(1)-.08*D[1]);return road?t.mu*Math.max(.74,grip):1+t.off};
+  const mu=road=>{const t=TY[S0().ty];grip=Math.min(heat(0)*wear(0)-.08*D[0],heat(1)*wear(1)-.08*D[1]);return road?t.mu*Math.max(.74,grip)*(t.ag?1-wet*t.ag:1):1+t.off};
   function phys(d,F,off,rpmN){// trabajo de cada rueda: curva, frenada y tracción
     const q=BIKES[bikeIdx].kg+75,lat=Math.abs(Math.tan(lean))*clamp(v/8,0,1);latG+=(Math.tan(lean)*clamp(v/6,0,1)-latG)*Math.min(1,d*8);longG+=(ax/9.81-longG)*Math.min(1,d*8);
     const amb=wet>.3?17:26,cool=(.012+v*.00042)*(1+wet*1.6),e=[lat*lat*v*.052+fb*v*.075,lat*lat*v*.058+clamp(F/(q*9.81),0,1.2)*Math.min(v,40)*.085+rb*v*.05+wSlip*9+(off?0:Math.abs(beta)*v*.10)],base=v*.020,tk=TY[S0().ty];
     for(let i=0;i<2;i++){T0[i]+=(e[i]+base-(T0[i]-amb)*cool)*d;T0[i]=clamp(T0[i],amb-4,160);W[i]=Math.min(1,W[i]+(e[i]*.000022+Math.max(0,T0[i]-tk.op-45)*.000010)*tk.w*d);D[i]=clamp(D[i]+(off&&v>1?.35:-v*.010-.01)*d,0,1)}
-    if(engineOn&&!stall){const use=(.00022*rpmN+Math.max(0,F*v)/9.2e6)*[1,.86,1.22][S0().mp]*d/TANK,o=fuel;fuel=Math.max(0,fuel-use);if(o>.12&&fuel<=.12)say('RESERVA: BUSCA UNA GASOLINERA');if(o>0&&fuel<=0)say('SIN GASOLINA')}
+    if(engineOn&&!stall){const use=(.00022*rpmN+Math.max(0,F*v)/9.2e6)*[1,.86,1.22,.76][S0().mp]*d/TANK,o=fuel;fuel=Math.max(0,fuel-use);if(o>.12&&fuel<=.12)say('RESERVA: BUSCA UNA GASOLINERA');if(o>0&&fuel<=0)say('SIN GASOLINA')}
     // repostar: parado junto a los surtidores; al llenar se cambian también los neumáticos gastados
     if(v<.6&&(fuel<.995||W[0]+W[1]>.04)){const g=FLAT_PADS[1],k=FLAT_PADS[2],s=Math.hypot(x-g.x,z-g.z)<11||Math.hypot(x-k.x,z-k.z)<11;if(s){refT+=d;if(refT>.8){fuel=Math.min(1,fuel+d*.11);if(fuel>=.995){W[0]=W[1]=0;D[0]=D[1]=0;T0[0]=T0[1]=26;say('DEPÓSITO LLENO Y NEUMÁTICOS NUEVOS')}else say('REPOSTANDO '+Math.round(fuel*100)+' %')}}else refT=0}else refT=0}
   const power=()=>fuel>0?1:v<11?.32:0,// sin gasolina
-    pw=n=>[1,.72,1.05][S0().mp],eb=()=>1;// preparación del motor según las vueltas (0..1) y freno motor
+    // preparación del motor: cuánto cambia el par según las vueltas (0..1). Todo de serie da exactamente 1
+    CU={ad:[0,[[.3,0],[.7,.02],[1,.022]],[[.2,-.02],[.45,-.005],[.75,.032],[1,.035]]],lv:[0,[[.15,.04],[.45,.055],[.7,.01],[.85,-.03],[1,-.06]],[[.15,-.05],[.4,-.045],[.65,0],[.85,.045],[1,.05]]],
+      ex:{sc:[[.4,-.01],[.75,.02],[1,.03]],ak:[[.2,.01],[.5,.03],[.8,.02],[1,.01]],au:[[.3,-.025],[.65,.01],[.9,.035],[1,.035]],yo:[[.3,.005],[.6,.028],[1,.012]],te:[[.15,.035],[.45,.035],[.8,.01],[1,0]],ar:[[.4,0],[.75,.028],[1,.022]]}},
+    cu=(q,n)=>{if(!q)return 1;let i=1;while(i<q.length-1&&n>q[i][0])i++;const a=q[i-1],b=q[i];return 1+a[1]+(b[1]-a[1])*clamp((n-a[0])/(b[0]-a[0]),0,1)},
+    pw=n=>{const s=S0(),x=STYLE.x[bikeIdx]|0;return[1,.72,1.05,.92][s.mp]*cu(CU.ad[s.ad],n)*cu(CU.lv[s.lv],n)*(x?cu(CU.ex[exK(bikeIdx,x)],n):1)},eb=()=>[.62,1,1.4][S0().fm+1],kg=()=>spec.kg-6*S0().kg,br=()=>[1,1.05,1.09][S0().fr];
   setInterval(()=>{try{localStorage.setItem('dwl_tyres',JSON.stringify([+fuel.toFixed(3),+W[0].toFixed(3),+W[1].toFixed(3)]))}catch{}},8000);
   // --- las dos carreras: solo las lanza su círculo (RACE) ---
   const gate=(id,f,dir,hw=8)=>{const a=lines[id],i=clamp(Math.round(f*(a.length-1)),1,a.length-2),dx=(a[i+1].x-a[i-1].x)*dir,dz=(a[i+1].z-a[i-1].z)*dir,l=Math.hypot(dx,dz);return{x:a[i].x,z:a[i].z,dx:dx/l,dz:dz/l,hw,i}},pistaG=(()=>{const N=PIS.n,L=10;return Array.from({length:L+1},(_,k)=>gate(PISTA,((PIS.S+k*N/L)%N)/N,1,9))})();
@@ -5673,7 +5686,7 @@ const LFS=(()=>{
   $('pauseSetup').onclick=()=>openGarage(false,1);$('pauseTele').onclick=()=>toggleTele();$('pauseRecords').onclick=()=>REC.open();
   function toggleTele(){cfg.tele=cfg.tele?0:1;saveCfg();refresh()}
   refresh();
-  return{mu,phys,power,pw,eb,step,draw,start,stop,refresh,toggleTele,EV,best,su,T0,W,D,get run(){return run},get fuel(){return fuel},set fuel(q){fuel=q},bb:()=>S0().bb,sus:()=>1+S0().sus*.16,gear:()=>1+S0().gr*.10,ex:()=>STYLE.x[bikeIdx]|0,S0,saveSu}})();
+  return{mu,phys,power,pw,eb,kg,br,base,step,draw,start,stop,refresh,toggleTele,EV,best,su,T0,W,D,get run(){return run},get fuel(){return fuel},set fuel(q){fuel=q},bb:()=>S0().bb,sus:()=>1+S0().sus*.16,gear:()=>(1+S0().gr*.10)*(1+S0().co*.022),ex:()=>STYLE.x[bikeIdx]|0,S0,saveSu}})();
 // === BANCO DE POTENCIA: rodillo de inercia en el garaje. El par sale de engNm(), la misma cuenta con la que se conduce ===
 // el banco (malla, sonido, lienzo) solo existe mientras se usa; al salir la moto, el escape y el sonido quedan como estaban
 const DYNO=(()=>{
@@ -5797,10 +5810,41 @@ const DYNO=(()=>{
   function cam(d){tick(d);const N=innerWidth<=700,X=root.position.x,Y=root.position.y+(N?.05:.16),Z=root.position.z,n=r/spec.red,rx=Math.cos(gYaw),rz=-Math.sin(gYaw),B2=!N&&innerHeight<=560,off=N?0:B2?-.46*gDist:.10*gDist;zoom+=((g>.5?1:0)-zoom)*Math.min(1,d*1.2);const D=gDist*(1-.07*zoom),A=.0011*g*n*D,s=performance.now()*.001,cy=Y-(N?.15:B2?.02:.13)*gDist;
     const x0=X+rx*off+Math.sin(s*61)*A,y0=cy+Math.sin(s*73)*A,z0=Z+rz*off;C.position.set(x0+Math.sin(gYaw)*Math.cos(gPitch)*D,Math.max(sv.y+.25,y0+Math.sin(gPitch)*D),z0+Math.cos(gYaw)*Math.cos(gPitch)*D);C.lookAt(x0,y0,z0);C.updateMatrixWorld(true)}
   return{get on(){return on},enter:entra,exit:sale,cam,lanza,get est(){return{r,w,g,gr,auto:auto_,rec:!!rec,cur,old,mx,sto}},set gear(q){gr=q}}})();
-// --- pestaña Taller: barra de apartados ---
-const TL=(()=>{let bar=null;const CAT=[];
-  function mk(){bar=document.createElement('div');bar.id='tlBar';bar.className='tl-bar';const b=document.createElement('button');b.type='button';b.className='bk-cat dy';b.textContent='Banco de potencia';b.onclick=()=>DYNO.enter();bar.appendChild(b);$('garOpt').before(bar)}
-  return{CAT,ui(){if(!bar)mk();bar.hidden=styTab!==1}}})();
+// === TALLER POR APARTADOS: barra a la izquierda, mandos agrupados en #garOpt ===
+const TL=(()=>{let bar=null,cat='';const eq=n=>GPTS[1].find(q=>q.n===n),mm=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1});
+  // cuentas de la ficha: las mismas de la física, con la preparación puesta o de serie
+  function cuenta(prep){const B=spec,m=(prep?LFS.kg():B.kg)+75,k=(B.prim||1.93)*(B.fd||2.8)*(prep?LFS.gear():1),R=B.tr||.31,cd=B.cd||(B.fair?.64:.88),tq=prep?engNm:r=>torqueAt(B,r);let cv=0,nm=0,top=0;for(let r=1500;r<=B.red;r+=50){const q=tq(r);nm=Math.max(nm,q);cv=Math.max(cv,q*r/7023.5)}
+    for(let u=15;u<130;u+=.2){let F=0;for(const g of B.gr||GR)F=Math.max(F,tq(u/R*g*k*30/PI)*g*k*.9/R);if(F<m*9.81*.012+.28*u*u*cd)break;top=u}return[cv,nm,m-75,Math.min(top,B.vmax||999)*3.6]}
+  function ficha(op){const a=cuenta(1),b=cuenta(0),d=document.createElement('div');d.className='tl-fic';[['Potencia','CV'],['Par','Nm'],['Peso','kg'],['Punta','km/h']].forEach(([n,u],i)=>{const e=document.createElement('div'),x=Math.round((a[i]-b[i])*(i===3?1:10))/(i===3?1:10);e.innerHTML='<span></span><b></b><i></i>';e.children[0].textContent=n;e.children[1].textContent=(i===1||i===2?mm(Math.round(a[i]*10)/10):Math.round(a[i]))+' '+u;e.children[2].textContent=x?(x>0?'+':'−')+mm(Math.abs(x)):'de serie';if(x)e.children[2].className='dif';d.appendChild(e)});op.appendChild(d)}
+  const CAT=[
+    {k:'mo',n:'Motor',ficha:1,serie:['ad','mp','lv','fm'],f:()=>[
+      {n:'Admisión',...GSET('ad',[[0,'De serie','Caja de filtro original'],[1,'Deportiva','Filtro de más caudal: algo más de fuerza arriba'],[2,'Carrera','Trompetas abiertas: gana arriba y pierde un poco abajo']])},
+      {n:'Centralita',...GSET('mp',eq('Mapa de motor').o)},
+      {n:'Árbol de levas',...GSET('lv',[[0,'De serie','Reparto original'],[1,'Par','Más fuerza abajo y menos en el corte'],[2,'Potencia','Pierde abajo y empuja más arriba']])},
+      {n:'Escape',get o(){return eq('Escape').o.map(q=>[q[0],q[1].replace('Tipo ',''),q[2]])},get:eq('Escape').get,set:eq('Escape').set},
+      {n:'Freno motor',...GSET('fm',[[-1,'Suave','Rueda más suelta al cortar'],[0,'Normal','De serie'],[1,'Fuerte','Retiene más al cortar']])}]},
+    {k:'tr',n:'Transmisión',ficha:1,serie:['gr','co'],f:()=>[
+      {n:'Caja de cambios',...GSET('gr',eq('Transmisión').o)},
+      {n:'Corona trasera',st:[-4,4],fmt:q=>q?(q>0?'+':'−')+Math.abs(q)+(Math.abs(q)>1?' dientes':' diente'):'De serie',t:'Más dientes: acelera más y corre menos. Menos dientes: al revés.',...GSET('co')}]},
+    {k:'ch',n:'Frenos y chasis',ficha:1,serie:['fr','bb','sus','kg'],f:()=>[
+      {n:'Pastillas y latiguillos',...GSET('fr',[[0,'De serie','Mordiente original'],[1,'Deportivas','Frenan un 5 % más'],[2,'Carrera','Frenan un 9 % más; bloquean antes']])},
+      {n:'Reparto de frenada',rg:[.5,.8,.01],fmt:q=>Math.round(q*100)+' % delante',...GSET('bb')},
+      {n:'Suspensión',...GSET('sus',eq('Suspensión').o)},
+      {n:'Aligerado',...GSET('kg',[[0,'De serie','Peso original'],[1,'−6 kg','Batería ligera y piezas de aluminio'],[2,'−12 kg','Titanio, carbono y sin lo superfluo']])}]},
+    {k:'ru',n:'Neumáticos',serie:['ty'],f:()=>[{n:'Tipo de goma',...GSET('ty',eq('Neumáticos').o)}]}];
+  function mk(){bar=document.createElement('div');bar.id='tlBar';bar.className='tl-bar';CAT.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='bk-cat';b.dataset.k=c.k;b.textContent=c.n;b.onclick=()=>{cat=cat===c.k?'':c.k;garSel=null;garView();garUI()};bar.appendChild(b)});
+    const b=document.createElement('button');b.type='button';b.className='bk-cat dy';b.textContent='Banco de potencia';b.onclick=()=>DYNO.enter();bar.appendChild(b);$('garOpt').before(bar)}
+  // --- una fila: rótulo, mando y la explicación de lo elegido ---
+  function fila(op,q){const d=document.createElement('div'),h=document.createElement('div'),val=q.get();d.className='tl-fila';h.className='tl-rot';h.innerHTML='<span></span><b></b>';h.firstChild.textContent=q.n;d.appendChild(h);const nota=t=>{if(!t)return;const s=document.createElement('small');s.textContent=t;d.appendChild(s)};
+    if(q.o){const g=document.createElement('div');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',q.n);let on=q.o[0];q.o.forEach(o=>{const b=document.createElement('button'),s=o[0]===val;b.type='button';b.textContent=o[1];if(s){b.className='on';on=o}b.setAttribute('aria-pressed',s);b.onclick=()=>{q.set(o[0]);garUI()};g.appendChild(b)});d.appendChild(g);nota(on[2])}
+    else if(q.st){const g=document.createElement('div');g.className='seg tl-pas';const f=(t,s,l)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',q.n+': '+l);b.disabled=s<0?val<=q.st[0]:val>=q.st[1];b.onclick=()=>{q.set(clamp(val+s,...q.st));garUI()};return b};const o=document.createElement('output');o.textContent=q.fmt(val);g.append(f('−',-1,'menos'),o,f('+',1,'más'));d.appendChild(g);nota(q.t)}
+    else if(q.rg){const i=document.createElement('input');i.type='range';[i.min,i.max,i.step]=q.rg;i.value=val;i.setAttribute('aria-label',q.n);const f=()=>h.lastChild.textContent=q.fmt(+i.value);f();i.oninput=()=>{q.set(+i.value);f()};d.appendChild(i)}
+    op.appendChild(d)}
+  function pinta(op,c){const y=op.dataset.k===c.k?op.scrollTop:0,L=[...op.querySelectorAll('button,input')],i=L.indexOf(document.activeElement);op.dataset.k=c.k;op.innerHTML='<h3></h3>';op.firstChild.textContent=c.n;if(c.ficha)ficha(op);c.f().forEach(q=>q&&fila(op,q));
+    if(c.serie){const s=LFS.S0(),b=document.createElement('button');b.type='button';b.className='ui-btn tl-ser';b.textContent='Volver a la de serie';b.disabled=c.serie.every(k=>s[k]===LFS.base(bikeIdx)[k]);b.onclick=()=>{const o=LFS.base(bikeIdx);c.serie.forEach(k=>s[k]=o[k]);LFS.saveSu();garUI()};op.appendChild(b)}
+    op.scrollTop=y;if(i>=0){const n=[...op.querySelectorAll('button,input')][i];if(n)n.focus({preventScroll:true})}}
+  return{get cat(){return styTab===1?cat:''},set cat(q){cat=q},CAT,cuenta,
+    ui(){if(!bar)mk();bar.hidden=styTab!==1;if(garSel!==null)cat='';const c=styTab===1&&CAT.find(q=>q.k===cat);[...bar.children].forEach(b=>{const s=b.dataset.k===cat&&!!cat;b.classList.toggle('on',s);if(b.dataset.k)b.setAttribute('aria-pressed',s)});$('garSpots').classList.toggle('tl-off',!!c);const op=$('garOpt');op.classList.toggle('tl-pan',!!c);if(!c){op.dataset.k='';return false}op.hidden=false;pinta(op,c);return true}}})();
 window._dwlReady=true;weather(0,true);
 // --- progreso, viaje rápido, táctil ---
 function saveProgress(){try{localStorage.setItem('dwl_progress',JSON.stringify({bike:selectedBikeIdx,cam,auto,snd:wantSnd,km:+km.toFixed(2),pos:safe.slice(0,3).map(n=>+n.toFixed(2))}))}catch{}}

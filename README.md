@@ -78,6 +78,12 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.10.0
+
+- Banco de potencia en el taller: la moto va sobre un rodillo y la gráfica sale del mismo par que usa la física.
+- Preparación con efecto real: admisión, centralita (con mapa eco), árbol de levas, escape, freno motor, corona, frenos y aligerado.
+- Neumáticos slick y de tacos. Todo de serie se comporta exactamente igual que antes.
+
 ## Novedades 1.9.0
 
 - Logotipo propio y menú principal nuevo, con un vídeo en bucle de nueve tomas del juego de fondo.
