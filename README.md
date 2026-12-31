@@ -78,6 +78,13 @@ En pantallas táctiles los botones aparecen solos.
 - `electron/`: versión de Windows.
 - `DEFAULT_REMOTE_WS` (dentro del HTML del juego): dirección del servidor común. Móvil, PC y aplicación entran ahí por defecto, sea cual sea el enlace; si no responde, la web usa el servidor de su propio enlace. El servicio debe tener una sola instancia (en Cloud Run, máximo de instancias = 1): las salas viven en su memoria.
 
+## Novedades 1.5.3
+
+- **Online:** el servidor común es `wss://dwl-studio7.ai.studio/ws`.
+- **Escapes:** al montar uno nuevo desaparece el original y el nuevo se une con su propio tubo; sonidos nuevos para cada tipo.
+- **Sonido:** cada moto usa una sola voz de motor (el simulador); los bucles quedan solo de reserva para navegadores sin AudioWorklet.
+- **Z1000:** un silenciador y una llama a cada lado.
+
 ## Novedades 1.5.2
 
 - **Tráfico:** los coches adelantan a los lentos solo si el carril contrario está libre, y pitan (con ráfagas) si te metes en su carril.

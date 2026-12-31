@@ -339,7 +339,7 @@ body.fp #g,body.fp #map{visibility:hidden}
       </button>
     </nav>
     <aside class="menu-side"><small>Tu moto</small><h3 id="msName"></h3><dl id="msSpec"></dl></aside>
-    <p class="menu-ver">Versión 1.5.2 · 31 dic 2026</p>
+    <p class="menu-ver">Versión 1.5.3 · 31 dic 2026</p>
     <p class="menu-foot">Mundo abierto nocturno · 7 motocicletas · Físicas dinámicas reales</p>
   </div>
 </div>
@@ -2862,7 +2862,7 @@ function hitTunArch3D(px,py,pz,rad){const list=tunRoofHash.get(Math.floor(px/20)
 // motos
 // Fichas reales verificadas: MT-07 (68 Nm, ~212 km/h), MT-09 (93 Nm, ~238 km/h), Z900 (99 Nm, ~249 km/h), Superbike 1000 (~294 km/h), BMW S1000RR 2009 (112-114 Nm, 193 hp, ~301 km/h)
 const BIKES=[
-  {n:'Naked Roja 700',sit:[1.00,.20,.66],key:[0,.04,.55,.40],sk:{s:1},pk:.65,w:.92,c:'#b80a0f',cyl:2,kg:184,nm:68,red:10000,fd:2.86,cd:.90,kDrop:1.30,cg:.62,mode:'CP2'},
+  {n:'Naked Roja 700',sim:'b0',sit:[1.00,.20,.66],key:[0,.04,.55,.40],sk:{s:1},pk:.65,w:.92,c:'#b80a0f',cyl:2,kg:184,nm:68,red:10000,fd:2.86,cd:.90,kDrop:1.30,cg:.62,mode:'CP2'},
   {n:'MT-09 SP',sit:[.94,.27,.58],key:[.055,.055,.5,.68],sk:{6:1},sim:'mt09_sp',model:'mt09_sp',flame:[.22,.50,.84],peg:[.20,.40,.20],pk:.64,w:1,c:'#d2570f',cyl:3,kg:194,nm:93,red:10500,mode:'MODE 1',cd:.84,cg:.70,
     // datos de Yamaha MT-09: primaria 79/47, final 45/16, batalla 1430 mm
     gr:[2.571,1.947,1.619,1.381,1.19,1.037],prim:1.681,fd:2.813,tr:.318,L:1.43,H:.60,lean:.89,
@@ -2871,14 +2871,14 @@ const BIKES=[
     // Kawasaki Z1000 (2014): 1043 cc, 142 CV a 10000, 111 Nm a 7300; primaria 83/51, final 43/15, batalla 1435 mm
     gr:[2.6,1.95,1.6,1.389,1.238,1.107],prim:1.627,fd:2.867,tr:.318,L:1.435,H:.60,lean:.87,
     tq:[[1300,66],[2500,84],[4000,97],[5500,104],[7300,111],[8700,107],[10000,99.7],[11000,87]]},
-  {n:'Carenada 1000',sit:[1.02,.29,.92],key:[0,.04,.55,.40],sk:{s:1},pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
+  {n:'Carenada 1000',sim:'b3',sit:[1.02,.29,.92],key:[0,.04,.55,.40],sk:{s:1},pk:.74,w:1.04,c:'#b51c18',cyl:4,kg:201,nm:112,red:13500,fd:2.82,cd:.64,kDrop:1.18,cg:.75,mode:'TRACK',fair:1},
   {n:'RTW T1000RR',sit:[1.00,.31,1.04],key:'w',sk:{8:'smoothstep(.06,.18,p.b-p.r)'},mia:1,pk:.73,w:1,c:'#1d3f9e',cyl:4,kg:196,nm:114,red:14200,fd:2.94,cd:.58,kDrop:1.12,cg:.75,mode:'SLICK',s1000:1,sim:'s1000'},
   // Honda CRF1100L: trail alta y pesada; adv = postura erguida y menos inclinación
   {n:'Africa Twin 1100',sit:[.97,.15,.34],key:[0,.035,.6,.62],sk:{10:1},sim:'africa_twin',model:'africa_twin',adv:1,flame:[.21,.80,.90],peg:[.235,.40,.08],pk:.67,w:1.06,c:'#c4141c',cyl:2,kg:231,nm:112,red:8200,mode:'TOUR',cd:1.05,cg:.76,
     gr:[2.866,1.888,1.48,1.23,1.064,.972],prim:1.717,fd:2.625,tr:.335,L:1.575,H:.68,lean:.75,
     tq:[[1300,68],[2500,92],[4000,104],[5500,112],[6500,104],[7500,95.5],[8200,84]]},
   // Kawasaki Ninja H2: 998 cc con compresor; base de 2015 (batalla 1455 mm, 238 kg)
-  {n:'Kawasaki Ninja H2',sit:[.98,.31,1.06],key:'h',sk:{14:1},dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
+  {n:'Kawasaki Ninja H2',sit:[.98,.31,1.06],key:'h',sk:{14:1},sim:'ninja_h2',dc:'#8f9aa3',model:'ninja_h2',fair:1,sc:1,flame:[.20,.53,.86],peg:[.235,.43,.22],pk:.75,w:1,ag:.72,c:'#59626b',cyl:4,kg:238,nm:134,red:14000,mode:'TURBO',cd:.36,cg:.72,vmax:111,
     gr:[3.188,2.526,2.045,1.727,1.524,1.348],prim:1.551,fd:2.03,tr:.326,L:1.455,H:.60,lean:.78,
     // afinada tipo H2R: más soplado arriba, relación final larga y punta de 400 km/h; a cambio, geometría estable que gira menos
     tq:[[1300,66],[2500,86],[4000,108],[6000,136],[7500,154],[9000,166],[10500,176],[11500,176],[12500,168],[14000,150]]},
@@ -2944,7 +2944,23 @@ const canM={},canOf=(()=>{const m=(k,c,a,b)=>canM[k]||(canM[k]=(()=>{const q=std
     ar:()=>[[C(.030,.048,.05,-.265),Bl()],[C(.048,.048,.20,-.14),Bk()],[R(.048,.004,-.04),Ti()],[C(.048,.036,.05,-.015),Ti()],[O(.030,.03,.02),Bl()],[D(.028,.02),In()]]};
   return k=>H[k]||(H[k]=mk[k]())})();
 // monta el escape elegido en una moto (propia o ajena): silenciador y color de la llama
-function setExh(g,i,x){x|=0;const f=g&&g.userData.flames;if(!f||f.exI===x&&f.can)return;f.exI=x;const T0=exT(i,x);f.look=T0;f.tint(T0.fl);if(!f.can){f.can=new T.Group();f.grp.add(f.can)}f.can.clear();if(x)for(const [G,M] of canOf(exK(i,x))){toonify(M);if(!G.attributes.aHt){const A=G.attributes.position,H=new Float32Array(A.count);if(M!==canM.in)for(let q=0;q<A.count;q++)H[q]=.66+.2*sst(-.08,0,A.getZ(q));G.setAttribute('aHt',new T.BufferAttribute(H,1))}const o=new T.Mesh(G,M);o.castShadow=true;o.userData.std=1;f.can.add(o)}}
+// dónde se corta el escape de serie de cada moto y dónde empalma el nuevo: [z del corte, empalme xyz, boca xyz]. La Z1000 lleva uno por lado
+const EXCUT=[[.33,.205,.385,.30,.215,.58,.82],[.44,.19,.34,.42,.22,.50,.84],[.27,.158,.255,.25,.19,.42,.76],[.38,.155,.335,.36,.205,.465,.80],[.42,.185,.385,.41,.215,.516,.72],[.42,.185,.43,.40,.21,.80,.92],[.42,.175,.36,.41,.21,.53,.86],[.04,.055,.17,.02,.215,.36,.62]],EXLEN={sc:.215,au:.245,ak:.275,yo:.305,te:.285,ar:.275},linkC={};
+const exHeat=(G,f)=>{const A=G.attributes.position,H=new Float32Array(A.count);for(let q=0;q<A.count;q++)H[q]=f(A,q);G.setAttribute('aHt',new T.BufferAttribute(H,1))};
+// tubo que une el colector de la moto con el silenciador nuevo
+function linkGeo(i,k,grp){const id=i+k;if(linkC[id])return linkC[id];const c=EXCUT[i],ax=V(0,0,1).applyEuler(grp.rotation),J=V(c[1],c[2],c[3]),E=V(c[4],c[5],c[6]).addScaledVector(ax,-EXLEN[k]),P=[J.clone().add(V(-.004,-.018,-.05)),J,E.clone().addScaledVector(ax,-.07),E.clone().addScaledVector(ax,.015)];
+  const G=new T.TubeGeometry(new T.CatmullRomCurve3(P,false,'centripetal'),18,i===5||i===0?.025:.029,14);exHeat(G,(A,q)=>.92-.24*clamp((A.getZ(q)-c[3])/(E.z-c[3]),0,1));return linkC[id]=G}
+// con un escape de los nuevos no se dibuja el silenciador original: la malla usa otro índice sin esos triángulos
+function cutExh(g){const U=g.userData,x=U.flames&&U.flames.exI|0;for(const [o,G] of U.exM||[])o.geometry=x?G._cutG:G}
+function cutGeo(G,X,ok,zc){const I=G.index?G.index.array:null,n=I?I.length:G.attributes.position.count,k=[];for(let t=0;t<n;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;if(ok(a)){const p=X[a*3+2],q=X[b*3+2],r=X[c*3+2];if((p+q+r)/3>zc||Math.max(p,q,r)>zc+.08)continue}k.push(a,b,c)}
+  const N=new T.BufferGeometry();for(const q in G.attributes)N.setAttribute(q,G.attributes[q]);N.setIndex(new T.BufferAttribute(G.attributes.position.count<65536?new Uint16Array(k):new Uint32Array(k),1));if(!G.boundingSphere)G.computeBoundingSphere();N.boundingSphere=G.boundingSphere;N._ht=1;N._fullG=G;G._cutG=N}
+function setExh(g,i,x){x|=0;const f=g&&g.userData.flames;if(!f||f.exI===x&&f.can)return;f.exI=x;const T0=exT(i,x),k=exK(i,x),c=EXCUT[i];f.look=T0;f.tint(T0.fl);
+  if(!f.can){f.can=new T.Group();f.grp.add(f.can);f.link=new T.Group();g.add(f.link);f.p0=f.grp.position.clone();if(i===2)f.setDual(g)}
+  f.can.clear();f.link.clear();if(f.can2)f.can2.clear();if(x)f.grp.position.set(c[4],c[5],c[6]);else f.grp.position.copy(f.p0);if(i===2&&!x)f.grp.position.set(.165,.42,.72);if(f.grp2)f.grp2.position.copy(f.grp.position).x*=-1;
+  if(x){const put=(P,G,M,s)=>{const o=new T.Mesh(G,M);if(s)o.scale.x=-1;o.castShadow=true;o.userData.std=1;P.add(o)};
+    for(const [G,M] of canOf(k)){toonify(M);if(!G.attributes.aHt)exHeat(G,(A,q)=>M===canM.in?0:.66+.2*sst(-.08,0,A.getZ(q)));put(f.can,G,M);if(f.can2)put(f.can2,G,M)}
+    const L=linkGeo(i,k,f.grp);put(f.link,L,canM.ti);if(f.can2)put(f.link,L,canM.ti,1)}
+  cutExh(g)}
 // --- Sistema ligero de fuego de escape: Pool de Billboard Flipbook 4x4 (16 frames) + Chispas (2 draw calls, SIN PointLight ni conos HDR!) ---
 const _fbAssets=(()=>{
   // 1) Atlas Flipbook 4x4 procedural (256x256, 16 frames suaves de fuego orgánico); uno naranja y otro azul
@@ -3041,7 +3057,8 @@ function addExhaustFlames(par,x,y,z,pitchX=-.22){
     for(let k=0;k<4;k++){C2[ci+k*4]=r;C2[ci+k*4+1]=g;C2[ci+k*4+2]=b;C2[ci+k*4+3]=a}
   };
   const zeroQuad=(pool,i)=>{const vi=i*12,P=pool.pos;for(let k=0;k<12;k++)P[vi+k]=0};
-  const spawnFlame=(p,speed)=>{
+  let tip2=null,_sd=0;const _tA=V(0,0,0),_tB=V(0,0,0),side=()=>{if(tip2)_tw.copy((_sd^=1)?_tA:_tB)};
+  const spawnFlame=(p,speed)=>{side();
     const pt=flames[fIdx];fIdx=(fIdx+1)%NF;
     const spdE=1.35+p*1.6+frnd()*.65;
     pt.alive=true;pt.age=0;pt.life=.045+frnd()*.032+p*.022;
@@ -3051,7 +3068,7 @@ function addExhaustFlames(par,x,y,z,pitchX=-.22){
     pt.rot=(frnd()-.5)*PI*2;pt.spin=(frnd()-.5)*4.5;
     pt.f0=(frnd()*16)|0;pt.fps=28+frnd()*18;
   };
-  const spawnSpark=(p)=>{
+  const spawnSpark=(p)=>{side();
     const pt=sparks[sIdx];sIdx=(sIdx+1)%NS;
     const spdE=3.4+p*3.8+frnd()*2.4;
     pt.alive=true;pt.age=0;pt.life=.18+frnd()*.26;
@@ -3060,12 +3077,14 @@ function addExhaustFlames(par,x,y,z,pitchX=-.22){
     pt.sz=.016+frnd()*.018;
   };
   return{grp,tip,isFlipbook:true,
+    // moto con un escape a cada lado: la llama sale por los dos
+    setDual(g){this.grp2=new T.Group();this.grp2.rotation.copy(grp.rotation);g.add(this.grp2);tip2=new T.Object3D();tip2.position.copy(tip.position);this.grp2.add(tip2);this.grp2.add(this.can2=new T.Group())},
     tint(c){fl=c;fPool.mesh.material.map=c?_fbAssets.blueTex:_fbAssets.flipTex},
     hide(){fPool.mesh.visible=sPool.mesh.visible=false},
     dispose(){[fPool,sPool].forEach(p=>{S.remove(p.mesh);p.g.dispose();p.mesh.material.dispose()})},
     set(t,p,camPos,dt,speed=0,heading=0){
     const cp=camPos||C.position;
-    tip.getWorldPosition(_tw);tip.getWorldQuaternion(_tq);
+    tip.getWorldPosition(_tw);tip.getWorldQuaternion(_tq);if(tip2){_tA.copy(_tw);tip2.getWorldPosition(_tB)}
     _td.set(0,0,1).applyQuaternion(_tq).normalize();
     const dist=cp.distanceTo(_tw);
     // LOD por distancia para ahorrar fillrate y actualizaciones CPU
@@ -3076,12 +3095,12 @@ function addExhaustFlames(par,x,y,z,pitchX=-.22){
     C.matrixWorld.extractBasis(_cr,_cu,_cf);
     // spawn desde boquilla según intensidad del escape
     if(p>.03){
-      const rateF=(26+p*56)*(maxF/NF);
+      const rateF=(26+p*56)*(maxF/NF)*(tip2?1.7:1);
       fAcc+=rateF*stepDt;while(fAcc>=1){fAcc-=1;spawnFlame(p,speed)}
       if(maxS>0){const rateS=(14+p*44)*(maxS/NS);sAcc+=rateS*stepDt;while(sAcc>=1){sAcc-=1;spawnSpark(p)}}
       // garantizar al menos una llama viva instantánea cuando se dispara/captura un cuadro estático
       if(!flames.some(f=>f.alive)){
-        for(let k=0;k<Math.min(7,maxF);k++){
+        for(let k=0;k<Math.min(tip2?12:7,maxF);k++){
           spawnFlame(p,speed);
           const f=flames[(fIdx-1+NF)%NF];f.age=f.life*(k/8);f.x+=f.vx*f.age;f.y+=f.vy*f.age;f.z+=f.vz*f.age;
         }
@@ -3374,7 +3393,7 @@ function seatWheels(U,bd,ln,lv,ms,dg){let fix=0;const c=Math.cos(ln);
   for(const [w,r,k] of [[U.wr,U.rr||.314,1],[U.wf,U.rf||.318,.25]]){if(!w)continue;w.getWorldPosition(_sw);fix=Math.max(fix,ground(_sw.x,_sw.z,lv,ms)-dg*k+(r-.065)*c+.059-_sw.y)}
   if(fix>0)bd.position.y+=Math.min(fix,.42);return fix}
 // ángulo al que el chasis rozaría el suelo, medido en la propia moto
-function maxLeanOf(g){let m=1.05;const M=new T.Matrix4(),inv=g.matrixWorld.clone().invert();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();const U=g.userData,skip=new Set();[U.wf,U.wr,U.std,U.lug,U.flames&&U.flames.can].forEach(w=>w&&w.traverse(o=>skip.add(o)));
+function maxLeanOf(g){let m=1.05;const M=new T.Matrix4(),inv=g.matrixWorld.clone().invert();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();const U=g.userData,skip=new Set();[U.wf,U.wr,U.std,U.lug,U.flames&&U.flames.can,U.flames&&U.flames.can2,U.flames&&U.flames.link].forEach(w=>w&&w.traverse(o=>skip.add(o)));
   g.traverse(o=>{if(!o.isMesh||skip.has(o)||!o.geometry.attributes.position)return;const a=o.geometry.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);for(let k=0;k<a.count;k+=2){_sw.fromBufferAttribute(a,k).applyMatrix4(M);const q=Math.abs(_sw.x);if(q>.1&&q<.42&&_sw.y>.12)m=Math.min(m,Math.atan2(_sw.y+.03,q))}});return Math.max(m,.80)}
 // cuánto hay que subir una moto tumbada de lado para que descanse sobre el suelo en vez de atravesarlo
 function fallLift(g){const U=g.userData;if(U.fallL!==undefined)return U.fallL;if(U.ready&&!U.meshed)return .3;let m=0;const E=new T.Matrix4().makeRotationFromEuler(new T.Euler(.12,0,1.35,'ZXY')),M=new T.Matrix4(),inv=new T.Matrix4();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
@@ -3729,7 +3748,8 @@ function heatGeo(g,b){if(g._htD)return;g._htD=1;const L=HTP[BIKES.indexOf(b)],U=
     for(let t=0;t<T3;t+=3){const a=f(I?I[t]:t);R[f(I?I[t+1]:t+1)]=a;R[f(I?I[t+2]:t+2)]=a}
     const B=new Map();for(let i=0;i<n;i++){const r=f(i);let e=B.get(r);if(!e)B.set(r,e=[9,9,9,-9,-9,-9]);for(let c=0;c<3;c++){const v=X[i*3+c];if(v<e[c])e[c]=v;if(v>e[c+3])e[c+3]=v}}
     let any=0;for(const e of B.values()){e.ok=Q.some(q=>q.length>4?[0,1,2].every(c=>e[c]>=q[1+c]-.006&&e[c+3]<=q[4+c]+.006):[0,1,2].every(c=>Math.abs((e[c]+e[c+3])/2-q[1+c])<.013)&&e[5]-e[2]>.02);any|=e.ok}
-    if(!any)return;const H=new Float32Array(n);for(let i=0;i<n;i++)if(B.get(f(i)).ok){const z=X[i*3+2];H[i]=1-.40*clamp((z+.1)/.6,0,1)+.24*sst(zt-.11,zt-.01,z)}G.setAttribute('aHt',new T.BufferAttribute(H,1))})}
+    if(!any)return;const H=new Float32Array(n);for(let i=0;i<n;i++)if(B.get(f(i)).ok){const z=X[i*3+2];H[i]=1-.40*clamp((z+.1)/.6,0,1)+.24*sst(zt-.11,zt-.01,z)}G.setAttribute('aHt',new T.BufferAttribute(H,1));cutGeo(G,X,a=>B.get(f(a)).ok,EXCUT[BIKES.indexOf(b)][0])});
+  U.exM=[];g.traverse(o=>{const G=o.isMesh&&(o.geometry._fullG||o.geometry);if(G&&G._cutG)U.exM.push([o,G])});cutExh(g)}
 // el escape se calienta en el corte y cerca del límite; se enfría solo, antes con aire y lluvia
 // de -1 (frío) a 0 el metal se calienta sin verse: unos 15 s cortando hasta el primer naranja; de 0 a 1 brilla. Al soltar, parado, tarda unos 30 s en apagarse
 const bikeHt=new Float32Array(8).fill(-1);function heatStep(k,rN,q,s,d){const up=rN>.975&&q>.5?.16:rN>.80?.075*(rN-.80)/.175*q:0;if(k<0)return clamp(k+(up?up*.445:-.03)*d,-1,1);return clamp(k+(up-(.05+s*.0007+rain*.03)*(.28+k))*d,up?0:-1,1)}
@@ -4807,14 +4827,17 @@ class E4{
     this.off=K.off;this.nc=K.off.length;this.h=K.h.map(D);this.p=K.p.map(D);this.tail=D(K.t);this.gr=[D(9.7),D(15.1)];
     this.c=K.off.map(()=>({q:0,a:0,s:0,f:0,n:0}));this.k=K.k;
     this.bq=K.bq.map(([f,q])=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al;return{b:al/a0,a1:-2*Math.cos(w)/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}});
-    this.lp1=this.lp2=this.hp=this.nl=this.vn=this.vh=0;this.eq=[90,180,340,640,1250,2500,5000,9000].map(f=>({f,a:0,b:0,c:0,d:0,e:0,x1:0,x2:0,y1:0,y2:0}));this.pop=0;this.popN=0;this.popP=0;this.rich=0;this.wob=0}
+    this.lp1=this.lp2=this.hp=this.nl=this.vn=this.vh=0;this.eq=[90,180,340,640,1250,2500,5000,9000].map(f=>({f,a:0,b:0,c:0,d:0,e:0,x1:0,x2:0,y1:0,y2:0}));this.pop=0;this.popN=0;this.popP=0;this.rich=0;this.wob=0;this.lo=0;this.xg=1;this.ex('st')}
+  // cambiar de escape no crea otra voz: es el mismo motor con otro tubo, con un fundido de 40 ms
+  ex(x){if(x===this.xk)return;this.xn=x;if(!this.xk)this.exNow()}
+  exNow(){const x=this.xk=this.xn,X=this.X=E4.EX[x]||E4.EX.st,sr=this.sr;this.xn=null;this.tail={b:new Float32Array(Math.max(2,Math.round(this.K.t*X.tl*sr/1000))),i:0,lp:0};this.rs=X.rs.map(([f,q,g])=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al;return{g,b:al/a0,a1:-2*Math.cos(w)/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}});this.lo=0}
   rn(){this.sd=(this.sd*16807)%2147483647;return this.sd/1073741823.5-1}
   comb(d,x,g,k){const y0=d.b[d.i];d.lp+=(y0-d.lp)*k;const y=x+g*d.lp;d.b[d.i]=y;if(++d.i>=d.b.length)d.i=0;return y}
   bp(q,x){const y=q.b*(x-q.x2)-q.a1*q.y1-q.a2*q.y2;q.x2=q.x1;q.x1=x;q.y2=q.y1;q.y1=y;return y}
   // rpm y gas pedidos; on: motor en marcha; cut: en el limitador; free: sin carga (punto muerto o embrague); open: escape abierto 0..1
   run(out,rpm,thr,on,cut,free,open){const sr=this.sr,N=out.length,dt=1/sr;if(!on&&this.g<1e-4){out.fill(0);this.g=0;this.r=rpm;return}
     if(!Number.isFinite(this.lp2+this.tail.lp))return this.constructor===E4&&Object.assign(this,new E4(sr,this.key)),out.fill(0);
-    const K=this.K,nc=this.nc,R0=K.red*.4,R1=K.red*.43478,Q=K.ct;
+    if(this.xn&&this.xg<.02)this.exNow();const X=this.X,xt=this.xn?0:1,kx=1-Math.exp(-dt/.01),kl=1-Math.exp(-2*Math.PI*150*dt);const K=this.K,nc=this.nc,R0=K.red*.4,R1=K.red*.43478,Q=K.ct;
     const kr=1-Math.exp(-dt/.014),kt=1-Math.exp(-dt/.010),kg=1-Math.exp(-dt/.02);
     // ecualización sacada de la grabación: una curva al ralentí y otra a fondo
     for(let k=0;k<8;k++){const q=this.eq[k],G=K.eq[0][k]+(K.eq[1][k]-K.eq[0][k])*Math.min(1,this.t*1.3+Math.max(0,this.r-2500)/16000),A=Math.pow(10,G/40),w=2*Math.PI*q.f/sr,al=Math.sin(w)/1.7,c=-2*Math.cos(w),a0=1+al/A;q.a=(1+al*A)/a0;q.b=c/a0;q.c=(1-al*A)/a0;q.d=c/a0;q.e=(1-al/A)/a0}
@@ -4833,20 +4856,20 @@ class E4{
           const idle=Math.max(0,1-r/2600),mis=K.al&&cut&&this.alt&&!this.cut&&T>.5,J=mis?Math.max(.12,.95+this.rn()*1.05):1+this.rn()*(.055+idle*.16+T*hi*.06+(cut?K.j:0));C.f=!this.cut&&(T>.04||r<2600||this.rn()>.1);
           C.a=this.k[c]*J*(C.f?.17+idle*.16+T*(.66+.17*hi)+(this.rich>0?K.bo:0):.055+(this.cut?(this.alt?K.ca[0]:K.ca[1]):0));if(this.rich>0)this.rich--;C.n=0;
           // gasolina sin quemar que prende en el tubo caliente: al cortar y al soltar gas arriba
-          const pr=this.cut?(this.ct<.016&&!this.pd?K.pp:0):(T<.05&&r>R0?K.pd*(r-R0)/R1:0);if((this.rn()*.5+.5)<pr*(.55+.75*this.op)){this.pd=1;this.pop=(this.cut?K.pg:.60)*(.65+.5*Math.abs(this.rn()));this.popN=0;this.popP=0}}
+          const pr=this.cut?(this.ct<.016&&!this.pd?K.pp:0):(T<.05&&r>R0?K.pd*(r-R0)/R1:0);if((this.rn()*.5+.5)<pr*(.55+.75*this.op)*X.cr){this.pd=1;this.pop=(this.cut?K.pg:.60)*(.65+.5*Math.abs(this.rn()));this.popN=0;this.popP=0}}
         C.q=q;C.n+=dt;let e=0;
         if(q<.38){const tb=Math.min(K.tb,.125/(inc*sr)),bl=(1-Math.exp(-C.n/.00008))*Math.exp(-C.n/tb),hu=Math.sin(Math.PI*q/.38);e=C.a*(bl*1.55+hu*hu*.34*(C.f?1:-.8));e+=this.nl*e*(.10+.34*T+(this.cut?.5:0))}
         const y=this.comb(this.h[c],e,-.47,.52);if(K.g[c])pair1+=y;else pair0+=y;
         let u=q-.52;if(u>0&&u<.33){const s=Math.sin(Math.PI*u/.33);intake-=s*s*(1+w*.22)}
         if(q<inc*2.01&&q>=inc)click+=1}
       // petardazo: tras soltar gas arriba, un golpe seco cuando ya ha caído a media vuelta (a veces dos)
-      if(K.bk){if(T>.5&&r>K.red*.72)this.bk=.62+.12*this.rn();else if(this.bk&&T<.06&&r<K.red*this.bk){this.pop=K.bk*(.8+.3*Math.abs(this.rn()));this.popN=0;this.popP=0;this.bk=r>K.red*.4&&this.rn()>.1?.38+.05*this.rn():0}}
+      if(K.bk){if(T>.5&&r>K.red*.72)this.bk=.62+.12*this.rn();else if(this.bk&&T<.06&&r<K.red*this.bk){this.pop=K.bk*(.7+.1*X.cr)*(.8+.3*Math.abs(this.rn()));this.popN=0;this.popP=0;this.bk=r>K.red*.4&&this.rn()>.1?.38+.05*this.rn():0}}
       if(this.pop>.002){this.popN+=dt;this.popP+=(K.pf-Math.min(K.pf*.6333333333333333,this.popN*3800))*dt;const e=this.pop*Math.exp(-this.popN/.0085)*Math.min(1,this.popN/.00025);pair0+=e*(1.5*Math.cos(2*Math.PI*this.popP)+this.nl*2.0);if(this.popN>.07)this.pop=0}
       let x=this.comb(this.p[0],pair0,-.38,.55)+this.comb(this.p[1],pair1,-.38,.55);
-      x=this.comb(this.tail,x,-.50,.34);
+      x=this.comb(this.tail,x,X.fb,.34);if(X.ra){const a=Math.abs(x);x+=X.ra*(.25+.75*T)*(a*x/(.35+a)+this.nl*a*.5)}
       // silencioso: cámara más absorbente; abierto deja pasar los agudos
-      const f1=(850+T*3300+hi*3000)*K.lp*(.62+.95*this.op),k1=1-Math.exp(-2*Math.PI*f1*dt);this.lp1+=(x-this.lp1)*k1;this.lp2+=(this.lp1-this.lp2)*Math.min(1,k1*1.7);
-      let y=this.lp2;y+=this.bp(this.bq[2],y)*.75+this.bp(this.bq[3],x)*(.30+.55*T)+this.bp(this.bq[4],x)*(.06+.95*T*hi)*(.5+this.op);
+      const f1=(850+T*3300+hi*3000)*K.lp*(.62+.95*this.op)*X.ct,k1=1-Math.exp(-2*Math.PI*f1*dt);this.lp1+=(x-this.lp1)*k1;this.lp2+=(this.lp1-this.lp2)*Math.min(1,k1*1.7);
+      let y=this.lp2;y+=this.bp(this.bq[2],y)*.75+this.bp(this.bq[3],x)*(.30+.55*T)+this.bp(this.bq[4],x)*(.06+.95*T*hi)*(.5+this.op);for(const q of this.rs)if(q.g)y+=this.bp(q,x)*q.g*(.45+.55*T);this.lo+=(y-this.lo)*kl;y+=this.lo*X.lo;this.xg+=(xt-this.xg)*kx;
       this.hp+=(y-this.hp)*(1-Math.exp(-2*Math.PI*78*dt));y-=this.hp*.92;
       // admisión: el aullido de la caja del filtro solo aparece con gas
       const ad=(this.bp(this.bq[0],intake)*1.0+this.bp(this.bq[1],intake)*1.35)*T*(.12+.42*hi);
@@ -4854,8 +4877,8 @@ class E4{
       this.vn=this.vn*Math.exp(-dt/.0011)+click*(.5+.5*Math.abs(w));this.vh+=(w-this.vh)*.35;const me=(w-this.vh)*this.vn*.030*(1.15-T*.7);
       let v=y*.62+ad*.34+me;for(let k=0;k<8;k++){const q=this.eq[k],u=q.a*v+q.b*q.x1+q.c*q.x2-q.d*q.y1-q.e*q.y2;q.x2=q.x1;q.x1=v;q.y2=q.y1;q.y1=u;v=u}
       // rebote en el suelo y en el cuerpo de la moto
-      v=v*.86+(this.comb(this.gr[0],v,.52,.6)-v)*.34-(this.comb(this.gr[1],v,-.48,.5)-v)*.30;
-      out[n]=Math.tanh(v*K.lv*(K.li[0]-K.li[1]*Math.min(1,T*1.3)))*.86*this.g}}
+      v*=X.v;v=v*.86+(this.comb(this.gr[0],v,.52,.6)-v)*.34-(this.comb(this.gr[1],v,-.48,.5)-v)*.30;
+      out[n]=Math.tanh(v*K.lv*(K.li[0]-K.li[1]*Math.min(1,T*1.3)))*.86*this.g*this.xg}}
 }
 // off: orden de encendido (fracción de 720°); h, p, t: retardos de colector, pareja y cola en ms; g: a qué pareja va cada cilindro;
 // ct: corte fuerte/flojo, encendido fuerte/flojo (s) y desorden; dr, dm: caída de vueltas; bo: golpe al volver la chispa; pp, pg, pf: petardeo.
@@ -4865,21 +4888,35 @@ E4.CF={
   z1000:{off:[0,.25,.75,.5],h:[2.04,2.46,2.26,1.94],p:[1.42,1.68],t:4.05,g:[0,1,1,0],k:[1,.80,.90,1.16],bq:[[175,2.6],[400,2.2],[205,1.5],[1180,1.6],[2600,1.2]],red:11400,ct:[.031,.026,.031,.037,.08],al:1,j:0.22,ca:[0.04,0.06],dr:21000,dm:900,bo:.50,pp:.16,pd:.045,pg:1.6,pf:135,bk:1.5,tb:.00165,lp:1.1,eq:[[6.1,9.7,-15.1,4.0,-12.6,1.4,9.8,-7.8],[-15.2,10.6,-12.0,10.6,2.8,-3.4,0.6,5.1]],lv:0.711,li:[1.55,0.55]},
   mt09_sp:{off:[0,.33333,.66667],h:[1.98,2.36,2.12],p:[1.30,1.30],t:3.10,g:[0,0,0],k:[1,.86,1.10],bq:[[230,2.6],[520,2.2],[260,1.5],[1050,1.7],[2500,1.3]],red:11200,ct:[.0265,.0265,.0240,.0240,.06],al:0,j:.30,ca:[.03,.03],dr:22000,dm:700,bo:.70,pp:.20,pd:.030,pg:1.7,pf:145,bk:2.0,tb:.00170,lp:1.05,eq:[[11.0,2.8,-12.5,-1.1,-15.5,4.7,7.6,-9.7],[-5.9,-4.7,-1.1,5.1,-3.8,1.7,1.0,0.6]],lv:1.087,li:[1.5,.5]},
   africa_twin:{off:[0,.375],h:[2.65,3.20],p:[1.70,1.70],t:5.30,g:[0,0],k:[1,.88],bq:[[130,2.4],[300,2.2],[165,1.5],[720,1.6],[1900,1.2]],red:8260,ct:[.072,.064,.082,.094,.07],al:1,j:0.18,ca:[0.1,0.14],dr:11500,dm:800,bo:.55,pp:.20,pd:.050,pg:1.8,pf:110,bk:1.7,tb:.00230,lp:.95,eq:[[0.5,7.3,-3.6,4.6,-11.4,1.2,11.4,-8.4],[-12.0,5.8,5.8,-7.9,2.9,-4.0,1.9,-1.2]],lv:1.209,li:[1.35,0.35]},
-  s1000:{off:[0,.25,.75,.5],h:[1.70,1.88,1.79,1.64],p:[1.10,1.24],t:3.05,g:[0,1,1,0],k:[1,.90,.95,1.07],bq:[[260,2.6],[620,2.2],[300,1.5],[1300,1.8],[3000,1.3]],red:14740,ct:[.0190,.0190,.0275,.0275,.10],al:0,j:0.38,ca:[0.1,0.1],dr:26000,dm:620,bo:.60,pp:.17,pd:.050,pg:1.5,pf:165,bk:1.3,tb:.00125,lp:1.15,eq:[[16.0,-5.2,4.4,-10.7,-6.7,3.8,16.0,-14.8],[5.0,-6.5,5.2,-0.7,-4.6,6.1,0.5,-9.5]],lv:0.645,li:[2.3,1.3]}};
+  s1000:{off:[0,.25,.75,.5],h:[1.70,1.88,1.79,1.64],p:[1.10,1.24],t:3.05,g:[0,1,1,0],k:[1,.90,.95,1.07],bq:[[260,2.6],[620,2.2],[300,1.5],[1300,1.8],[3000,1.3]],red:14740,ct:[.0190,.0190,.0275,.0275,.10],al:0,j:0.38,ca:[0.1,0.1],dr:26000,dm:620,bo:.60,pp:.17,pd:.050,pg:1.5,pf:165,bk:1.3,tb:.00125,lp:1.15,eq:[[16.0,-5.2,4.4,-10.7,-6.7,3.8,16.0,-14.8],[5.0,-6.5,5.2,-0.7,-4.6,6.1,0.5,-9.5]],lv:0.645,li:[2.3,1.3]},
+  // sin grabación de referencia: Naked Roja (bicilíndrico 270°), Carenada (4 en línea) y Ninja H2 (4 en línea con compresor)
+  b0:{off:[0,.375],h:[2.30,2.74],p:[1.48,1.48],t:4.40,g:[0,0],k:[1,.90],bq:[[165,2.4],[360,2.2],[195,1.5],[840,1.6],[2100,1.2]],red:10000,ct:[.046,.042,.050,.058,.07],al:1,j:.20,ca:[.08,.12],dr:15000,dm:800,bo:.55,pp:.18,pd:.045,pg:1.7,pf:120,bk:1.7,tb:.00200,lp:1.0,eq:[[3,5,-4,3,-5,1,5,-6],[-7,4,3,-3,2,-2,1,-1]],lv:1.0,li:[1.4,.4]},
+  b3:{off:[0,.25,.75,.5],h:[1.76,2.02,1.90,1.68],p:[1.16,1.34],t:3.25,g:[0,1,1,0],k:[1,.88,.94,1.09],bq:[[235,2.6],[560,2.2],[275,1.5],[1220,1.8],[2850,1.3]],red:13500,ct:[.022,.020,.027,.028,.09],al:0,j:.30,ca:[.08,.09],dr:25000,dm:680,bo:.50,pp:.14,pd:.045,pg:1.45,pf:160,bk:1.2,tb:.00135,lp:1.12,eq:[[10,-2,-2,-4,-5,3,11,-9],[-3,-4,3,1,-1,4,2,-4]],lv:.7,li:[2.1,1.1]},
+  ninja_h2:{off:[0,.25,.75,.5],h:[1.90,2.24,2.08,1.80],p:[1.30,1.52],t:3.70,g:[0,1,1,0],k:[1,.83,.92,1.13],bq:[[190,2.6],[440,2.2],[220,1.5],[1080,1.7],[2500,1.2]],red:14000,ct:[.026,.024,.028,.033,.08],al:1,j:.26,ca:[.06,.08],dr:22000,dm:820,bo:.60,pp:.20,pd:.05,pg:1.7,pf:140,bk:1.6,tb:.00155,lp:1.12,eq:[[8,4,-8,2,-8,2,9,-7],[-8,4,-3,6,2,-1,2,2]],lv:.75,li:[1.8,.8]}};
+// escapes: tl largo de la cola, fb rebote, ct apertura de agudos, cr petardeo, ra rasgado, rs resonancias propias del silenciador [Hz, Q, cuánto], lo cuerpo grave
+E4.EX={
+  st:{v:1,tl:1,fb:-.50,ct:1,cr:1,ra:0,lo:0,rs:[[900,1,0],[2000,1,0]]},
+  ak:{v:0.72,tl:1.42,fb:-.60,ct:.92,cr:1.2,ra:.10,lo:.55,rs:[[260,2.6,1.1],[620,2.0,.55]]},
+  te:{v:0.58,tl:1.95,fb:-.66,ct:.74,cr:1.5,ra:.05,lo:1.05,rs:[[135,2.8,1.5],[340,2.4,.8]]},
+  yo:{v:0.86,tl:1.12,fb:-.46,ct:1.25,cr:1.4,ra:.40,lo:.10,rs:[[780,3.2,1.5],[1500,2.6,.9]]},
+  ar:{v:1.12,tl:.80,fb:-.36,ct:1.65,cr:1.1,ra:.12,lo:-.25,rs:[[1450,3.4,.9],[3100,3.6,1.7]]},
+  sc:{v:0.8,tl:.62,fb:-.30,ct:1.85,cr:2.2,ra:.65,lo:-.10,rs:[[1150,2.2,1.5],[2500,2.4,1.5]]},
+  au:{v:0.74,tl:.42,fb:-.20,ct:2.6,cr:3.0,ra:1.0,lo:.25,rs:[[850,1.3,.8],[2900,1.4,2.3]]}};
+E4.EX.mt=E4.EX.st;
 // el simulador corre en el hilo de audio; si el navegador no lo admite se queda la voz de siempre
-const E4_SRC=()=>'const E4='+E4.toString()+';E4.CF='+JSON.stringify(E4.CF)+';registerProcessor("e4",class extends AudioWorkletProcessor{constructor(o){super();this.e=new E4(sampleRate,(o.processorOptions||{}).k);this.v=[1300,0,0,0,0,.5];this.port.onmessage=m=>{this.v=m.data}}process(i,o){const c=o[0];if(this.v===0)return false;this.e.run(c[0],...this.v);for(let k=1;k<c.length;k++)c[k].set(c[0]);return true}})';
+const E4_SRC=()=>'const E4='+E4.toString()+';E4.CF='+JSON.stringify(E4.CF)+';E4.EX='+JSON.stringify(E4.EX)+';registerProcessor("e4",class extends AudioWorkletProcessor{constructor(o){super();this.e=new E4(sampleRate,(o.processorOptions||{}).k);this.v=[1300,0,0,0,0,.5];this.port.onmessage=m=>{this.v=m.data;if(m.data&&m.data[6])this.e.ex(m.data[6])}}process(i,o){const c=o[0];if(this.v===0)return false;this.e.run(c[0],...this.v);for(let k=1;k<c.length;k++)c[k].set(c[0]);return true}})';
 let e4Bad=false;
-function e4Load(c){if(c._e4||e4Bad||!c.audioWorklet||typeof AudioWorkletNode==='undefined')return;c._e4=1;const u=URL.createObjectURL(new Blob([E4_SRC()],{type:'text/javascript'}));c.audioWorklet.addModule(u).then(()=>{c._e4=2}).catch(()=>{e4Bad=true}).finally(()=>URL.revokeObjectURL(u))}
+function e4Load(c){if(c._e4||e4Bad||!c.audioWorklet||typeof AudioWorkletNode==='undefined')return;c._e4=1;const u=URL.createObjectURL(new Blob([E4_SRC()],{type:'text/javascript'}));c.audioWorklet.addModule(u).then(()=>{c._e4=2}).catch(()=>{e4Bad=true;if(au)engineVoice(au,spec)}).finally(()=>URL.revokeObjectURL(u))}
 function e4Node(c,k){const n=new AudioWorkletNode(c,'e4',{processorOptions:{k},numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});n.k=k;return n}
 const e4Cut=(sp,r,t)=>sp.sim&&r>sp.red*.985&&t>.5?1:0;
 function e4Tick(a,run,free){
-  if(a.e4&&a.e4.k!==spec.sim){a.e4.port.postMessage(0);a.e4.disconnect();a.e4G.disconnect();a.e4Q.o.disconnect();a.e4=null}
-  if(!spec.sim){if(a.e4){a.e4.port.postMessage(0);a.e4.disconnect();a.e4=null}return}
-  e4Load(a.c);if(a.c._e4!==2||!a.mv&&!spec.s1000)return;
-  if(!a.e4){a.e4=e4Node(a.c,spec.sim);a.e4G=a.c.createGain();a.e4G.gain.value=0;a.e4.connect(a.e4G);a.e4Q=exEQ(a.c);a.e4G.connect(a.e4Q.i);a.e4Q.o.connect(a.x.dry);a.e4Q.o.connect(a.x.rev)}
-  const T=autoClutchT>0?thr*.12:thr,rN=clamp(rpm/spec.red,0,1),X=exT(bikeIdx,LFS.ex());a.e4Q.set(X,a.c.currentTime);
-  a.e4.port.postMessage([rpm,T,run>0&&!stall?1:0,e4Cut(spec,rpm,thr),free?1:0,X.op]);
-  a.e4G.gain.setTargetAtTime(run*(.50+.55*(1-thr)*(1-rN))*X.g,a.c.currentTime,.03)}
+  if(a.e4&&a.e4.k!==spec.sim){a.e4.port.postMessage(0);a.e4.disconnect();a.e4G.disconnect();a.e4=null}
+  if(!spec.sim)return;
+  e4Load(a.c);if(a.c._e4!==2)return;
+  if(!a.e4){a.e4=e4Node(a.c,spec.sim);a.e4G=a.c.createGain();a.e4G.gain.value=0;a.e4.connect(a.e4G);a.e4G.connect(a.x.dry);a.e4G.connect(a.x.rev)}
+  const T=autoClutchT>0?thr*.12:thr,rN=clamp(rpm/spec.red,0,1),X=exT(bikeIdx,LFS.ex());
+  a.e4.port.postMessage([rpm,T,run>0&&!stall?1:0,e4Cut(spec,rpm,thr),free?1:0,X.op,exK(bikeIdx,LFS.ex())]);
+  a.e4G.gain.setTargetAtTime(run*(.50+.55*(1-thr)*(1-rN)),a.c.currentTime,.03)}
 // voz sintetizada de una moto con su escape. Los bucles se calculan una vez, de uno en uno entre fotogramas, y los comparten todas las motos iguales
 const synKey=i=>ENGINE_SYN[BIKES[i].model]?BIKES[i].model:ENGINE_SYN['b'+i]?'b'+i:'';
 const synE=(E,T)=>T===EXT.st?E:{...E,tau:E.tau*T.ta,noise:E.noise*T.no,pipe:E.pipe*T.pi,fb:Math.max(-.80,E.fb*T.fb),damp:Math.min(.8,E.damp*T.da),res:E.res.map(([f,q,g],i)=>[f*T.rf,q,g*T.rg[i]])};
@@ -4893,12 +4930,13 @@ function loopStep(){loopT=0;const j=loopQ[0];if(!j)return;const E=synE(ENGINE_SY
 function loopsOf(c,k,x,cb){const id=k+x+c.sampleRate;let j=loopC.get(id);if(j){loopC.delete(id);loopC.set(id,j);if(j.ok)return cb(j.L);j.cb.push(cb);return}
   if(loopC.size>23)for(const [q,o] of loopC)if(o.ok){loopC.delete(q);break}loopC.set(id,j={id,c,k,x,L:[],cb:[cb]});loopQ.push(j);if(!loopT)loopT=setTimeout(loopStep,0)}
 // reparto de los bucles según las vueltas
-function loopMix(L,r,set){let i=0;while(i<L.length-2&&r>L[i+1].ref)i++;const w=clamp((r-L[i].ref)/(L[i+1].ref-L[i].ref),0,1);L.forEach((l,k)=>{set(l.g.gain,k===i?Math.cos(w*PI/2):k===i+1?Math.sin(w*PI/2):0);set(l.src.playbackRate,clamp(r/l.ref,.4,2.6))})}
+function loopMix(L,r,set){let i=0;while(i<L.length-2&&r>L[i+1].ref)i++;const w=sst(.42,.58,(r-L[i].ref)/(L[i+1].ref-L[i].ref));L.forEach((l,k)=>{set(l.g.gain,k===i?Math.cos(w*PI/2):k===i+1?Math.sin(w*PI/2):0);set(l.src.playbackRate,clamp(r/l.ref,.4,2.6))})}
 const loopPlay=(c,L,out)=>L.map(({ref,buf})=>{const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;src.loop=true;g.gain.value=0;src.connect(g);g.connect(out);src.start();return{ref,src,g}});
 // color del escape sobre una voz ya hecha (simulador de la XJ6N y grabaciones de la S1000): de serie queda plano, sin tocar nada
 function exEQ(c){const F=['lowshelf','peaking','highshelf'].map(t=>{const f=c.createBiquadFilter();f.type=t;f.gain.value=0;return f}),N=c.createGain();F[2].connect(N);F[0].frequency.value=190;F[2].frequency.value=3600;F[0].connect(F[1]);F[1].connect(F[2]);let K=null;return{i:F[0],o:N,set(T,now){if(K===T)return;K=T;const e=T.eq;N.gain.setTargetAtTime(T.n,now,.04);F[0].gain.setTargetAtTime(e[0],now,.04);F[1].frequency.setTargetAtTime(e[1],now,.04);F[1].gain.setTargetAtTime(e[2],now,.04);F[1].Q.value=e[3];F[2].gain.setTargetAtTime(e[4],now,.04)}}}
+const simOK=(c,sp)=>!!sp.sim&&!e4Bad&&!!c.audioWorklet&&typeof AudioWorkletNode!=='undefined';
 function modelVoice(a,sp){
-  const i=BIKES.indexOf(sp),k=synKey(i),x=exK(i,STYLE.x[i]),nm=k&&(sp.model||k)+(x==='st'?'':'+'+x);a.exI=STYLE.x[i]|0;
+  const i=BIKES.indexOf(sp),k=simOK(a.c,sp)?'':synKey(i),x=exK(i,STYLE.x[i]),nm=k&&(sp.model||k)+(x==='st'?'':'+'+x);a.exI=STYLE.x[i]|0;
   if(a.mv&&a.mv.name===nm)return;
   const old=a.mv,bye=()=>{if(!old||old.off)return;old.off=1;old.L.forEach(l=>l.src.stop());old.bus.disconnect();old.eq.o.disconnect()};a.mv=null;if(!k)return bye();
   const c=a.c,bus=c.createGain(),lp=c.createBiquadFilter();bus.gain.value=0;lp.type='lowpass';lp.Q.value=.6;const eq=exEQ(c);eq.set(EXT[x],c.currentTime);lp.connect(bus);bus.connect(eq.i);eq.o.connect(a.x.dry);eq.o.connect(a.x.rev);
@@ -4989,7 +5027,7 @@ function engineVoice(a,sp){
       s.connect(gn);gn.connect(a.s1k.bus||dry);s.start(t,0.18,1.55);
     };
   }
-  if(sp.s1000&&a.loadS1k)a.loadS1k();
+  if(sp.s1000&&a.loadS1k&&!simOK(a.c,sp))a.loadS1k();
   modelVoice(a,sp);
   const curve=new Float32Array(256);for(let i=0;i<256;i++){const x=i*2/255-1;curve[i]=Math.tanh(x*cfgM.drive)}
   a.x.shaper.curve=curve;
@@ -6531,7 +6569,7 @@ function loop(t){
     if(au.mv){const Lm=au.mv.L,cut=rpm>spec.red*.985&&thr>.5&&Math.sin(now*88)>.1?.25:1;
       set(au.mv.bus.gain,stall||au.e4?0:run*cut*(.16+thr*.30+rN*.12)*EX.g);set(au.mv.lp.frequency,((spec.adv?900:1300)+thr*(spec.adv?3600:6200)+rN*2600)*EX.lp);
       if(Lm.length)loopMix(Lm,rpm,set)}
-    const synScale=au.e4?0:au.mv?.12:spec.s1000&&au.s1k?(1-au.s1k.mix*.90):1;
+    const synScale=au.e4||simOK(au.c,spec)||au.mv&&au.mv.L.length?0:au.mv?.12:spec.s1000&&au.s1k?(1-au.s1k.mix*.90):1;
     const exS=EX.g,engGain=(!engineOn||stall)?0:run*(.032+thr*.068+rN*.022)*synScale*exS;
     au.g.gain.setTargetAtTime(engGain,now,.04);
     au.wg.gain.value=Math.min(.16,v*v/16500);set(au.rg.gain,paused?0:rain*(inTunA?.008:.055));
@@ -6558,7 +6596,7 @@ function loop(t){
 }
 
 // === MULTIJUGADOR ONLINE REAL (WebSocket /ws) ===
-const DEFAULT_REMOTE_WS='wss://ais-pre-piodiv6or3xttihon3lmq2-576009498324.us-west2.run.app/ws';
+const DEFAULT_REMOTE_WS='wss://dwl-studio7.ai.studio/ws';
 // móvil, PC y aplicación entran todos al mismo servidor, vengan del enlace que vengan. Si no responde, la web prueba el del propio enlace
 const IS_ELECTRON=/Electron\//.test(navigator.userAgent),OWN_WS=location.protocol==='file:'||IS_ELECTRON?'':(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';
 const wsAuto=()=>/^(localhost|127\.|192\.168\.|10\.|\[::1)/.test(location.hostname)&&OWN_WS?[OWN_WS]:OWN_WS&&OWN_WS!==DEFAULT_REMOTE_WS?[DEFAULT_REMOTE_WS,OWN_WS]:[DEFAULT_REMOTE_WS];
@@ -6656,16 +6694,17 @@ let e4N=0;
 function peerVoice(pr,vol,pan,dop,lpK,now){
   let w=pr.voice;const bi=pr.bikeIdx,x=pr.ex||0,B=BIKES[bi],T0=exT(bi,x);if(w&&w.c!==au.c){if(w.e4)e4N--;w=pr.voice=null}
   if(vol<=0){if(w){w.g.gain.setTargetAtTime(0,now,.08);w.pg.gain.value=0;if(++w.idle>120)dropVoice(pr)}return}
+  if(w&&w.e4&&w.bi===bi)w.x=x;
   if(!w||w.bi!==bi||w.x!==x){dropVoice(pr);const c=au.c,lp=c.createBiquadFilter(),eq=exEQ(c),g=c.createGain(),pg=c.createGain(),pn=c.createStereoPanner?c.createStereoPanner():c.createGain();lp.type='lowpass';lp.Q.value=.6;g.gain.value=pg.gain.value=0;lp.connect(eq.i);eq.o.connect(g);g.connect(pn);pg.connect(pn);pn.connect(au.x.dry);
     w=pr.voice={c,bi,x,lp,eq,g,pg,pn,L:null,src:[],idle:0,lastPop:0,pT:0,pG:0};const V0=w;
-    if(B.s1000)s1kBufs(c).then(l=>{if(pr.voice!==V0||c.state==='closed')return;const o={};l.forEach(([k,bf])=>{if(k==='blip')return;const s=c.createBufferSource(),q=c.createGain();s.buffer=bf;s.loop=true;q.gain.value=0;s.connect(q);q.connect(lp);s.start(0,Math.random()*.4);V0.src.push(s);o[k]={src:s,g:q}});V0.S=o}).catch(()=>{if(pr.voice===V0)V0.sub='b3'});
+    if(B.s1000&&!simOK(c,B))s1kBufs(c).then(l=>{if(pr.voice!==V0||c.state==='closed')return;const o={};l.forEach(([k,bf])=>{if(k==='blip')return;const s=c.createBufferSource(),q=c.createGain();s.buffer=bf;s.loop=true;q.gain.value=0;s.connect(q);q.connect(lp);s.start(0,Math.random()*.4);V0.src.push(s);o[k]={src:s,g:q}});V0.S=o}).catch(()=>{if(pr.voice===V0)V0.sub='b3'});
     // silbido del compresor de la H2
     if(B.sc){const o=c.createOscillator(),q=c.createGain();q.gain.value=0;o.connect(q);q.connect(g);o.start();w.src.push(o);w.wh=[o,q]}}
   // la XJ6N lleva el simulador (dos a la vez como mucho); las demás, sus bucles sintetizados con su escape
   if(B.sim&&!w.e4&&!w.L){e4Load(w.c);if(w.c._e4===2&&e4N<3){e4N++;w.e4=e4Node(w.c,B.sim);w.e4.connect(w.lp);w.lp.Q.value=.5}}
   const sk=synKey(bi)||w.sub;if(!w.e4&&!w.ask&&sk&&!(B.sim&&w.c._e4===1)){w.ask=1;const V0=w;loopsOf(w.c,sk,exK(bi,x),L=>{if(pr.voice===V0&&V0.c.state!=='closed'){V0.L=loopPlay(V0.c,L,V0.lp);V0.src.push(...V0.L.map(l=>l.src))}})}
-  const c=pr.cur,t=pr.tgt.thr||0,rN=clamp(c.rpm/B.red,0,1.05),r=c.rpm*dop,set=(p,q,k=.05)=>p.setTargetAtTime(q,now,k);w.idle=0;if(w.pn.pan)set(w.pn.pan,pan);set(w.pg.gain,vol*2.6);w.eq.set(T0,now);
-  if(w.e4){w.e4.port.postMessage([r,t,1,e4Cut(B,c.rpm,t),(c.v||0)<1?1:0,T0.op]);set(w.lp.frequency,14000*lpK);set(w.g.gain,vol*(.95+.8*(1-t))*T0.g)}
+  const c=pr.cur,t=pr.tgt.thr||0,rN=clamp(c.rpm/B.red,0,1.05),r=c.rpm*dop,set=(p,q,k=.05)=>p.setTargetAtTime(q,now,k);w.idle=0;if(w.pn.pan)set(w.pn.pan,pan);set(w.pg.gain,vol*2.6);w.eq.set(w.e4?EXT.st:T0,now);
+  if(w.e4){w.e4.port.postMessage([r,t,1,e4Cut(B,c.rpm,t),(c.v||0)<1?1:0,T0.op,exK(bi,x)]);set(w.lp.frequency,14000*lpK);set(w.g.gain,vol*(.95+.8*(1-t)))}
   else if(w.S){s1kMix(w.S,rN*dop,t,set);set(w.lp.frequency,Math.min(16000,(1600+t*7800+rN*2400)*T0.lp*lpK));set(w.g.gain,vol*1.9*(.18+t*.24+rN*.12)*T0.g)}
   else{if(w.L)loopMix(w.L,r,set);set(w.lp.frequency,Math.min(16000,((B.adv?900:1300)+t*(B.adv?3600:6200)+rN*2600)*T0.lp*lpK));const cut=c.rpm>B.red*.985&&t>.5&&Math.sin(now*88)>.1?.25:1;set(w.g.gain,vol*1.9*cut*(.16+t*.30+rN*.12)*T0.g,cut<1?.01:.05)}
   if(w.wh){set(w.wh[0].frequency,Math.max(120,r/120*9.2*1.5));set(w.wh[1].gain,.06*rN*(.5+t*.7))}
@@ -6678,8 +6717,8 @@ function peerFire(dt,now){for(const pr of MP.peers.values()){const U=pr.bike&&pr
   if(pr.hid||paused||Math.hypot(c.x-C.position.x,c.z-C.position.z)>88){f.hide();continue}
   const w=Math.max(t.eng!==false&&!t.fall&&rN>T0.al?clamp((rN-T0.al)*6.5*q*(.88/T0.al),0,1.15):0,pr.fl>.75?pr.fl*1.35:0)*T0.fk*(1+.45*(pr.ht||0));pr.fw=(pr.fw||0)+(w-(pr.fw||0))*Math.min(1,dt*26);if(pr.fw>.03||f.on){f.set(now,pr.fw,C.position,dt,c.v,c.h);f.on=pr.fw>.03?1:Math.max(0,(f.on||0)-dt*5)}}}
 // prueba en el taller: un acelerón con el escape recién elegido
-let exTryT=0;function exTry(){if(!au||!au.x)return;clearInterval(exTryT);const c=au.c,was=c.state,B=BIKES[bikeIdx],pr=exTry.p||(exTry.p={}),t0=performance.now();dropVoice(pr);Object.assign(pr,{bikeIdx,ex:STYLE.x[bikeIdx],cur:{rpm:B.idle||1300,v:0},tgt:{thr:0},fl:0});if(was==='suspended')c.resume();
-  exTryT=setInterval(()=>{const s=(performance.now()-t0)/1000,end=s>2.6||!au||au.c!==c||!garageOpen;if(end){clearInterval(exTryT);dropVoice(pr);if(was==='suspended'&&(paused||garageOpen||menuOpen))c.suspend();return}pr.tgt.thr=s>.35&&s<1.25||s>1.55&&s<1.9?1:0;const g=pr.tgt.thr?B.red*.96:B.idle||1300;pr.cur.rpm+=(g-pr.cur.rpm)*(pr.tgt.thr?.10:.055);peerVoice(pr,.30,0,1,1,c.currentTime)},16)}
+let exTryT=0;function exTry(){if(!au||!au.x)return;const c=au.c,was=exTryT?exTry.was:c.state;clearInterval(exTryT);exTry.was=was;const B=BIKES[bikeIdx],pr=exTry.p||(exTry.p={}),t0=performance.now();dropVoice(pr);Object.assign(pr,{bikeIdx,ex:STYLE.x[bikeIdx],cur:{rpm:B.idle||1300,v:0},tgt:{thr:0},fl:0});if(was==='suspended')c.resume();
+  exTryT=setInterval(()=>{const s=(performance.now()-t0)/1000,end=s>2.6||!au||au.c!==c||!garageOpen;if(end){clearInterval(exTryT);exTryT=0;dropVoice(pr);if(was==='suspended'&&(paused||garageOpen||menuOpen))c.suspend();return}pr.tgt.thr=s>.35&&s<1.25||s>1.55&&s<1.9?1:0;const g=pr.tgt.thr?B.red*.96:B.idle||1300;pr.cur.rpm+=(g-pr.cur.rpm)*(pr.tgt.thr?.10:.055);peerVoice(pr,.30,0,1,1,c.currentTime)},16)}
 // bocina: dos trompetas en las motos grandes, una en las pequeñas, con el zumbido áspero de la membrana
 function mkHorn(c,dest,i){const f=[455,420,415,395,395,370,405][i]||420,g=c.createGain(),bp=c.createBiquadFilter(),pn=c.createStereoPanner?c.createStereoPanner():null;g.gain.value=0;bp.type='peaking';bp.frequency.value=2300;bp.Q.value=1.1;bp.gain.value=9;
   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const o=(i?[f,f*1.255]:[f]).map((q,k)=>{const s=c.createOscillator(),m=c.createGain();s.type=k?'sawtooth':'square';s.frequency.value=q;m.gain.value=i?.5:.8;s.connect(m);m.connect(bp);s.start();return[s,q]});
