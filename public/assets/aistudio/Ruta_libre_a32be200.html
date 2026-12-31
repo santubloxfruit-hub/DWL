@@ -596,6 +596,8 @@ body.fp #g,body.fp #map{visibility:hidden}
 <script src="/assets/aistudio/three.r128.min.js"></script><script src="/assets/aistudio/cielo_hdri.js"></script>
 <script src="/assets/aistudio/moto_t1000rr.js"></script>
 <script>
+const TOUCH_AT_START=matchMedia('(hover:none) and (pointer:coarse)').matches;
+const IS_MOBILE=TOUCH_AT_START||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);// aquí arriba: el bosque lo necesita al cargar
 // === RENDIMIENTO (misma imagen, menos cuentas) ===
 // las luces apagadas o fuera de alcance ya no pasan por el cálculo completo de brillo en cada píxel
 {const K=THREE.ShaderChunk;K.lights_fragment_begin=K.lights_fragment_begin.replace(/RE_Direct\( directLight, geometry, material, reflectedLight \);/g,'if( directLight.visible ){ RE_Direct( directLight, geometry, material, reflectedLight ); }')
@@ -2300,8 +2302,9 @@ TRAILS.forEach(t=>{if(t.cross||t.acc)return;for(let k=0;k<t.len/7;k++){const i=g
     if(py<2.0)continue;
     (py>22||grnd()<.72?farP:farO).push([px,py-.2,pz,grnd()*6.28,sc]);
   }
+  const farMat=impMat.clone();// material propio: compartido con copias sin color, three r128 falla al dibujar
   const addFarImp=(list,geo,hueBase)=>{if(!list.length)return;
-    const im=new T.InstancedMesh(geo,impMat,list.length);
+    const im=new T.InstancedMesh(geo,farMat,list.length);
     for(let i=0;i<list.length;i++){
       const t=list[i];dm.position.set(t[0],t[1],t[2]);dm.rotation.set(0,t[3],0);dm.scale.setScalar(t[4]);dm.updateMatrix();
       im.setMatrixAt(i,dm.matrix);
@@ -4491,7 +4494,7 @@ function dollStep(D,d,gr,col){
 const PROG=(()=>{try{return JSON.parse(localStorage.getItem('dwl_progress')||'{}')||{}}catch{return{}}})();
 let wantSnd=PROG.snd!==false;
 let touchMode=matchMedia('(hover:none) and (pointer:coarse)').matches;
-const TOUCH_AT_START=touchMode;
+
 // controles
 // piloto: une las piezas pequeñas que cuelgan del mismo miembro (casco, guantes, botas...)
 {const dyn=new Set([rider]),seen=new Set(),dig2=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(o.isObject3D){dyn.add(o);return}if(!o.isVector3&&!o.isMaterial)Object.values(o).forEach(dig2)};[limbs,riderHands,riderFeet,head,torso,headSocket,J].forEach(dig2);
@@ -5928,7 +5931,6 @@ void main(){
   float g=h1(gl_FragCoord.xy+uG)+h1(gl_FragCoord.xy+uG+37.7)-1.,yy=Y(o);gl_FragColor=vec4(o+g*.020*(1.-yy*.75)*smoothstep(0.,.10,yy),1.);}`,{t:U(),px:V2(),uG:{value:0}});// grano fino, más visible en sombras y medios
 const RT=o=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,...o}),RT8=o=>new T.WebGLRenderTarget(4,4,{type:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,depthBuffer:false,...o}),scn=new T.WebGLMultisampleRenderTarget(4,4,{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false}),mixT=RT({depthBuffer:false}),aor=RT8(),vlr=RT({depthBuffer:false}),vlb=RT({depthBuffer:false}),b1=RT8(),b2=RT8(),ryT=RT8(),ldr=RT8(),exA=[0,1].map(()=>RT({depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}));fin.uniforms.t.value=ldr.texture;scn.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
 // Configuración real persistida en localStorage
-const IS_MOBILE=TOUCH_AT_START||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const DEF_CFG={fpFov:76,mini:1,blur:1,mir:1,tex:2,dist:980,shad:2,fx:2,veg:2,light:2,lod:2,sens:1.0,vol:.9,music:.15,fog:.7,wx:0,dyn:1,tod:0,traf:1,tele:0};
 // móviles y tabletas arrancan con optimización profunda para mantener fluidez (se puede subir en Ajustes)
 if(IS_MOBILE)Object.assign(DEF_CFG,{tex:0,dist:520,shad:0,fx:0,veg:0,light:0,lod:0,blur:0,mir:0,traf:0});
