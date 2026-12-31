@@ -5537,7 +5537,8 @@ if(wantRev){
 // power-wheelie leve y realista (~3°–6.5° según relación par/peso) + caballito manual con Espacio
 const netF=F-drag;
 const pica=spec.pica&&!airborne&&v>1.2&&n0.d<20?spec.pica*thr*([1,.85,.6,.3][gear-1]||0):0;// motos ligeras que se pican: el tirón de gas y embrague levanta la rueda en marchas cortas
-const wheelieTop=spec.vmax||spec.red*TR*PI/(Math.max(totG(6),.01)*30),speedRatio=clamp(v/Math.max(wheelieTop,18),0,1.15),pitchInertia=clamp((spec.kg/195)*((spec.L||1.45)/1.45)**2*(1+speedRatio*.18),.62,1.72),aeroPitch=G*speedRatio*speedRatio*(spec.fair?.045:spec.adv?.025:.03);\nconst pLift=netF/m*H+pica-G*(cg*Math.cos(wh)-H*Math.sin(wh))*(back?1:0.985)-aeroPitch;
+const wheelieTop=spec.vmax||spec.red*TR*PI/(Math.max(totG(6),.01)*30),speedRatio=clamp(v/Math.max(wheelieTop,18),0,1.15),pitchInertia=clamp((spec.kg/195)*((spec.L||1.45)/1.45)**2*(1+speedRatio*.18),.62,1.72),aeroPitch=G*speedRatio*speedRatio*(spec.fair?.045:spec.adv?.025:.03);
+const pLift=netF/m*H+pica-G*(cg*Math.cos(wh)-H*Math.sin(wh))*(back?1:0.985)-aeroPitch;
 const lift=back?pLift:(n0.d<6.5&&Math.abs(lean)<.38?pLift:Math.min(pLift,-.5));
 if(wh>0||lift>0){
   const natCap=pica>0?.20*(gear===1?1:.6):clamp((spec.nm/spec.kg-.32)*.26+.055,.052,.115);
