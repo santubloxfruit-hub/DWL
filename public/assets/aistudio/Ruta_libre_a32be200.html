@@ -5580,7 +5580,12 @@ const slow=clamp((v-1.8)/4.5,0,1),dmax=.62/(1+v*v/75),yaw=(slow*G*Math.tan(lean)
 // Inestabilidad / tank-slapper real tras aterrizar un caballito o rodar rápido en tierra!
 const isDirtNow=n0.d>=6.8;const slapV=onTr?(spec.adv?34:27):20;
 if(isDirtNow&&v>slapV&&!airborne){
-  const dirtRate=clamp((v-slapV)/30,0,1)*(.22+Math.abs(lean)*.45+thr*.18);
+  // La inclinación estable no genera shimmy. Solo crece con derrape, baches,
+  // diferencia de recorrido entre suspensiones, surcos o una corrección brusca.
+  const disturbance=clamp(Math.abs(beta)*1.55+Math.abs(sus[0]-sus[1])*5+
+    dig*.9+mud*.22+bumpT*.55+Math.abs(lv)*.22,0,1);
+  const dirtRate=clamp((v-slapV)/30,0,1)*disturbance*
+    (.22+Math.abs(lean)*.20+thr*.12);
   tankSlap+=dirtRate*d;
 } else if(wasOffRoad&&!isDirtNow&&v>18&&Math.abs(beta)>.12){
   tankSlap+=clamp(Math.abs(beta)*.55,.14,.42);
@@ -5630,7 +5635,7 @@ hitAny=true;if(c.pen>0){x+=c.nx*(c.pen+.004);z+=c.nz*(c.pen+.004)}else{x+=dx*c.t
 const vn=-(bvx*c.nx+bvz*c.nz);if(vn<=0){rem*=1-c.t;if(c.pen>0)break;continue}
 const v0=Math.hypot(bvx,bvz),tx=-c.nz,tz=c.nx,vt=bvx*tx+bvz*tz,ang=Math.atan2(Math.abs(vt),vn)*180/PI,sideS=Math.sign(fx*c.nz-fz*c.nx)||1;
 if(c.c.chained&&vn<.45){bvx=tx*vt;bvz=tz*vt;rem*=1-c.t;if(Math.hypot(bvx,bvz)*d*rem<1e-4)break;continue}
-const thrC=Math.abs(lean)>.45?6.0:9.0;
+const thrC=9.0; // el umbral depende de la velocidad normal del impacto, no de ir inclinado
 if(vn>=thrC){const rnv=vn*.28,rtv=vt*(.42+.32*(Math.abs(vt)/(v0||1))),cvx=c.nx*rnv+tx*rtv,cvz=c.nz*rnv+tz*rtv;
 const latK=(c.c.kind==='tree'||c.c.kind==='rock')&&Math.abs(vt)<4?sideS*clamp(vn*.32,1.8,6.2):0;
 // eyección cinematográfica del piloto según velocidad y ángulo relativo
