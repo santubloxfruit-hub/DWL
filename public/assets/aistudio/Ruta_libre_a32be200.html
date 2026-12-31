@@ -126,7 +126,7 @@ body.fp #g,body.fp #map{visibility:hidden}
 :root{--ft:Tahoma,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--pl:rgba(21,25,28,.86);--bt:rgba(66,75,82,.72);--cl:#e9edef;--osc:#14181b;--amb:#ff9a2e;--gr:#b7c1c8;--ln:rgba(255,255,255,.12);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 /* texto fijo de arriba: siempre visible y nunca recibe toques. El reloj y el velocímetro táctil bajan un poco para dejarle sitio */
 #prio{position:fixed;left:50%;top:calc(var(--st) + 4px);transform:translateX(-50%);z-index:2147483000;pointer-events:none;color:#fff;font:400 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
-#crono{top:calc(var(--st) + 22px)}.touch #g{top:calc(var(--st) + 20px)}@media(max-height:480px){#wash{top:calc(var(--st) + 22px)}}
+#crono{top:calc(var(--st) + 22px)}.touch #g{top:calc(var(--st) + 20px)}.touch #crono{top:calc(var(--st) + 24px + min(72px,17.1vmin))}@media(max-height:480px){#wash{top:calc(var(--st) + 22px)}}
 .logo{display:block;aspect-ratio:1293/100;height:auto;color:#fff;overflow:visible}
 /* botones */
 .mb,.ui-btn,.x-btn,.switch-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;margin:0;padding:7px 13px;border:0;border-radius:2px;background:var(--bt);color:#f3f6f7;font:400 14.5px/1.2 var(--ft);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

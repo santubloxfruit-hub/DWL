@@ -25,7 +25,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={handleClick}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-[#0b0f17]/88 hover:bg-[#c81c1a] text-white px-3 py-1.5 text-xs font-bold tracking-wider uppercase shadow-lg backdrop-blur-sm transition-colors cursor-pointer">
+        className="inline-flex items-center gap-2 rounded-[2px] bg-[#282f34]/85 hover:bg-[#e9edef] text-[#f3f6f7] hover:text-[#14181b] px-3 py-2 text-[13px] leading-tight cursor-pointer">
         <Download className="w-3.5 h-3.5" />
         Instalar app
       </button>
@@ -35,7 +35,7 @@ export function PWAInstallButton() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           onClick={() => setShowGuide(false)}>
           <div
-            className="relative w-full max-w-md rounded-xl border border-white/15 bg-[#0b1019] p-6 text-white shadow-2xl"
+            className="relative w-full max-w-md rounded-[3px] bg-[#1a1f23] p-5 text-[#f3f6f7]"
             onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
@@ -44,7 +44,7 @@ export function PWAInstallButton() {
               className="absolute right-4 top-4 rounded-md p-1 text-white/60 hover:bg-white/10 hover:text-white cursor-pointer">
               <X className="w-4 h-4" />
             </button>
-            <h3 className="text-lg font-extrabold tracking-wide uppercase">
+            <h3 className="text-lg font-bold">
               Instalar en iPhone / iPad
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-white/80">
@@ -55,7 +55,7 @@ export function PWAInstallButton() {
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-lg bg-[#c81c1a] hover:bg-[#e02422] py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors cursor-pointer">
+              className="mt-5 w-full rounded-[2px] bg-[#ff9a2e] hover:bg-white py-2.5 text-sm font-bold text-[#14181b] cursor-pointer">
               Entendido
             </button>
           </div>

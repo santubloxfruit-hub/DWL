@@ -94,7 +94,7 @@ export default function App() {
         />
 
         {inMenu && (
-          <div className="fixed right-4 top-12 z-40">
+          <div className="fixed right-4 top-12 max-sm:top-24 z-40">
             <PWAInstallButton />
           </div>
         )}
