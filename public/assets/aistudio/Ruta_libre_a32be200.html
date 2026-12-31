@@ -29,27 +29,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #race>i{height:4px;border-radius:2px;background:#ff8a1f;transform-origin:left;transition:transform 1s linear}
 #race ol{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:5px;max-height:176px;overflow:hidden}#race li{counter-increment:p;display:flex;gap:8px;align-items:baseline}#race li::before{content:counter(p);width:16px;color:#ff9a3d;font-weight:800}#race li b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#race li span{color:#b4c0ce;font-variant-numeric:tabular-nums}
 #race .r-lb{border-top:1px solid rgba(255,255,255,.12);padding-top:8px;display:flex;flex-direction:column;gap:5px}#race .r-lb-h{display:flex;justify-content:space-between;align-items:center;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}#race .r-lb-rows{display:flex;flex-direction:column;gap:3px;font-size:12px}#race .r-lb-row{display:grid;grid-template-columns:16px 1fr auto;gap:6px;align-items:baseline}#race .r-lb-row em{font-style:normal;font-weight:800;color:#ffc845}#race .r-lb-row.p2 em{color:#dce4ee}#race .r-lb-row.p3 em{color:#d69562}#race .r-lb-row b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#race .r-lb-row.me b{color:#ff9a3d}#race .r-lb-row span{color:#cbd5e1;font-variant-numeric:tabular-nums}#race .r-lb-empty{font-size:11.5px;color:#8392a5;font-style:italic}#race .r-lb-btn{border:1px solid rgba(255,154,61,.45);background:rgba(255,138,31,.12);color:#ffbf75;border-radius:6px;padding:6px 8px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .15s,border-color .15s}#race .r-lb-btn:hover{background:rgba(255,138,31,.24);border-color:#ff9a3d}
-.rec-card{width:min(780px,96vw)!important}
-.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.rec-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.rec-bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
-.rec-bh h3{margin:0;font:900 italic 17px/1.1 "Arial Black",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff}
-.rec-bh small{font:700 11px/1 system-ui,sans-serif;color:#ff9a3d;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rec-tbl{width:100%;border-collapse:collapse;font:500 13px/1.35 system-ui,sans-serif;color:#e2e8f0}
-.rec-tbl th{font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fa0b5;text-align:left;padding:0 6px 7px;border-bottom:1px solid rgba(255,255,255,.09)}
-.rec-tbl th.num,.rec-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
-.rec-tbl td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.055);vertical-align:middle}
-.rec-tbl tr:last-child td{border-bottom:0}
-.rec-tbl td.rk{width:26px;font-weight:900;color:#94a3b8;font-variant-numeric:tabular-nums}
-.rec-tbl tr.p1 td.rk{color:#ffc845}.rec-tbl tr.p2 td.rk{color:#dce4ee}.rec-tbl tr.p3 td.rk{color:#d69562}
-.rec-tbl tr.me td{background:rgba(255,138,31,.11)}
-.rec-tbl tr.me td.nm{color:#ffbf75;font-weight:800}
-.rec-tbl td.nm{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.rec-tbl td.bk{max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb0c4;font-size:12px}
-.rec-tbl td.tm{font-weight:800;color:#fff;white-space:nowrap}
-.rec-empty{padding:22px 8px;text-align:center;color:#8a9bb0;font:500 13px/1.4 system-ui,sans-serif}
-.ui-btn.rec-open{border-color:rgba(255,154,61,.45);color:#ffd29d;text-align:center}
-.ui-btn.rec-open:hover{border-color:#ff9a3d;background:linear-gradient(180deg,rgba(88,48,14,.85) 0%,rgba(34,20,10,.92) 100%)}
 #racePos{position:fixed;right:calc(env(safe-area-inset-right,0px) + 16px);top:58px;width:214px;z-index:22;background:rgba(8,10,14,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:8px;border-left:2px solid rgba(232,140,48,.75);padding:10px 12px;color:#edf2f7;font:500 12.5px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 #racePos[hidden]{display:none}
 #racePos .rp-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:5px}
@@ -66,21 +45,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #racePos li span.fin{color:#7ee2a8;font-weight:700}
 @media (max-height:480px),(max-width:700px){#race{width:210px;padding:10px;gap:7px;top:50px}#race .r-h strong{font-size:32px;min-width:38px}#race ol{max-height:84px}#race .r-lb-rows{max-height:60px;overflow:hidden}#racePos{width:176px;padding:7px 9px;top:50px;font-size:11.5px}}
 .touch #tele{left:calc(env(safe-area-inset-left,0px) + 26px + clamp(84px,18vmin,128px))}
-.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px}
-.set-row{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
-.set-row .lbl{display:flex;justify-content:space-between;align-items:center;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#dbe4ef}
-.set-row .val{color:#ff5a52;font-variant-numeric:tabular-nums;font-weight:800}
-.set-row select{width:100%;padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:#111722;color:#f3f6fb;font:600 13px/1.2 system-ui,sans-serif}
-.set-row input[type=range]{width:100%;accent-color:#e11d1d;cursor:pointer}
-.set-toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);gap:14px}
-.set-toggle .t-info{display:flex;flex-direction:column;gap:3px}
-.set-toggle .t-info b{font:800 13px/1.1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
-.set-toggle .t-info small{font:400 11.5px/1.3 system-ui,sans-serif;color:var(--muted)}
-.switch-btn{width:auto;min-width:118px;padding:9px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.22);background:#18202c;font:800 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cbd5e1;transition:all .15s}
-.switch-btn.on{background:linear-gradient(90deg,#d81c18,#980e10);border-color:#ff6a62;color:#fff;box-shadow:0 0 14px rgba(225,29,29,.5)}
-.modal-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
-.modal-foot small{color:var(--muted);font:400 12px/1.3 system-ui,sans-serif}
-
 /* Selector 3D de motocicletas */
 #garagePanel{position:fixed;inset:0;z-index:32;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 20px;overflow-y:auto;box-sizing:border-box}
 .gar-top{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;padding-right:190px;pointer-events:auto}
@@ -123,18 +87,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 
 /* Salir */
 
-#onlineBtn{position:fixed;left:16px;top:16px;z-index:42;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(11,15,23,.88);color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #onlineBtn[hidden]{display:none}
-#onlineBtn:hover{background:#c81c1a}
-#onlineDot{width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:0 0 6px currentColor;flex:none}
 #onlineBtn.on #onlineDot{background:#22c55e;color:#22c55e}
 #onlineBtn.err #onlineDot{background:#ef4444;color:#ef4444}
-#onlinePanel{position:fixed;left:16px;top:54px;z-index:48;pointer-events:auto;width:min(274px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.96);color:#eef2f7;font:500 12px/1.4 system-ui,sans-serif;backdrop-filter:blur(10px);box-shadow:0 18px 42px rgba(0,0,0,.68)}
-#onlinePanel.in-menu{left:min(410px,50vw);top:50%;transform:translate(-50%,-50%)}
-@media(min-width:900px){#onlinePanel.in-menu{left:clamp(390px,42vw,520px);transform:translateY(-50%)}}
 #onlinePanel[hidden]{display:none}
-#onlineClose{position:absolute;right:8px;top:8px;border:0;background:transparent;color:#94a3b8;font:700 16px/1 system-ui,sans-serif;cursor:pointer;padding:2px 6px}
-#onlineClose:hover{color:#fff}
 #actionBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(94vw,680px);pointer-events:auto}
 #actionBar[hidden]{display:none}
 .act-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(9,13,22,.82);color:#eef2f7;font:700 11px/1 system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.38);user-select:none}
@@ -143,12 +99,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 .act-btn.off{border-color:#f87171;color:#fecaca}
 .act-btn kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:2px 5px;font:800 10px/1 monospace;color:#fff}
 .act-dist{padding:5px 10px;border-radius:8px;background:rgba(9,13,22,.72);color:#cbd5e1;font:700 11px/1 monospace;border:1px solid rgba(255,255,255,.12)}
-#onlinePanel label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin:8px 0 4px}
-#onlinePanel input{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:600 12px system-ui,sans-serif;outline:none}
-#onlinePanel input:focus{border-color:#c81c1a}
-#onlineGo{width:100%;margin-top:11px;padding:8px;border-radius:7px;border:0;background:#c81c1a;color:#fff;font:800 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-#onlineGo.leave{background:#334155}
-#onlineStatus{margin-top:8px;font-size:11px;color:#cbd5e1}
 /* salpicaduras y mapa grande */
 #spl{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 #spl i{position:absolute;background:center/contain no-repeat;opacity:0;animation:spl 10s ease-in both;filter:brightness(var(--b))}
@@ -159,9 +109,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 body.fp #g,body.fp #map{visibility:hidden}
 /* minimapa */
 #map{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:clamp(84px,18vmin,128px);height:clamp(84px,18vmin,128px);z-index:8;pointer-events:none;opacity:.85}
-/* viaje rápido */
-.travel{display:grid;grid-template-columns:1fr 1fr;gap:6px}.travel .ui-btn{padding:8px 10px;font-size:12px}
-.p-sub{font:700 11px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
 /* controles táctiles */
 #touch{position:fixed;inset:0;z-index:21;pointer-events:none}
 .tc{position:absolute;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.32);background:rgba(11,15,23,.46);color:#fff;font:800 12px/1 system-ui,sans-serif;letter-spacing:.05em;width:var(--s);height:var(--s);--s:clamp(62px,19vmin,92px);left:var(--l,auto);right:var(--r,auto);bottom:calc(env(safe-area-inset-bottom,0px) + var(--b))}
@@ -183,7 +130,7 @@ body.fp #g,body.fp #map{visibility:hidden}
 .logo{display:block;aspect-ratio:1293/100;height:auto;color:#fff;overflow:visible}
 /* botones */
 .mb,.ui-btn,.x-btn,.switch-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;margin:0;padding:7px 13px;border:0;border-radius:2px;background:var(--bt);color:#f3f6f7;font:400 14.5px/1.2 var(--ft);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.x-btn,.switch-btn{width:auto;justify-content:center}
+.x-btn,.switch-btn{width:auto;flex:none;white-space:nowrap;justify-content:center}
 .mb:focus-visible,.ui-btn:focus-visible,.x-btn:focus-visible,.switch-btn:focus-visible,.ui-btn.active,.switch-btn.on{background:var(--cl);color:var(--osc)}
 @media(hover:hover){.mb:hover,.ui-btn:hover,.x-btn:hover,.switch-btn:hover{background:var(--cl);color:var(--osc)}}
 .mb.pri,.ui-btn.red{background:var(--amb);color:var(--osc);font-weight:700}
@@ -193,7 +140,7 @@ body.fp #g,body.fp #map{visibility:hidden}
 /* fondo */
 #menuBg{position:fixed;inset:0;z-index:29;overflow:hidden;background:#14181b url('/assets/aistudio/menu_poster.jpg') 50% 50%/cover no-repeat}
 #menuBg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}#menuBg video.on{opacity:1}
-#menuBg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,17,19,.62),rgba(14,17,19,.06) 48%)}#menuBg.sub::after{background:rgba(14,17,19,.5)}
+#menuBg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,17,19,.62),rgba(14,17,19,.06) 48%)}#menuBg.sub::after{background:rgba(14,17,19,.18)}
 /* principal */
 #menuOverlay{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden auto;font-family:var(--ft);color:#f3f6f7}
 #menuOverlay .dwl-logo{margin:0;padding:calc(var(--st) + clamp(26px,6.4vh,54px)) calc(var(--sr) + 24px) 14px calc(var(--sl) + clamp(16px,3.6vw,48px))}#menuOverlay .logo{width:min(620px,100%)}
@@ -214,6 +161,47 @@ body.fp #g,body.fp #map{visibility:hidden}
 .modal-back{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);background:rgba(12,15,17,.46)}
 .modal-card{width:min(680px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--pl);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:12px;font-family:var(--ft);color:#f3f6f7}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal-head h2{margin:0;font:700 20px/1.15 var(--ft);color:#fff}.modal-head .sub{margin-top:3px;font:400 12.5px/1.3 var(--ft);color:var(--gr)}
+/* pausa */
+.pause-card{width:min(500px,100%);gap:10px}.pause-card .logo{width:min(250px,62%)}.pause-card .p-esc{font:400 12.5px/1 var(--ft);color:var(--gr)}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}.p-grid+.p-grid:empty,#evs:empty{display:none}#travel{display:none}#evs .ui-btn{justify-content:center}
+.p-vols{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}.p-vol{display:flex;align-items:center;gap:10px;font:400 13.5px/1.2 var(--ft);color:var(--gr)}
+.modal-card input[type=range]{flex:1;min-width:0;width:100%;height:28px;margin:0;accent-color:var(--amb);cursor:pointer}.modal-card input[type=range]:focus-visible{outline:2px solid var(--amb);outline-offset:-2px}
+/* ajustes: categorías a la izquierda y filas de texto + mando a la derecha */
+.set-card{width:min(900px,100%);height:min(590px,100%);overflow:hidden}.set-body{flex:1;min-height:0;display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px}
+.set-tabs{display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:none}.set-tabs .bk-cat{min-height:36px;flex:none}
+.set-pages{overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.set-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 18px;align-items:center;min-height:44px;padding:5px 0;border-bottom:1px solid var(--ln);font:400 14px/1.25 var(--ft)}.set-row .lbl{display:flex;justify-content:space-between;gap:10px}.set-row .lbl small{display:block;margin-top:2px;font-size:12px;color:var(--gr)}
+.set-row .val{color:var(--amb);font-variant-numeric:tabular-nums;white-space:nowrap}.set-row.con-seg .val,.set-row.con-seg select{display:none}.set-row .switch-btn{justify-self:end}.set-row .seg button{flex:1 1 0;padding:6px 6px}
+.set-note{margin:10px 0 0;font:400 12.5px/1.45 var(--ft);color:var(--gr);max-width:62ch}
+.modal-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}.modal-foot .x-btn{margin-left:auto}.modal-foot small{font:400 12.5px/1.3 var(--ft);color:var(--gr)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 26px;margin-top:12px}.keys h3{margin:8px 0 4px;font:700 14px/1.2 var(--ft);color:#fff}.keys p{margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--ln);font:400 13px/1.3 var(--ft)}.keys p span{color:#dfe5e8}.keys p b{order:2;white-space:nowrap}
+.keys kbd{display:inline-block;min-width:13px;padding:2px 6px;margin-right:3px;border-radius:2px;background:var(--bt);color:#fff;font:400 12.5px/1.25 var(--ft);text-align:center}
+@media(max-width:700px){.set-body{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:10px}.set-tabs{flex-direction:row}.set-tabs .bk-cat{min-height:40px}.set-row{grid-template-columns:minmax(0,1fr);padding:9px 0}.seg button{min-height:38px}.set-card{height:100%}.p-grid .ui-btn,.pause-card>.ui-btn{min-height:44px}}
+@media(max-height:480px){.modal-card{padding:9px 11px;gap:7px}.set-body{grid-template-columns:158px minmax(0,1fr)}.set-tabs .bk-cat{min-height:32px}.pause-card{width:min(700px,100%)}.pause-card .p-grid{grid-template-columns:repeat(3,1fr)}.ui-btn{min-height:32px;padding:5px 11px;font-size:13.5px}.modal-foot small{display:none}.modal-head h2{font-size:17px}}
+/* teletransporte: zonas plegables a la izquierda, mapa y ficha del lugar a la derecha */
+.tp-card{width:min(980px,100%);height:min(620px,100%);overflow:hidden}.tp-body{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}
+.tp-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}.tp-list .ui-btn{flex:none;justify-content:space-between}.tp-list .ui-btn i{font-style:normal;font-size:12.5px;opacity:.75}
+.tp-z::before{content:"";width:7px;height:7px;margin:0 3px 0 1px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}.tp-z[aria-expanded=true]::before{transform:translateY(-2px) rotate(45deg)}.tp-z span{flex:1}
+.tp-in{display:flex;flex-direction:column;gap:1px;padding:1px 0 7px 13px}.tp-in[hidden]{display:none}.tp-in .bk-cat{border-left:2px solid var(--ln);border-radius:0 2px 2px 0;min-height:34px}.tp-in .bk-cat.on{border-left-color:var(--amb)}
+.tp-side{min-height:0;display:flex;flex-direction:column;gap:12px}#tpMap{flex:1;min-height:0;width:100%;background:#1d2327;border-radius:2px;cursor:pointer}
+.tp-info{min-height:112px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:end}.tp-info h3{margin:0;font:700 18px/1.2 var(--ft);color:#fff}.tp-info p{margin:0;font:400 13.5px/1.4 var(--ft);color:#dfe5e8;min-height:2.8em;max-width:60ch}.tp-info dl{margin:0;display:flex;flex-wrap:wrap;gap:3px 18px;font:400 13px/1.3 var(--ft)}.tp-info dl div{display:flex;gap:6px}.tp-info dt{color:var(--gr)}.tp-info dd{margin:0;font-variant-numeric:tabular-nums}
+#tpGo{grid-column:2;grid-row:1/4;width:150px;min-height:44px;justify-content:center}
+@media(max-width:700px){.tp-info{min-height:0}.tp-card{height:100%}.tp-body{grid-template:minmax(0,1.25fr) minmax(0,1fr)/minmax(0,1fr)}.tp-side{order:-1}.tp-list .ui-btn,.tp-in .bk-cat{min-height:42px}.tp-info{grid-template-columns:minmax(0,1fr)}#tpGo{grid-column:1;grid-row:auto;width:100%}.tp-info p{min-height:0}}
+@media(max-height:480px){.tp-info{min-height:0}.tp-body{grid-template-columns:250px minmax(0,1fr)}.tp-info p{min-height:0;font-size:12.5px;line-height:1.3}.tp-info h3{font-size:15.5px}.tp-side{gap:7px}#tpGo{width:110px;min-height:38px}}
+/* online */
+#onlineBtn{position:fixed;left:calc(var(--sl) + 16px);top:calc(var(--st) + 16px);z-index:42;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:0;border-radius:2px;background:rgba(21,25,28,.74);color:#f3f6f7;font:400 13px/1 var(--ft);cursor:pointer}#onlineBtn:hover{background:var(--cl);color:var(--osc)}
+#onlineDot{width:8px;height:8px;background:#8c98a0;flex:none}
+#onlinePanel{position:fixed;left:calc(var(--sl) + 16px);top:calc(var(--st) + 54px);z-index:48;pointer-events:auto;width:min(290px,calc(100vw - 32px));max-height:calc(100vh - 74px);overflow-y:auto;box-sizing:border-box;padding:13px 14px;border-radius:3px;background:#1a1f23;color:#f3f6f7;font:400 13px/1.4 var(--ft)}
+#onlinePanel h2{margin:0 0 4px;font:700 18px/1.2 var(--ft)}#onlineClose{position:absolute;right:8px;top:8px;width:32px;height:30px;border:0;border-radius:2px;background:var(--bt);color:#f3f6f7;font:400 17px/1 var(--ft);cursor:pointer}#onlineClose:hover,#onlineClose:focus-visible{background:var(--cl);color:var(--osc)}
+#onlinePanel label{display:block;margin:9px 0 4px;font-size:12.5px;color:var(--gr)}#onlinePanel input{width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid rgba(255,255,255,.2);border-radius:2px;background:rgba(0,0,0,.25);color:#fff;font:400 14px/1.2 var(--ft);outline:none}#onlinePanel input:focus{border-color:var(--amb)}#onlinePanel input::placeholder{color:#94a0a8}
+#onlineGo{justify-content:center;margin-top:12px;min-height:40px}#onlineGo.leave{background:var(--bt);color:#f3f6f7}#onlineStatus{margin-top:9px;font-size:12.5px;color:#dfe5e8}
+@media(min-width:621px){#onlinePanel.in-menu{left:calc(var(--sl) + clamp(16px,3.6vw,48px) + 260px);top:auto;bottom:calc(var(--sb) + 54px + clamp(10px,3.4vh,30px))}}
+@media(max-width:620px){#onlinePanel.in-menu{left:50%;top:50%;transform:translate(-50%,-50%)}}
+@media(max-height:480px){#onlinePanel.in-menu{bottom:calc(var(--sb) + 38px);max-height:calc(100vh - 62px);padding:8px 12px}#onlinePanel h2{font-size:15.5px;margin:0}#onlinePanel label{margin:5px 0 2px}#onlinePanel input{padding:5px 8px}#onlineGo{margin-top:8px;min-height:34px}#onlineStatus{margin-top:5px}}
+/* mejores tiempos y salida */
+.rec-card{width:min(800px,100%);background:#1a1f23}.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}.rec-bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.3)}.rec-bh h3{margin:0;font:700 15px/1.2 var(--ft);color:#fff}.rec-bh small{font:400 12.5px/1 var(--ft);color:var(--amb);white-space:nowrap}
+.rec-tbl{width:100%;border-collapse:collapse;font:400 13px/1.35 var(--ft)}.rec-tbl th{padding:7px 6px 4px;font-weight:400;font-size:12.5px;color:var(--gr);text-align:left}.rec-tbl .num{text-align:right;font-variant-numeric:tabular-nums}.rec-tbl td{padding:6px;border-top:1px solid var(--ln);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}.rec-tbl .rk{width:22px;color:var(--gr)}.rec-tbl .bk{color:var(--gr)}.rec-tbl .p1 .rk,.rec-tbl .p1 .tm{color:var(--amb)}.rec-tbl .me td{background:rgba(255,255,255,.1)}.rec-empty{padding:18px 0;font:400 13px/1.45 var(--ft);color:var(--gr)}
+#exitOverlay{background:none}#exitOverlay .modal-card{width:min(440px,100%)}#exitOverlay p{margin:0;font:400 14px/1.45 var(--ft)}
 /* motos: marcas o tipos a la izquierda, ficha a la derecha y los modelos en una tira abajo; la moto se ve en 3D en medio */
 #garagePanel{padding:calc(var(--st) + 22px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);gap:10px;overflow:hidden}#garagePanel *{font-family:var(--ft)!important}
 .gar-top{flex-wrap:nowrap;gap:14px;padding:6px;background:var(--pl);border-radius:3px}.gar-top .x-btn{min-height:34px}
@@ -269,14 +257,14 @@ body.fp #g,body.fp #map{visibility:hidden}
 </div>
 <div id="onlinePanel" hidden>
   <button id="onlineClose" type="button" aria-label="Cerrar">×</button>
-  <div style="font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase">Multijugador Online</div>
+  <h2>Online</h2>
   <label for="mpName">Tu apodo</label>
   <input id="mpName" maxlength="16" placeholder="Ej. Alex1000" />
   <label for="mpRoom">Sala (compártela)</label>
   <input id="mpRoom" maxlength="12" value="LIBRE" />
-  <label for="mpServer">Servidor (auto en web / URL en app)</label>
-  <input id="mpServer" placeholder="Automático (el de todos)" />
-  <button id="onlineGo" type="button">Conectar y jugar</button>
+  <label for="mpServer">Servidor (vacío: el de todos)</label>
+  <input id="mpServer" placeholder="Automático" />
+  <button id="onlineGo" class="ui-btn red" type="button">Conectar y jugar</button>
   <div id="onlineStatus">Desconectado</div>
 </div>
 <!-- MENÚ PRINCIPAL -->
@@ -296,30 +284,40 @@ body.fp #g,body.fp #map{visibility:hidden}
     <div class="menu-id"><p class="menu-ver">Versión 1.8.0 · 31 dic 2026</p><p class="menu-foot">Mundo abierto, 13 motocicletas y salas online</p></div>
   </footer>
 </div>
-<div id="travelPanel" hidden></div>
+<!-- TELETRANSPORTE -->
+<div id="travelPanel" class="modal-back" role="dialog" aria-label="Teletransporte" hidden>
+  <div class="modal-card tp-card">
+    <div class="modal-head"><h2>Teletransporte</h2><button id="tpClose" class="x-btn" type="button">Volver</button></div>
+    <div class="tp-body">
+      <div id="tpList" class="tp-list"></div>
+      <div class="tp-side"><canvas id="tpMap" aria-label="Mapa de lugares"></canvas>
+        <div class="tp-info"><h3 id="tpName"></h3><p id="tpDesc"></p><dl id="tpData"></dl><button id="tpGo" class="ui-btn red" type="button">Viajar aquí</button></div></div>
+    </div>
+  </div>
+</div>
 
-<!-- MENÚ DE PAUSA (centrado) -->
+<!-- MENÚ DE PAUSA -->
 <div id="m" class="modal-back" role="dialog" aria-label="Pausa" hidden>
   <div class="modal-card pause-card">
-    <div class="p-head"><h2>PAUSA</h2><span>Esc</span></div>
-    <button id="go" class="ui-btn red" type="button">CONTINUAR</button>
-    <div class="p-grid">
-      <button id="pauseBikes" class="ui-btn" type="button">MOTOCICLETAS</button>
-      <button id="pauseSettings" class="ui-btn" type="button">AJUSTES</button>
+    <div class="modal-head"><h2>Pausa</h2><svg class="logo" viewBox="0 0 1293 100" aria-hidden="true"><use href="#dwlLogo"/></svg></div>
+    <button id="go" class="ui-btn red" type="button">Continuar</button>
+    <div class="p-grid" id="pGrid">
+      <button id="pauseBikes" class="ui-btn" type="button">Motocicletas</button>
+      <button id="pauseTravel" class="ui-btn" type="button">Teletransporte</button>
+      <button id="pauseSettings" class="ui-btn" type="button">Ajustes</button>
       <button id="cam" class="ui-btn" type="button"></button>
       <button id="au" class="ui-btn" type="button"></button>
       <button id="snd" class="ui-btn" type="button"></button>
       <button id="dbg" class="ui-btn" type="button">Mostrar colisiones</button>
+      <button id="pauseHelp" class="ui-btn" type="button">Controles</button>
+      <button id="pauseOnline" class="ui-btn" type="button">Online</button>
     </div>
-    <label class="p-vol"><span>Motor</span><input data-vol="vol" type="range" min="0" max="1" step="0.01"></label>
-    <label class="p-vol"><span>Música</span><input data-vol="music" type="range" min="0" max="1" step="0.01"></label>
-    <div class="p-sub">Viajar a</div>
+    <div class="p-vols">
+      <label class="p-vol"><span>Motor</span><input data-vol="vol" type="range" min="0" max="1" step="0.01"></label>
+      <label class="p-vol"><span>Música</span><input data-vol="music" type="range" min="0" max="1" step="0.01"></label>
+    </div>
     <div id="travel" class="travel"></div>
-    <details class="p-help"><summary>Controles</summary>
-    <p><strong>Teclado:</strong> W gas, S freno del., X trasero, A/D girar (con la KTM, en el aire cruzan la cola), Shift embrague, Q/E marchas, Espacio caballito, C cámara, R punto seguro, H bocina, G saludar, K patada (rompe espejos), M mapa, T telemetría. <strong>Motor y pie:</strong> I encender/apagar motor, N punto muerto (acelerar parado), F bajar/subir de la moto, P empujar/soltar moto, V acelerar desde afuera (a pie junto a la moto), Shift correr a pie.</p>
-    <p style="margin-top:6px"><strong>Mando:</strong> gatillos gas/freno, palanca girar, LB embrague, pulsar palanca izquierda patada, X/B marchas, A trasero, Y cámara, RB caballito, View punto seguro, Start pausa. Cruceta: arriba bajar/subir, abajo punto muerto, izquierda empujar, derecha motor. A pie, palanca para caminar.</p>
-    </details>
-    <button id="pauseMenu" class="ui-btn" type="button">MENÚ PRINCIPAL</button>
+    <button id="pauseMenu" class="ui-btn" type="button">Menú principal</button>
   </div>
 </div>
 
@@ -361,42 +359,12 @@ body.fp #g,body.fp #map{visibility:hidden}
   </div>
 </div>
 
-<!-- PANEL DE AJUSTES -->
+<!-- PANEL DE AJUSTES: cada <section data-cat> es una categoría; las pestañas y los botones de cada <select> se generan solos -->
 <div id="settingsPanel" class="modal-back" role="dialog" aria-label="Ajustes" hidden>
-  <div class="modal-card">
-    <div class="modal-head">
-      <div><h2>AJUSTES</h2><div class="sub">Gráficos, cámaras y depuración en vivo</div></div>
-      <button id="setClose" class="x-btn" type="button">VOLVER</button>
-    </div>
-
-    <div class="set-toggle">
-      <div class="t-info">
-        <b>Mostrar colisiones</b>
-        <small>Visualiza las superficies físicas (túnel, guardarraíles, rocas y árboles) sin alterar las colisiones reales.</small>
-      </div>
-      <button id="setCols" class="switch-btn" type="button">OCULTAS</button>
-    </div>
-
-    <div class="set-grid">
-      <label class="set-row"><span class="lbl"><span>Volumen de las motos</span></span><input data-vol="vol" type="range" min="0" max="1" step="0.01"></label>
-      <label class="set-row"><span class="lbl"><span>Volumen de la música</span></span><input data-vol="music" type="range" min="0" max="1" step="0.01"></label>
-      <label class="set-row"><span class="lbl"><span>Desenfoque de velocidad</span></span><select id="setBlur"><option value="0">No</option><option value="0.5">Suave</option><option value="1">Como en el vídeo</option></select></label>
-      <label class="set-row"><span class="lbl"><span>Retrovisores</span></span><select id="setMir"><option value="1">Reflejan</option><option value="0">Apagados</option></select></label>
-      <label class="set-row"><span class="lbl"><span>Minimapa</span></span><select id="setMini"><option value="1">Sí</option><option value="0">No</option></select></label>
-      <label class="set-row"><span class="lbl"><span>Hora</span></span><select id="setTod"><option value="0">Ciclo día y noche</option><option value="1">Siempre de día</option><option value="2">Siempre de noche</option></select></label>
-      <label class="set-row"><span class="lbl"><span>Clima</span></span><select id="setWx"><option value="0">Automático</option><option value="1">Seco</option><option value="2">Lluvia</option></select></label>
-      <label class="set-row"><span class="lbl"><span>Tráfico</span></span><select id="setTraf"><option value="0">Sin tráfico</option><option value="1">Normal</option><option value="2">Denso</option></select></label>
-      <label class="set-row"><span class="lbl"><span>Resolución automática (más FPS)</span></span><select id="setDyn"><option value="1">Sí</option><option value="0">No</option></select></label>
-      <p id="gpuInfo" class="set-note" style="margin:4px 2px 10px;font-size:12px;line-height:1.45;opacity:.8"></p>
-      <label class="set-row"><span class="lbl"><span>Niebla</span></span><input data-vol="fog" type="range" min="0" max="1" step="0.01"></label>
-      <label class="set-row">
-        <span class="lbl"><span>FOV Primera Persona</span><span id="fpFovVal" class="val">76°</span></span>
-        <input id="setFpFov" type="range" min="60" max="110" step="1" value="76">
-      </label>
-      <label class="set-row">
-        <span class="lbl"><span>Sensibilidad Mouse</span><span id="sensVal" class="val">1.0×</span></span>
-        <input id="msens" type="range" min="0.4" max="2.5" step="0.1" value="1">
-      </label>
+  <div class="modal-card set-card">
+    <div class="modal-head"><h2>Ajustes</h2><button id="setClose" class="x-btn" type="button">Volver</button></div>
+    <div class="set-body"><div id="setTabs" class="set-tabs" role="group" aria-label="Categorías de ajustes"></div><div id="setPages" class="set-pages">
+    <section data-cat="Gráficos">
       <label class="set-row">
         <span class="lbl"><span>Calidad de texturas</span><span id="texVal" class="val">Alta</span></span>
         <select id="setTex"><option value="0">Baja</option><option value="1">Media</option><option value="2">Alta</option></select>
@@ -425,12 +393,45 @@ body.fp #g,body.fp #map{visibility:hidden}
         <span class="lbl"><span>Nivel de detalle (LOD)</span><span id="lodVal" class="val">Alta</span></span>
         <select id="setLod"><option value="0">Baja</option><option value="1">Media</option><option value="2">Alta</option></select>
       </label>
-    </div>
-
-    <div class="modal-foot">
-      <small>Todos los ajustes se aplican al instante y se guardan automáticamente.</small>
-      <button id="setReset" class="x-btn" type="button">RESTAURAR</button>
-    </div>
+      <label class="set-row"><span class="lbl"><span>Resolución automática (más FPS)</span></span><select id="setDyn"><option value="1">Sí</option><option value="0">No</option></select></label>
+      <p id="gpuInfo" class="set-note"></p>
+    </section>
+    <section data-cat="Pantalla y cámara">
+      <div class="set-row" data-op="cam"><span class="lbl"><span>Cámara</span></span></div>
+      <label class="set-row">
+        <span class="lbl"><span>Campo de visión en primera persona</span><span id="fpFovVal" class="val">76°</span></span>
+        <input id="setFpFov" type="range" min="60" max="110" step="1" value="76">
+      </label>
+      <label class="set-row"><span class="lbl"><span>Desenfoque de velocidad</span></span><select id="setBlur"><option value="0">No</option><option value="0.5">Suave</option><option value="1">Como en el vídeo</option></select></label>
+      <label class="set-row"><span class="lbl"><span>Retrovisores</span></span><select id="setMir"><option value="1">Reflejan</option><option value="0">Apagados</option></select></label>
+      <label class="set-row"><span class="lbl"><span>Minimapa</span></span><select id="setMini"><option value="1">Sí</option><option value="0">No</option></select></label>
+    </section>
+    <section data-cat="Sonido">
+      <div class="set-row" data-op="snd"><span class="lbl"><span>Sonido</span></span></div>
+      <label class="set-row"><span class="lbl"><span>Volumen de las motos</span></span><input data-vol="vol" type="range" min="0" max="1" step="0.01"></label>
+      <label class="set-row"><span class="lbl"><span>Volumen de la música</span></span><input data-vol="music" type="range" min="0" max="1" step="0.01"></label>
+    </section>
+    <section data-cat="Mundo">
+      <label class="set-row"><span class="lbl"><span>Hora</span></span><select id="setTod"><option value="0">Ciclo día y noche</option><option value="1">Siempre de día</option><option value="2">Siempre de noche</option></select></label>
+      <label class="set-row"><span class="lbl"><span>Clima</span></span><select id="setWx"><option value="0">Automático</option><option value="1">Seco</option><option value="2">Lluvia</option></select></label>
+      <label class="set-row"><span class="lbl"><span>Tráfico</span></span><select id="setTraf"><option value="0">Sin tráfico</option><option value="1">Normal</option><option value="2">Denso</option></select></label>
+      <label class="set-row"><span class="lbl"><span>Niebla</span></span><input data-vol="fog" type="range" min="0" max="1" step="0.01"></label>
+    </section>
+    <section data-cat="Controles">
+      <div class="set-row" data-op="auto"><span class="lbl"><span>Caja de cambios</span></span></div>
+      <label class="set-row">
+        <span class="lbl"><span>Sensibilidad del ratón</span><span id="sensVal" class="val">1.0×</span></span>
+        <input id="msens" type="range" min="0.4" max="2.5" step="0.1" value="1">
+      </label>
+      <div class="keys"><div><h3>En la moto</h3><p><b><kbd>W</kbd></b><span>Gas</span></p><p><b><kbd>S</kbd></b><span>Freno delantero</span></p><p><b><kbd>X</kbd></b><span>Freno trasero</span></p><p><b><kbd>A</kbd><kbd>D</kbd></b><span>Girar</span></p><p><b><kbd>Q</kbd><kbd>E</kbd></b><span>Cambiar de marcha</span></p><p><b><kbd>Mayús</kbd></b><span>Embrague</span></p><p><b><kbd>N</kbd></b><span>Punto muerto, para acelerar parado</span></p><p><b><kbd>I</kbd></b><span>Encender o apagar el motor</span></p><p><b><kbd>Espacio</kbd></b><span>Caballito</span></p><p><b><kbd>K</kbd></b><span>Patada, rompe los espejos</span></p><p><b><kbd>H</kbd></b><span>Bocina</span></p><p><b><kbd>G</kbd></b><span>Saludar</span></p></div><div><h3>A pie</h3><p><b><kbd>F</kbd></b><span>Bajar o subir de la moto</span></p><p><b><kbd>P</kbd></b><span>Empujar o soltar la moto</span></p><p><b><kbd>V</kbd></b><span>Dar gas de pie junto a la moto</span></p><p><b><kbd>Mayús</kbd></b><span>Correr</span></p></div><div><h3>Partida</h3><p><b><kbd>C</kbd></b><span>Cambiar de cámara</span></p><p><b><kbd>M</kbd></b><span>Mapa</span></p><p><b><kbd>T</kbd></b><span>Telemetría</span></p><p><b><kbd>R</kbd></b><span>Volver a un punto seguro</span></p><p><b><kbd>Esc</kbd></b><span>Pausa</span></p></div><div><h3>Mando</h3><p><b><kbd>Gatillos</kbd></b><span>Gas y freno delantero</span></p><p><b><kbd>A</kbd></b><span>Freno trasero</span></p><p><b><kbd>Palanca izquierda</kbd></b><span>Girar, y caminar a pie</span></p><p><b><kbd>X</kbd><kbd>B</kbd></b><span>Cambiar de marcha</span></p><p><b><kbd>LB</kbd></b><span>Embrague</span></p><p><b><kbd>RB</kbd></b><span>Caballito</span></p><p><b><kbd>Y</kbd></b><span>Cambiar de cámara</span></p><p><b><kbd>Pulsar palanca</kbd></b><span>Patada</span></p><p><b><kbd>Cruceta arriba</kbd></b><span>Bajar o subir de la moto</span></p><p><b><kbd>Cruceta abajo</kbd></b><span>Punto muerto</span></p><p><b><kbd>Cruceta izquierda</kbd></b><span>Empujar la moto</span></p><p><b><kbd>Cruceta derecha</kbd></b><span>Encender o apagar el motor</span></p><p><b><kbd>View</kbd></b><span>Volver a un punto seguro</span></p><p><b><kbd>Start</kbd></b><span>Pausa</span></p></div><div><h3>Mando en los menús</h3><p><b><kbd>Cruceta</kbd></b><span>Moverse</span></p><p><b><kbd>A</kbd></b><span>Elegir</span></p><p><b><kbd>B</kbd></b><span>Volver</span></p></div></div>
+      <p class="set-note">Con la KTM, A y D en el aire cruzan la cola.</p>
+    </section>
+    <section data-cat="Depuración">
+      <div class="set-row"><span class="lbl"><span>Superficies de colisión<small>Dibuja túneles, guardarraíles, rocas y árboles tal como los ve la física. No cambia los choques.</small></span></span><button id="setCols" class="switch-btn" type="button">Ocultas</button></div>
+      <div class="set-row" data-op="tele"><span class="lbl"><span>Telemetría</span></span></div>
+    </section>
+    </div></div>
+    <div class="modal-foot"><small>Los cambios se aplican al momento y se guardan solos.</small><button id="setReset" class="x-btn" type="button">Restaurar todo</button></div>
     <!-- Controles heredados sincronizados -->
     <select id="sel" hidden aria-hidden="true"></select>
     <select id="ql" hidden aria-hidden="true"><option value="0">Baja</option><option value="1">Media</option><option value="2" selected>Alta</option></select>
@@ -439,10 +440,10 @@ body.fp #g,body.fp #map{visibility:hidden}
 
 <!-- PANTALLA DE SALIDA SEGURA -->
 <div id="exitOverlay" class="modal-back" role="dialog" aria-label="Salir" hidden>
-  <div class="modal-card" style="max-width:440px;text-align:center;align-items:center">
-    <h2 style="margin:0;font:900 italic 24px/1 'Arial Black',system-ui,sans-serif;text-transform:uppercase">HASTA PRONTO</h2>
-    <p style="margin:0;color:var(--muted);font-weight:400">Sesión finalizada de <strong style="color:#fff">Drive With Lag</strong>. Puedes cerrar esta pestaña o volver al menú principal.</p>
-    <button id="exitReturn" class="ui-btn red" style="max-width:240px;margin-top:6px" type="button">VOLVER AL MENÚ</button>
+  <div class="modal-card">
+    <svg class="logo" viewBox="0 0 1293 100" aria-hidden="true"><use href="#dwlLogo"/></svg>
+    <p>La partida está guardada. Puedes cerrar esta pestaña o volver al menú principal.</p>
+    <button id="exitReturn" class="ui-btn red" type="button">Volver al menú</button>
   </div>
 </div>
 
@@ -4493,10 +4494,10 @@ let menuOpen=true,returnToMenu=true,previewIdx=0,garDrag=null;
 const _showMenu=on=>{const el=$('menuOverlay');if(!el)return;el.hidden=!on;if(on)el.classList.remove('closing');};
 const syncHudVis=()=>{
   if(menuOpen&&spec){$('msName').textContent=spec.n;const k=BKI(spec);$('msSpec').innerHTML=[['Potencia',k.cv+' CV'],['Par motor',spec.nm+' Nm'],['Peso',spec.kg+' kg'],['Punta',k.top+' km/h'],['Recorrido',km.toFixed(1).replace('.',',')+' km']].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')}
-  const subOpen=menuOpen||garageOpen||!$('settingsPanel').hidden||!$('exitOverlay').hidden||!$('travelPanel').hidden;if(window._dwlReady)MENUBG(menuOpen&&!garageOpen);
+  if(!paused)$('travelPanel').hidden=true;const subOpen=menuOpen||garageOpen||!$('settingsPanel').hidden||!$('exitOverlay').hidden||!$('travelPanel').hidden;if(window._dwlReady)MENUBG(menuOpen&&!garageOpen);
   $('g').hidden=subOpen;
   $('g').classList.toggle('dim',paused&&!subOpen);
-  const ob=$('onlineBtn');if(ob)ob.hidden=subOpen;
+  const ob=$('onlineBtn');if(ob)ob.hidden=subOpen||paused;
   const ab=$('actionBar');if(ab)ab.hidden=subOpen||paused;
   $('map').hidden=subOpen||paused||(window._dwlReady&&!cfg.mini);if(subOpen||paused)$('bigMap').hidden=true;$('spl').hidden=subOpen;
   $('touch').hidden=!touchMode||subOpen||paused;document.body.classList.toggle('touch',touchMode);
@@ -4511,7 +4512,7 @@ const label=()=>{
   const colTxt=showCols?'Ocultar colisiones':'Mostrar colisiones';
   $('dbg').textContent=colTxt;
   $('dbg').classList.toggle('active',showCols);
-  if($('setCols')){$('setCols').textContent=showCols?'VISIBLES':'OCULTAS';$('setCols').classList.toggle('on',showCols)}
+  if($('setCols')){$('setCols').textContent=showCols?'Visibles':'Ocultas';$('setCols').classList.toggle('on',showCols)}
   $('sensVal').textContent=(camRig.sens/.0024).toFixed(1)+'×';
 };
 const toggleCols=()=>{showCols=!showCols;if(showCols&&!lines3)lines3=buildColLines();if(lines3)lines3.visible=showCols;label()};
@@ -4657,6 +4658,7 @@ onkeydown=e=>{
   if(k==='escape'){
     if(e.repeat||performance.now()-escPauseT<350)return;
     if(!$('settingsPanel').hidden){closeSettings();return}
+    if(!$('travelPanel').hidden){closeTravel();return}
     if($('recordsPanel')&&!$('recordsPanel').hidden){$('recordsPanel').hidden=true;return}
     if(!$('exitOverlay').hidden){$('exitOverlay').hidden=true;_showMenu(true);syncHudVis();return}
     if(!$('onlinePanel').hidden){$('onlinePanel').hidden=true;return}
@@ -5538,7 +5540,7 @@ function syncSettingsUI(){
   $('setVeg').value=cfg.veg;$('vegVal').textContent=Q3[cfg.veg]||'Alta';
   $('setLight').value=cfg.light;$('lightVal').textContent=Q3[cfg.light]||'Alta';
   $('setLod').value=cfg.lod;$('lodVal').textContent=Q3[cfg.lod]||'Alta';
-  $('setCols').textContent=showCols?'VISIBLES':'OCULTAS';$('setCols').classList.toggle('on',showCols);
+  $('setCols').textContent=showCols?'Visibles':'Ocultas';$('setCols').classList.toggle('on',showCols);
 }
 // sensación de velocidad (0..1): crece a partir de ~110 km/h; ensancha la vista, alarga el desenfoque, agita el casco y dibuja el aire
 const speedFeel=()=>state==='ride'?clamp((v-30)/70,0,1):0;
@@ -5674,7 +5676,6 @@ const PLACES=(()=>{
     ['Subnivel −1',[CITY.x-150,CITY.z+86.6,-PI/2]],['Autovía',at(lines[11],.5)],['Paso de las horquillas',at(lines[17],.03)],['Cima de las horquillas',at(lines[17],.60)],['Sierra del Dragón',at(lines[18],.05)],['Comarcal vieja',at(lines[19],.1)],['Vía de hormigón',at(lines[20],.1)],['Carretera roja',at(lines[21],.1)],...TRAILS.filter(t=>!t.acc).map(t=>[t.n[0]+t.n.slice(1).toLowerCase(),at(t.P,16/t.P.length)])];
 })();
 function travel(p){safe=firm([...p]);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say('');pause(false);saveProgress()}
-PLACES.forEach(([n,p])=>{const b=document.createElement('button');b.type='button';b.className='ui-btn';b.textContent=n;b.onclick=()=>{b.blur();travel(p)};$('travel').appendChild(b)});
 $('touch').querySelectorAll('[data-k]').forEach(b=>{
   const set=on=>{b.classList.toggle('down',on);press(b.dataset.k,on?1:0)};
   b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(true)};
@@ -5787,6 +5788,46 @@ function bkLista(){const F=BKF,cont=$('bikeCards'),key=[F.por,F.a,F.b].join('|')
   const s=cont.querySelector('[data-i="'+previewIdx+'"]');if(s)cont.scrollLeft=s.offsetLeft-cont.offsetLeft-40}
 const bkSel=()=>BIKES.map((_,i)=>i).filter(i=>(!BKF.a||bkDe(BIKES[i],BKF.por)===BKF.a)&&(!BKF.b||bkDe(BIKES[i],1-BKF.por)===BKF.b)),bkVer=i=>{previewIdx=i;if(bikeIdx!==i){setBike(i);$('sel').value=String(i)}};
 $('bikeCards').addEventListener('wheel',e=>{if(e.deltaY&&!e.shiftKey){$('bikeCards').scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+// --- ajustes: pestañas por categoría y botones a la vista en lugar de listas ---
+const SEGS=[],SETCAT=(()=>{const P0=[...$('setPages').children],T0=$('setTabs');
+  const seg=(row,ops,get,set)=>{const w=document.createElement('div');w.className='seg';w.setAttribute('role','group');w.setAttribute('aria-label',row.querySelector('.lbl>span').textContent);ops.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{set(v);segSync()};w.appendChild(b)});row.classList.add('con-seg');row.appendChild(w);SEGS.push(()=>[...w.children].forEach((b,i)=>{const on=String(get())===String(ops[i][0]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}))};
+  $('setPages').querySelectorAll('.set-row').forEach(r=>{const s=r.querySelector('select'),g=r.querySelector('input[type=range]');if(s)seg(r,[...s.options].map(o=>[o.value,o.textContent]),()=>s.value,v=>{s.value=v;s.dispatchEvent(new Event('change'))});
+    if(g&&!r.querySelector('.val')){const v=document.createElement('span');v.className='val';r.querySelector('.lbl').appendChild(v);SEGS.push(()=>v.textContent=Math.round(g.value*100)+' %')}});
+  const OP={cam:[[[0,'Tercera'],[1,'Primera'],[2,'Casco']],()=>cam,v=>{for(let i=0;i<3&&cam!==v;i++)nextCam()}],auto:[[[1,'Automática'],[0,'Manual']],()=>+auto,v=>{if(+auto!==v)$('au').click()}],tele:[[[1,'Sí'],[0,'No']],()=>+!!cfg.tele,v=>{if(+!!cfg.tele!==v)LFS.toggleTele()}],
+    snd:[[[1,'Sí'],[0,'No']],()=>+!!wantSnd,v=>{if(+!!wantSnd===v)return;if(au||v)$('snd').click();else{wantSnd=false;label();saveProgress()}if(au&&paused)au.c.suspend()}]};
+  $('setPages').querySelectorAll('[data-op]').forEach(r=>seg(r,...OP[r.dataset.op]));
+  P0.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='bk-cat';b.textContent=s.dataset.cat;b.onclick=()=>ver(i);T0.appendChild(b)});
+  function ver(i){P0.forEach((s,k)=>{s.hidden=k!==i;T0.children[k].classList.toggle('on',k===i);T0.children[k].setAttribute('aria-pressed',k===i)});$('setPages').scrollTop=0;T0.children[i].scrollIntoView({block:'nearest',inline:'nearest'})}
+  ver(0);return ver})();
+function segSync(){SEGS.forEach(f=>f())}
+{const f=syncSettingsUI;syncSettingsUI=function(){f();segSync()}}
+$('pauseOnline').onclick=()=>$('onlineBtn').click();$('pauseHelp').onclick=()=>{openSettings(false);SETCAT(4)};
+// los botones que añaden las pruebas y el taller van en la misma parrilla que el resto de la pausa
+{const g=$('pGrid'),t={pauseSetup:'Taller',pauseRecords:'Mejores tiempos',pauseTele:''};for(const k in t){const b=$(k);if(!b)continue;b.style.marginTop='';if(t[k])b.textContent=t[k];g.insertBefore(b,k==='pauseTele'?$('dbg'):$('pauseSettings'))}g.querySelector('#pauseTravel').after($('pauseSettings'))}
+// --- teletransporte: lugares por zonas. Un lugar nuevo de PLACES entra solo: por esta tabla, por palabras de su nombre o en «Otros lugares» ---
+const ZONAS=['Carreteras de montaña','Autovía y comarcales','Ciudad','Circuitos y pistas','Fuera de asfalto','Garaje y servicios','Otros lugares'],LUGAR={'Paso de las horquillas':[0,'Entrada baja del puerto. Desde aquí se sube curva a curva hasta la cima.'],'Cima de las horquillas':[0,'La parte alta del puerto, para bajarlo con el valle enfrente.'],'Sierra del Dragón':[0,'Eses enlazadas que suben y bajan sin una recta larga.'],'Carretera roja':[0,'Asfalto rojizo de buen agarre y curvas amplias.'],'Área de la cima':[0,'Área de descanso junto a la carretera, buen sitio para quedar.'],
+  'Autovía':[1,'Dos calzadas separadas, rectas largas y tráfico rápido.'],'Comarcal vieja':[1,'Asfalto parcheado y con baches: la suspensión trabaja.'],'Vía de hormigón':[1,'Losas de hormigón con juntas que se notan en el manillar.'],'Ciudad':[2,'Calles en cuadrícula, semáforos y farolas. Mejor de noche.'],'Subnivel −1':[2,'Bajo la ciudad: túnel urbano y aparcamientos subterráneos.'],
+  'Autódromo':[3,'Circuito cerrado con pianos, escapatorias y vuelta cronometrada.'],'Recta de arrancones':[3,'Un kilómetro medido en la autovía, con salida y crono.'],'Circuito de cross':[4,'Vuelta cerrada de barro con saltos, mesetas y peraltes.'],'Pista del barro':[4,'Pista de tierra con zonas blandas donde la rueda se hunde.'],'Bosque del norte':[4,'Sendero largo entre árboles, con subidas y bajadas.'],'Barranco de la costa':[4,'Pista de tierra con desnivel y curvas lentas.'],'Los pantanos':[4,'Barro profundo: gas suave o te quedas atascado.'],
+  'Inicio':[5,'El punto de salida de la primera partida.'],'Gasolinera norte':[5,'Surtidores para llenar el depósito.'],'Gasolinera sur':[5,'Surtidores para llenar el depósito.'],'Café del mirador':[5,'Cafetería en lo alto, con aparcamiento y vistas.']},
+  zonaDe=q=>{const L=LUGAR[q[0]],n=q[0].toLowerCase();if(L)return L[0];const e=q[2]&&ZONAS.indexOf(q[2].zona||q[2]);if(e>=0)return e;return[[/gasolin|caf[eé]|garaje|taller|lavadero|hotel/,5],[/pista de tierra|barro|cross|bosque|pantano|sendero|camino|trail/,4],[/circuito|aut[oó]dromo|arranc|dyno|óvalo|kart/,3],[/ciudad|barrio|subnivel|parking|aparcamiento|centro/,2],[/autov|autopista|comarcal|v[ií]a /,1],[/monta|puerto|cima|sierra|barranc|acantil|mirador|t[uú]nel|curvas|horquilla|carretera|paso|ca[ñn][oó]n|cornisa/,0]].find(r=>r[0].test(n))?.[1]??6};
+const TP={z:0,p:null};function openTravel(fromMenu){returnToMenu=!!fromMenu;$(fromMenu?'menuOverlay':'m').hidden=true;$('onlinePanel').hidden=true;$('travelPanel').hidden=false;if(!TP.p){TP.p=PLACES.find(q=>zonaDe(q)===0)||PLACES[0];TP.z=zonaDe(TP.p)}syncHudVis();tpLista();tpVer(TP.p)}
+function closeTravel(){$('travelPanel').hidden=true;if(returnToMenu)_showMenu(true);else $('m').hidden=false;syncHudVis()}
+const tpAqui=()=>state==='foot'?[footX,footZ,footH]:[x,z,h],tpKm=m=>(m/1000).toFixed(1).replace('.',',')+' km',tpDist=q=>{const a=tpAqui();return Math.hypot(q[1][0]-a[0],q[1][1]-a[1])};
+function tpLista(){const L=$('tpList');L.innerHTML='';ZONAS.forEach((n,i)=>{const S0=PLACES.filter(q=>zonaDe(q)===i);if(!S0.length)return;const b=document.createElement('button'),c=document.createElement('div');b.type='button';b.className='ui-btn tp-z';b.innerHTML='<span></span><i></i>';b.firstChild.textContent=n;b.lastChild.textContent=S0.length;c.className='tp-in';const ab=on=>{c.hidden=!on;b.setAttribute('aria-expanded',on)};ab(TP.z===i);
+    b.onclick=()=>{TP.z=TP.z===i?-1:i;L.querySelectorAll('.tp-in').forEach(q=>{const on=q===c&&TP.z===i;q.hidden=!on;q.previousSibling.setAttribute('aria-expanded',on)});if(TP.z===i)c.scrollIntoView({block:'nearest'});tpMapa()};
+    S0.forEach(q=>{const e=document.createElement('button');e.type='button';e.className='bk-cat';e._q=q;e.innerHTML='<span></span><i></i>';e.firstChild.textContent=q[0];e.lastChild.textContent=tpKm(tpDist(q));e.onclick=()=>tpVer(q);e.ondblclick=()=>$('tpGo').click();c.appendChild(e)});L.append(b,c)})}
+function tpVer(q){TP.p=q;$('tpList').querySelectorAll('.tp-in button').forEach(e=>{e.classList.toggle('on',e._q===q);e.setAttribute('aria-pressed',e._q===q)});const D=[],[X,Z]=q[1],n=near(X,Z),t=nearTrail(X,Z);let P=null,l=0,nm='';if(t&&t.d<6&&!(n.d<3)){P=t.t.P;l=t.t.len}else if(n.d<9&&n.s){const i=n.s.id;P=lines[i];l=LLEN[i][LLEN[i].length-1];nm=RNAME[i]||''}
+  if(P){let a=1e9,b=-1e9;for(const o of P){a=Math.min(a,o.y);b=Math.max(b,o.y)}if(nm&&!/^Carretera \d/.test(nm)&&nm.toLowerCase()!==q[0].toLowerCase())D.push(['Vía',nm]);D.push(['Longitud',tpKm(l)],['Desnivel',Math.round(b-a)+' m'])}D.push(['Desde tu moto',tpKm(tpDist(q))]);
+  $('tpName').textContent=q[0];$('tpDesc').textContent=LUGAR[q[0]]?.[1]||q[2]&&q[2].txt||'';$('tpData').innerHTML=D.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');tpMapa()}
+function tpEsc(){const c=$('tpMap'),W=c.clientWidth,H=c.clientHeight,k=Math.min((W-24)/(BB[1]-BB[0]),(H-24)/(BB[3]-BB[2]));return[c,W,H,k,(W-(BB[1]-BB[0])*k)/2-BB[0]*k,(H-(BB[3]-BB[2])*k)/2-BB[2]*k]}
+function tpMapa(){if($('travelPanel').hidden)return;const[c,W,H,k,ox,oy]=tpEsc(),r=Math.min(devicePixelRatio||1,2),g=c.getContext('2d');if(!W||!H)return;c.width=Math.round(W*r);c.height=Math.round(H*r);g.setTransform(r,0,0,r,0,0);g.globalAlpha=.62;g.imageSmoothingQuality='high';g.drawImage(mapBase,ox-MAP_H*k,oy-MAP_H*k,MAP_H*2*k,MAP_H*2*k);g.globalAlpha=1;
+  const dot=(q,s,f)=>{const X=q[1][0]*k+ox,Y=q[1][1]*k+oy;g.fillStyle='#14181b';g.fillRect(X-s-1.5,Y-s-1.5,s*2+3,s*2+3);g.fillStyle=f;g.fillRect(X-s,Y-s,s*2,s*2);return[X,Y]};PLACES.forEach(q=>zonaDe(q)===TP.z?0:dot(q,2,'#8fa0aa'));PLACES.forEach(q=>zonaDe(q)===TP.z?dot(q,3.5,'#fff'):0);
+  const txt=(t,X,Y,f)=>{g.font='13px Tahoma,"Segoe UI",system-ui,sans-serif';const w=g.measureText(t).width;X=clamp(X-w/2,6,W-w-6);Y=Y<26?Y+24:Y-13;g.fillStyle='rgba(20,24,27,.9)';g.fillRect(X-5,Y-12,w+10,17);g.fillStyle=f;g.fillText(t,X,Y+1)},a=tpAqui(),X=a[0]*k+ox,Y=a[1]*k+oy;
+  g.save();g.translate(X,Y);g.rotate(-a[2]);g.fillStyle='#fff';g.strokeStyle='#14181b';g.lineWidth=3;g.beginPath();g.moveTo(0,-9);g.lineTo(7,7);g.lineTo(0,3);g.lineTo(-7,7);g.closePath();g.stroke();g.fill();g.restore();
+  if(TP.p){const[u,w]=dot(TP.p,4.5,'#ff9a2e');g.strokeStyle='#ff9a2e';g.lineWidth=2;g.strokeRect(u-9,w-9,18,18);if(W>380)txt(TP.p[0],u,w,'#fff')}}
+$('tpMap').onclick=e=>{const[c,,,k,ox,oy]=tpEsc(),b=c.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let m=26,q=null;for(const o of PLACES){const d=Math.hypot(o[1][0]*k+ox-X,o[1][1]*k+oy-Y);if(d<m){m=d;q=o}}if(q){TP.z=zonaDe(q);tpLista();tpVer(q);$('tpList').querySelector('.tp-in .on')?.scrollIntoView({block:'nearest'})}};
+addEventListener('resize',()=>tpMapa());$('btnTravel').onclick=()=>openTravel(true);$('pauseTravel').onclick=()=>openTravel(false);$('tpClose').onclick=closeTravel;
+$('tpGo').onclick=()=>{if(!TP.p)return;document.activeElement.blur();$('travelPanel').hidden=true;travel(TP.p[1]);if(menuOpen)startGame();else if(mouseLook())lockLook()};
 try{syncSettingsUI();}catch(e){console.error('syncSettingsUI:',e);}
 try{quality();}catch(e){console.error('quality:',e);}
 try{label();}catch(e){console.error('label:',e);}
@@ -6017,8 +6058,8 @@ const REC=(()=>{
   const modal=document.createElement('div');modal.id='recordsPanel';modal.className='modal-back';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Mejores tiempos');modal.hidden=true;
   const card=document.createElement('div');card.className='modal-card rec-card';
   const head=document.createElement('div');head.className='modal-head';
-  const hLeft=document.createElement('div');const h2=document.createElement('h2');h2.textContent='MEJORES TIEMPOS';const sub=document.createElement('div');sub.className='sub';sub.textContent='Autovía · 1 km  ·  Vuelta al autódromo';hLeft.append(h2,sub);
-  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='x-btn';closeBtn.textContent='CERRAR';closeBtn.onclick=()=>{modal.hidden=true};
+  const hLeft=document.createElement('div');const h2=document.createElement('h2');h2.textContent='Mejores tiempos';const sub=document.createElement('div');sub.className='sub';sub.textContent='Autovía · 1 km  ·  Vuelta al autódromo';hLeft.append(h2,sub);
+  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='x-btn';closeBtn.textContent='Volver';closeBtn.onclick=()=>{modal.hidden=true};
   head.append(hLeft,closeBtn);
   const grid=document.createElement('div');grid.className='rec-grid';
   card.append(head,grid);modal.append(card);document.body.appendChild(modal);
