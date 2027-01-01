@@ -4203,22 +4203,23 @@ function mountProceduralGPTrack(){
   console.info('MotoGP Argentina procedural cargado · '+Math.round(D.len)+' m · conectado a Acceso Circuito Argentina');
 }
 function mountMotoGPTrack(){
-  loadModel('motogp_argentina_track').then(({H,meshes,buffer,base})=>{
+  return loadModel('motogp_argentina_track').then(({H,meshes,buffer,base})=>{
     const rootTrack=new T.Group();rootTrack.name='MotoGP Argentina · escala 1:1';
     for(const [part,geo,mat] of meshes){const o=new T.Mesh(geo,mat);o.name=part;o.castShadow=false;o.receiveShadow=true;rootTrack.add(o)}
     rootTrack.position.set(MOTO_TRACK_ORIGIN.x,MOTO_TRACK_ORIGIN.y,MOTO_TRACK_ORIGIN.z);S.add(rootTrack);
     const G=H.ground;
     if(G&&G.offset!==undefined&&G.n>1){
-      const start=base+G.offset,end=start+G.n*G.n*2;
+      const start=base+G.offset,end=start+G.n*G.n*2,values=new Uint16Array(buffer.slice(start,end));
+      if(values.length!==G.n*G.n)throw Error('heightmap MotoGP incompleto');
       motoTrackGrid={minx:G.minx,minz:G.minz,stepx:G.stepx,stepz:G.stepz,n:G.n,minY:G.miny,range:G.range,
-        baseCode:Math.round((G.basey-G.miny)/G.range*65535),values:new Uint16Array(buffer.slice(start,end))};
-    }
-    window._dwlMotoGPArgentina={group:rootTrack,origin:MOTO_TRACK_ORIGIN,groundReady:!!motoTrackGrid};
+        baseCode:Math.round((G.basey-G.miny)/G.range*65535),values};
+    }else throw Error('heightmap MotoGP ausente');
+    window._dwlMotoGPArgentina={group:rootTrack,origin:MOTO_TRACK_ORIGIN,groundReady:true,procedural:false};
     console.info('MotoGP Argentina cargado · 23 mallas · escala 1:1');
-  }).catch(()=>{mountProceduralGPTrack()});
+  }).catch(e=>{console.warn('No se pudo cargar el modelo MotoGP; se usará respaldo procedural:',e);mountProceduralGPTrack()});
 }
-fetch('/assets/aistudio/motogp_argentina_track.bin',{method:'HEAD',cache:'no-store'})
-  .then(r=>{const ct=(r.headers.get('content-type')||'').toLowerCase();if(r.ok&&!ct.includes('text/html'))mountMotoGPTrack();else mountProceduralGPTrack()})
+const motoTrackReady=fetch('/assets/aistudio/motogp_argentina_track.bin',{method:'HEAD',cache:'no-store'})
+  .then(r=>{const ct=(r.headers.get('content-type')||'').toLowerCase();if(r.ok&&!ct.includes('text/html'))return mountMotoGPTrack();mountProceduralGPTrack()})
   .catch(()=>{mountProceduralGPTrack()});
 // medidas de cada moto (las calcula el conversor a partir del modelo)
 const MODEL_DIM={
@@ -6970,7 +6971,7 @@ const PLACES=(()=>{
   return[['Inicio',HOME],['Ciudad',[a.x,a.z+3,Math.atan2(a.x-b.x,a.z-b.z)]],['Gasolinera norte',[14,g1.z,-PI/2]],['Gasolinera sur',[g2.x,1062,PI]],['Café del mirador',[m.x+3,m.z,PI/2]],['Autódromo',(()=>{const p=PIS.P(PIS.S-9),q=PIS.P(PIS.S-8);return[p.x,p.z,Math.atan2(p.x-q.x,p.z-q.z)]})()],['MotoGP Argentina',[MOTO_TRACK_ORIGIN.x+700,MOTO_TRACK_ORIGIN.z-1150,-Math.PI/2]],['Recta de arrancones',(()=>{const p=slabW(PARR,7.5,0);return[p[0],p[1],Math.atan2(PARR.tx,PARR.tz)]})()],['Área de la cima',[REST[0].x-REST[0].nx*10,REST[0].z-REST[0].nz*10,Math.atan2(REST[0].nx,REST[0].nz)]],
     ['Subnivel −1',[CITY.x-150,CITY.z+86.6,-PI/2]],['Subnivel −1 Norte',[CITY.x,CITY.z-162,PI]],['Autovía',at(lines[11],.5)],['Paso de las horquillas',at(lines[17],.03)],['Cima de las horquillas',at(lines[17],.60)],['Sierra del Dragón',at(lines[18],.05)],['Comarcal vieja',at(lines[19],.1)],['Vía de hormigón',at(lines[20],.1)],['Carretera roja',at(lines[21],.1)],['Paso del Barranco',at(lines[CLIFF],.04)],['Mirador del Monte Gigante',at(lines[CLIFF],.50)],...(CAF_BAR?[['Café del Barranco',[CAF_BAR.x-CAF_BAR.nx*8,CAF_BAR.z-CAF_BAR.nz*8,Math.atan2(CAF_BAR.nx,CAF_BAR.nz)]]]:[]),...(extraTuns[0]?[['Túnel de la Costa',at(extraTuns[0].pts,.02)]]:[]),...(extraTuns[1]?[['Túnel del Pinar',at(extraTuns[1].pts,.02)]]:[]),...TRAILS.filter(t=>!t.acc).map(t=>[t.n[0]+t.n.slice(1).toLowerCase(),at(t.P,16/t.P.length)])];
 })();
-function travel(p){let dest=[...p],msg='';if(dest[0]>ER_HALF-60){if(!motoTrackGrid)mountProceduralGPTrack();if(motoTrackGrid&&motoTrackGrid.procedural){dest=[...gpTrackData.spawn];msg='MOTOGP ARGENTINA · 4,87 KM'}else if(!motoTrackGrid){const a=lines[25],i=Math.min(10,a.length-2);dest=[a[i].x,a[i].z,Math.atan2(a[i].x-a[i+1].x,a[i].z-a[i+1].z)];msg='ACCESO CIRCUITO ARGENTINA'}}safe=firm(dest);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say(msg);pause(false);saveProgress()}
+async function travel(p){let dest=[...p],msg='';if(dest[0]>ER_HALF-60){await motoTrackReady;if(motoTrackGrid&&motoTrackGrid.procedural){dest=[...gpTrackData.spawn];msg='MOTOGP ARGENTINA · 4,87 KM'}else if(motoTrackGrid){dest=[MOTO_TRACK_ORIGIN.x+700,MOTO_TRACK_ORIGIN.z-1150,-Math.PI/2];msg='MOTOGP ARGENTINA · CIRCUITO ORIGINAL'}else{const a=lines[25],i=Math.min(10,a.length-2);dest=[a[i].x,a[i].z,Math.atan2(a[i].x-a[i+1].x,a[i].z-a[i+1].z)];msg='ACCESO CIRCUITO ARGENTINA'}}safe=firm(dest);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say(msg);pause(false);saveProgress()}
 $('touch').querySelectorAll('[data-k]').forEach(b=>{
   const set=on=>{b.classList.toggle('down',on);press(b.dataset.k,on?1:0)};
   b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(true)};
@@ -7120,7 +7121,7 @@ const tpAqui=()=>state==='foot'?[footX,footZ,footH]:[x,z,h],tpKm=m=>(m/1000).toF
 function tpLista(){const L=$('tpList');L.innerHTML='';ZONAS.forEach((n,i)=>{const S0=PLACES.filter(q=>zonaDe(q)===i);if(!S0.length)return;const b=document.createElement('button'),c=document.createElement('div');b.type='button';b.className='ui-btn tp-z';b.innerHTML='<span></span><i></i>';b.firstChild.textContent=n;b.lastChild.textContent=S0.length;c.className='tp-in';const ab=on=>{c.hidden=!on;b.setAttribute('aria-expanded',on)};ab(TP.z===i);
     b.onclick=()=>{TP.z=TP.z===i?-1:i;L.querySelectorAll('.tp-in').forEach(q=>{const on=q===c&&TP.z===i;q.hidden=!on;q.previousSibling.setAttribute('aria-expanded',on)});if(TP.z===i)c.scrollIntoView({block:'nearest'});tpMapa()};
     S0.forEach(q=>{const e=document.createElement('button');e.type='button';e.className='bk-cat';e._q=q;e.innerHTML='<span></span><i></i>';e.firstChild.textContent=q[0];e.lastChild.textContent=tpKm(tpDist(q));e.onclick=()=>tpVer(q);e.ondblclick=()=>$('tpGo').click();c.appendChild(e)});L.append(b,c)})}
-function tpVer(q){TP.p=q;$('tpList').querySelectorAll('.tp-in button').forEach(e=>{e.classList.toggle('on',e._q===q);e.setAttribute('aria-pressed',e._q===q)});const D=[],[X,Z]=q[1],n=near(X,Z),t=nearTrail(X,Z);let P=null,l=0,nm='';if(t&&t.d<6&&!(n.d<3)){P=t.t.P;l=t.t.len}else if(n.d<9&&n.s){const i=n.s.id;P=lines[i];l=LLEN[i][LLEN[i].length-1];nm=RNAME[i]||''}
+function tpVer(q){TP.p=q;$('tpList').querySelectorAll('.tp-in button').forEach(e=>{e.classList.toggle('on',e._q===q);e.setAttribute('aria-pressed',e._q===q)});const D=[],[X,Z]=q[1],n=near(X,Z),t=nearTrail(X,Z);let P=null,l=0,nm='';if(t&&t.d<6&&!(n.d<3)){P=t.t.P;l=t.t.len}else if(n.d<9&&n.s&&n.s.id<lines.length&&lines[n.s.id]){const i=n.s.id;P=lines[i];l=LLEN[i][LLEN[i].length-1];nm=RNAME[i]||''}else if(n.d<9&&n.s&&n.s.id===MOTO_TRACK_ID){D.push(['Circuito','MotoGP Argentina'],['Escala','1:1'])}
   if(P){let a=1e9,b=-1e9;for(const o of P){a=Math.min(a,o.y);b=Math.max(b,o.y)}if(nm&&!/^Carretera \d/.test(nm)&&nm.toLowerCase()!==q[0].toLowerCase())D.push(['Vía',nm]);D.push(['Longitud',tpKm(l)],['Desnivel',Math.round(b-a)+' m'])}D.push(['Desde tu moto',tpKm(tpDist(q))]);
   $('tpName').textContent=q[0];$('tpDesc').textContent=LUGAR[q[0]]?.[1]||q[2]&&q[2].txt||'';$('tpData').innerHTML=D.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');tpMapa()}
 function tpEsc(){const c=$('tpMap'),W=c.clientWidth,H=c.clientHeight,k=Math.min((W-24)/(BB[1]-BB[0]),(H-24)/(BB[3]-BB[2]));return[c,W,H,k,(W-(BB[1]-BB[0])*k)/2-BB[0]*k,(H-(BB[3]-BB[2])*k)/2-BB[2]*k]}
@@ -7131,7 +7132,7 @@ function tpMapa(){if($('travelPanel').hidden)return;const[c,W,H,k,ox,oy]=tpEsc()
   if(TP.p){const[u,w]=dot(TP.p,4.5,'#ff9a2e');g.strokeStyle='#ff9a2e';g.lineWidth=2;g.strokeRect(u-9,w-9,18,18);if(W>380)txt(TP.p[0],u,w,'#fff')}}
 $('tpMap').onclick=e=>{const[c,,,k,ox,oy]=tpEsc(),b=c.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let m=26,q=null;for(const o of PLACES){const d=Math.hypot(o[1][0]*k+ox-X,o[1][1]*k+oy-Y);if(d<m){m=d;q=o}}if(q){TP.z=zonaDe(q);tpLista();tpVer(q);$('tpList').querySelector('.tp-in .on')?.scrollIntoView({block:'nearest'})}};
 addEventListener('resize',()=>tpMapa());$('btnTravel').onclick=()=>openTravel(true);$('pauseTravel').onclick=()=>openTravel(false);$('tpClose').onclick=closeTravel;
-$('tpGo').onclick=()=>{if(!TP.p)return;document.activeElement.blur();$('travelPanel').hidden=true;travel(TP.p[1]);if(menuOpen)startGame();else if(mouseLook())lockLook()};
+$('tpGo').onclick=async()=>{if(!TP.p)return;const fromMenu=menuOpen,lock=mouseLook(),destination=TP.p[1];document.activeElement.blur();$('travelPanel').hidden=true;await travel(destination);if(fromMenu)startGame();else if(lock)lockLook()};
 try{syncSettingsUI();}catch(e){console.error('syncSettingsUI:',e);}
 try{quality();}catch(e){console.error('quality:',e);}
 try{label();}catch(e){console.error('label:',e);}
