@@ -6018,7 +6018,47 @@ function peerImpact(d,pr,ped,nx,nz,vn,px,pz,bvx,bvz){
 const simRev=(r,tgt,d)=>Math.min(spec.red,r+clamp((tgt-r)*Math.min(1,d*(spec.t2?22:8)),(spec.t2?-17000:-7300)*d,(spec.t2?70000:25000)*d));
 // aguja en el corte: tiembla entre 10500 y 11500; solo es lo que se ve, rpm no cambia
 const showRpm=()=>spec.sim&&engineOn&&rpm>spec.red*.985&&thr>.5?spec.red*(1-.0435*(1-Math.sin(performance.now()*(spec.adv?.040:.06)))):rpm;
+const _tailScrapeFx=(()=>{
+  const N=48,pos=new Float32Array(N*3),g=new T.BufferGeometry();
+  for(let i=0;i<N;i++)pos[i*3+1]=-1000;
+  const pa=new T.BufferAttribute(pos,3);pa.setUsage(T.DynamicDrawUsage);g.setAttribute('position',pa);
+  const mat=new T.PointsMaterial({map:_fbAssets.sparkTex,color:0xffcf62,size:.13,sizeAttenuation:true,transparent:true,opacity:.96,depthWrite:false,blending:T.AdditiveBlending,alphaTest:.015});
+  const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=46;S.add(pts);
+  const pool=Array.from({length:N},()=>({age:1,life:.2,x:0,y:-1000,z:0,vx:0,vy:0,vz:0}));
+  const local=V(),world=V();let ix=0,acc=0,seed=3917;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const emit=(x,y,z,h,dt,speed)=>{
+    acc+=dt*clamp(46+speed*4.2,46,150);
+    const fx=-Math.sin(h),fz=-Math.cos(h),sx=Math.cos(h),sz=-Math.sin(h);
+    while(acc>=1){
+      acc-=1;const p=pool[ix];ix=(ix+1)%N;
+      const side=(rnd()-.5)*2.8,spur=(rnd()-.5)*1.1,boost=1+Math.min(speed,35)*.065;
+      p.age=0;p.life=.16+rnd()*.19;
+      p.x=x+(rnd()-.5)*.10;p.y=y+(rnd()-.5)*.035;p.z=z+(rnd()-.5)*.10;
+      p.vx=fx*boost+sx*side+spur*fx;p.vz=fz*boost+sz*side+spur*fz;p.vy=.55+rnd()*2.1;
+    }
+  };
+  const fromBike=(dt,h,speed,L)=>{
+    body.updateWorldMatrix(true,false);
+    world.copy(body.localToWorld(local.set(0,.55,(L||1.42)*.5+.48)));
+    world.y=ground(world.x,world.z)+.035;
+    emit(world.x,world.y,world.z,h,dt,speed);
+  };
+  const step=dt=>{
+    for(let i=0;i<N;i++){
+      const p=pool[i],o=i*3;
+      if(p.age>=p.life){pos[o+1]=-1000;continue}
+      p.age+=dt;
+      if(p.age>=p.life){p.age=p.life;pos[o+1]=-1000;continue}
+      p.vy-=8.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+      pos[o]=p.x;pos[o+1]=p.y;pos[o+2]=p.z;
+    }
+    pa.needsUpdate=true;
+  };
+  return{fromBike,step};
+})();
 function step(d,G_){
+let tailScraping=false;
 if(state==='foot'){BLV=setLV(root.position.y,x,z);setLV(rider.position.y,footX,footZ)}else if(state==='ride')BLV=setLV(bikeY,x,z);
 const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,rkTr=onTr?rockAmt(tr0.t,tr0.s):0,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.32:mud0,G=9.81,m=LFS.kg()+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.84:.72)+rkTr*.10-mud*.20-wet*.05:.62-wet*.07),I=G_||{};
 // rueda girando en el barro: si insistes con gas a fondo casi parado, cava una zanja profunda y la moto se queda atascada
@@ -6120,17 +6160,12 @@ if(wh>0||lift>0){
   wh+=wv*d;
   if(wh<=0){if(wv<-.6)sv[0]-=Math.min(1.4,Math.abs(wv)*.6);wh=wv=0}
   if(back&&whReq>.12){
-    // El límite de vuelco depende del centro de gravedad, altura, masa, batalla y velocidad punta real de esta moto.
-    // El vuelco se retrasa hasta que la parte trasera pueda llegar a apoyar.
+    // Al llegar al límite, la cola apoya en el suelo y detiene el giro hacia atrás.
     const loopAngle=clamp(1.56+speedRatio*.015+(pitchInertia-1)*.01,1.54,1.59);
-    if(wh>loopAngle&&wv>.10){
-      // El piloto sale hacia atrás respecto a la moto y la moto continúa rotando sobre el eje trasero.
-      const backKick=clamp(v*.12+wv*.26,1.2,3.8);
-      startFall(d,{vx:-Math.sin(h)*v,vz:-Math.cos(h)*v,bvy:clamp(1.2+v*.025,1.2,2.6),
-        rvx:-Math.sin(h)*v+Math.sin(h)*backKick,rvz:-Math.cos(h)*v+Math.cos(h)*backKick,
-        rvy:clamp(2.4+v*.035+wv*.28,2.4,5.5),spin:0,leanV:0,pitchV:Math.max(2.2,wv),
-        rSpin:[Math.cos(h)*1.4,1.8,-Math.sin(h)*1.4],shake:.28});
-      return;
+    if(wh>=loopAngle){
+      wh=loopAngle;
+      if(wv>0)wv=0;
+      tailScraping=true;
     }
   }
   if(wh>capW){wh=cae?Math.min(wh,wh0):capW;if(wv>0)wv*=-.08}
@@ -6293,6 +6328,8 @@ const rearWheelFix=.71*Math.sin(wh)+.314*(1-Math.cos(wh));
 body.position.set(0,rearWheelFix,.71*(1-Math.cos(wh)));
 // gira alrededor de la pipa de dirección: el morro casi no se mueve y lo que sale es la cola
 if(whY){const ZP=-.42,YP=.78,c=Math.cos(whY),s=Math.sin(whY);body.position.x+=YP*Math.sin(whR)-ZP*s;body.position.z+=ZP*c-ZP;body.position.y+=YP*(1-Math.cos(whR))}
+if(tailScraping&&v>.6)_tailScrapeFx.fromBike(d,h,v,spec.L);
+_tailScrapeFx.step(d);
 const U=bike.userData,gb=U._glbBase;if(gb){U._wx=((U._wx||0)-v*d/(U.rf||.32))%(2*PI);U._wrx=((U._wrx||0)-v*d/(U.rr||.32))%(2*PI);if(U.wf)U.wf.rotation.x=gb.wf.x+U._wx;if(U.wr)U.wr.rotation.x=gb.wr.x+U._wrx;if(U.steer)U.steer.rotation.y=gb.steer.y+clamp(inp*.18,-.34,.34)}else{if(U.wf)U.wf.rotation.x-=v*d/(U.rf||.32);if(U.wr)U.wr.rotation.x-=v*d/(U.rr||.32)}
 if(U.low){const fTrav=spec.mia?clamp(sus[0],-.05,.05):clamp(sus[0],-.085,.095);if(gb&&gb.low){U.low.position.set(gb.low.x,gb.low.y+fTrav,gb.low.z+fTrav*(U.tan||.425));if(U.swing&&gb.swing)U.swing.rotation.x=gb.swing.x-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32))}else{U.low.position.set(0,fTrav,fTrav*(U.tan||.425));if(U.swing)U.swing.rotation.x=-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32))}if(U.shock)U.shock.scale.y=1-clamp(sus[1],-.07,.09)*2.8}
 // Bloqueo exacto al piso de AMBAS llantas (trasera en caballito y delantera al frenar fuerte!)
