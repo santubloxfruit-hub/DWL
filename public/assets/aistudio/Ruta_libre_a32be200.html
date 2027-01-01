@@ -7329,13 +7329,15 @@ function pullBackCam(origin,desired){
   return desired;
 }
 
-var free={on:false,yaw:0,pitch:0,speed:12,keys:new Set(),p:null};
+var free={on:false,yaw:0,pitch:0,yawView:0,pitchView:0,roll:0,speed:12,keys:new Set(),p:null};
 function freeToggle(){
   if(!free.on&&(paused||menuOpen||garageOpen))return;
   free.on=!free.on;free.keys.clear();
-  if(free.on){const d=new T.Vector3();C.getWorldDirection(d);free.yaw=Math.atan2(-d.x,-d.z);free.pitch=Math.asin(clamp(d.y,-1,1));free.p=C.position.clone()}
+  if(free.on){const d=new T.Vector3();C.getWorldDirection(d);free.yaw=Math.atan2(-d.x,-d.z);free.pitch=Math.asin(clamp(d.y,-1,1));free.yawView=free.yaw;free.pitchView=free.pitch;free.roll=0;free.p=C.position.clone()}
+  else free.roll=0;
 }
 addEventListener('keydown',e=>{
+  if(e.code==='KeyC'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)freeToggle();return}
   if(e.code==='F8'){e.preventDefault();if(!e.repeat)freeToggle();return}
   if(!free.on||e.key==='Escape')return;
   free.keys.add(e.code);e.preventDefault();e.stopImmediatePropagation();
@@ -7347,11 +7349,14 @@ addEventListener('wheel',e=>{if(free.on)free.speed=clamp(free.speed*(e.deltaY>0?
 function updateCam(t,d){
   if(free.on&&!menuOpen&&!garageOpen){
     const dt=Math.min(d,.05),k=c=>free.keys.has(c)?1:0;
-    const f=k('KeyW')-k('KeyS'),r=k('KeyD')-k('KeyA'),u=k('KeyE')-k('KeyQ'),v=free.speed*(k('ShiftLeft')?3:1)*dt;
-    const cp=Math.cos(free.pitch),sy=Math.sin(free.yaw),cy=Math.cos(free.yaw);
-    free.p.x+=(-sy*cp*f+cy*r)*v;free.p.y+=(Math.sin(free.pitch)*f+u)*v;free.p.z+=(-cy*cp*f-sy*r)*v;
+    const f=k('KeyW')-k('KeyS'),r=k('KeyD')-k('KeyA'),u=k('KeyE')-k('KeyQ'),v=free.speed*((k('ShiftLeft')||k('ShiftRight'))?3:1)*dt;
+    const ease=1-Math.exp(-7.5*dt),yawDelta=Math.atan2(Math.sin(free.yaw-free.yawView),Math.cos(free.yaw-free.yawView));
+    free.yawView+=yawDelta*(1-Math.exp(-8.5*dt));free.pitchView+=(free.pitch-free.pitchView)*(1-Math.exp(-8.5*dt));
+    const cp=Math.cos(free.pitchView),sy=Math.sin(free.yawView),cy=Math.cos(free.yawView);
+    free.p.x+=(-sy*cp*f+cy*r)*v;free.p.y+=(Math.sin(free.pitchView)*f+u)*v;free.p.z+=(-cy*cp*f-sy*r)*v;
     free.p.y=Math.max(free.p.y,ground(free.p.x,free.p.z)+.4);
-    C.position.lerp(free.p,1-Math.exp(-14*dt));C.rotation.set(free.pitch,free.yaw,0,'YXZ');
+    free.roll+=(clamp(-r*.045,-.06,.06)-free.roll)*Math.min(1,dt*5);
+    C.position.lerp(free.p,ease);C.rotation.set(free.pitchView,free.yawView,free.roll,'YXZ');
     if(C.near!==.3){C.near=.3;C.updateProjectionMatrix()}
     head.visible=torso.visible=true;RIDER_FP.value=0;rider.visible=!!riderGeo;if(riderNeck)riderNeck.visible=true;riderLod(rider,false,true);return;
   }
