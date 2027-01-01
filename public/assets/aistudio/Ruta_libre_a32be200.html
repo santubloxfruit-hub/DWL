@@ -617,7 +617,7 @@ const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI,clamp=(a,b,c)=>Math.max
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.4));R.debug.checkShaderErrors=location.hostname==='localhost';R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 const S=new T.Scene();const SUN_DIR=V(42,30,-86).normalize();
 const haze=new T.Color(0x06080d).convertSRGBToLinear();S.fog=new T.FogExp2(haze,.00072);
-const C=new T.PerspectiveCamera(70,1,.35,3400);const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;if(typeof updateCameraFov==='function')updateCameraFov();else{C.fov=C.aspect<1?82:66;C.updateProjectionMatrix()}if(typeof sizeTargets==='function')sizeTargets()};onresize=size;size();
+const C=new T.PerspectiveCamera(70,1,.35,3400);const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;if(typeof updateCameraFov==='function')updateCameraFov();else{C.fov=C.aspect<1?82:66;C.updateProjectionMatrix()}if(window._targetsReady)sizeTargets()};onresize=size;size();
 // iluminación nocturna cinematográfica PBR: hemisferio lunar, luna direccional con sombras suaves y relleno frío
 // día y noche: uDay 0 noche..1 día; uHz color del horizonte (niebla, charcos y agua lo comparten)
 const MOON_DIR=SUN_DIR.clone(),SOL=V(0,1,0),DAYU={uDay:{value:0},uDusk:{value:0},uOver:{value:0},uSunD:{value:SOL},uHz:{value:S.fog.color},uNight:{value:1}};
@@ -1110,8 +1110,108 @@ const _bD=new Float64Array(64),_bY=new Float64Array(64),_bT=new Float64Array(64)
 junctions.forEach(j=>{(STUB[j.id]=STUB[j.id]||[])[j.end]=j});
 const MOTO_TRACK_ID=26,MOTO_TRACK_ORIGIN={x:6000,y:12,z:0};
 let motoTrackGrid=null;
+// Circuito MotoGP Argentina procedural (~4,87 km, escala 1:1) conectado a la carretera de acceso [4800,10.66,0]
+const gpTrackData=(()=>{
+  const hw=7.0,baseY=11.82,OX=MOTO_TRACK_ORIGIN.x,OY=MOTO_TRACK_ORIGIN.y,OZ=MOTO_TRACK_ORIGIN.z;
+  const wps=[
+    [-450,-430,0.0],[0,-430,0.0],[410,-430,0.2],[615,-395,1.8],[695,-250,4.2],
+    [575,-135,6.2],[395,-195,7.6],[220,-130,8.8],[355,75,9.5],[620,115,7.8],
+    [690,330,3.8],[465,475,1.2],[20,495,0.4],[-415,445,2.0],[-590,290,4.4],
+    [-470,130,5.6],[-585,-45,3.2],[-615,-245,1.0],[-560,-395,0.1]
+  ];
+  const cr=(p0,p1,p2,p3,t)=>{
+    const a=.5,dn=(u,v)=>Math.pow(Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2])||1e-6,a);
+    const t0=0,t1=t0+dn(p0,p1),t2=t1+dn(p1,p2),t3=t2+dn(p2,p3),tt=t1+(t2-t1)*t;
+    const lp=(u,v,w)=>[u[0]+(v[0]-u[0])*w,u[1]+(v[1]-u[1])*w,u[2]+(v[2]-u[2])*w];
+    return lp(lp(lp(p0,p1,(tt-t0)/(t1-t0)),lp(p1,p2,(tt-t1)/(t2-t1)),(tt-t0)/(t2-t0)),lp(lp(p1,p2,(tt-t1)/(t2-t1)),lp(p2,p3,(tt-t2)/(t3-t2)),(tt-t1)/(t3-t1)),(tt-t1)/(t2-t1));
+  };
+  const raw=[],nw=wps.length;
+  for(let i=0;i<nw;i++)for(let k=0;k<18;k++)raw.push(cr(wps[(i-1+nw)%nw],wps[i],wps[(i+1)%nw],wps[(i+2)%nw],k/18));
+  let len=0;const acc=[0];
+  for(let i=1;i<=raw.length;i++){const a=raw[i-1],b=raw[i%raw.length];len+=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);acc.push(len)}
+  const N=Math.round(len/6),loop=[];let j=1;
+  for(let i=0;i<N;i++){
+    const s=i/N*len;while(j<acc.length-1&&acc[j]<s)j++;
+    const u=(s-acc[j-1])/(acc[j]-acc[j-1]||1),a=raw[(j-1)%raw.length],b=raw[j%raw.length];
+    loop.push({x:OX+a[0]+(b[0]-a[0])*u,y:OY+a[2]+(b[2]-a[2])*u,z:OZ+a[1]+(b[1]-a[1])*u});
+  }
+  const NRM=[],CURV=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    const p=loop[(i-1+N)%N],q=loop[(i+1)%N],dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;
+    NRM.push([dx/l,dz/l,-dz/l,dx/l]); // [tx,tz,rx,rz] (rx,rz hacia interior/derecha)
+    const p2=loop[(i-3+N)%N],q2=loop[(i+3)%N],x1=loop[i].x-p2.x,z1=loop[i].z-p2.z,x2=q2.x-loop[i].x,z2=q2.z-loop[i].z;
+    CURV[i]=Math.atan2(x1*z2-z1*x2,x1*x2+z1*z2)/36;
+  }
+  // recta principal (salida) y unión con la vía de acceso desde el mapa principal
+  let sI=0,sD=1e9,jI=0,jD=1e9;
+  for(let i=0;i<N;i++){
+    const d1=Math.hypot(loop[i].x-(OX-12),loop[i].z-(OZ-430));if(d1<sD){sD=d1;sI=i}
+    const d2=Math.hypot(loop[i].x-5416,loop[i].z+43);if(d2<jD){jD=d2;jI=i}
+  }
+  const sp=loop[sI],spN=NRM[sI],spawn=[sp.x,sp.z,Math.atan2(-spN[0],-spN[1])];
+  const jp=loop[jI],access=[];const aN=60;
+  for(let i=0;i<=aN;i++){
+    const t=i/aN,u=t*t*(3-2*t);
+    const ax=4798+(jp.x-4798)*t,az=0+(jp.z-0)*u,ay=10.66+(jp.y-10.66)*u;
+    access.push({x:ax,y:ay,z:az});
+  }
+  // pit lane paralelo a la recta principal en el lado interior (r=+22 m)
+  const pit=[];
+  for(let k=-24;k<=46;k++){
+    const idx=(sI+k+N)%N,p=loop[idx],n=NRM[idx];
+    const tEnd=k<-12?(k+24)/12:k>34?(46-k)/12:1;
+    const off=22*tEnd*tEnd*(3-2*tEnd);
+    pit.push({x:p.x+n[2]*off,y:p.y,z:p.z+n[3]*off,tx:n[0],tz:n[1],rx:n[2],rz:n[3]});
+  }
+  return{hw,baseY,len,N,loop,NRM,CURV,sI,jI,spawn,access,pit,box:[4790,6920,-680,740]};
+})();
+function gpNearestLoop(x,z){
+  const {loop,N}=gpTrackData;
+  let bi=0,bd=1e12;
+  for(let i=0;i<N;i+=4){const dx=x-loop[i].x,dz=z-loop[i].z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}
+  let bestD=1e12,bestY=loop[bi].y,bestI=bi;
+  for(let o=-5;o<=5;o++){
+    const i=(bi+o+N)%N,a=loop[i],b=loop[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z;
+    const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);
+    const d=(x-a.x-dx*t)**2+(z-a.z-dz*t)**2;
+    if(d<bestD){bestD=d;bestY=a.y+(b.y-a.y)*t;bestI=i}
+  }
+  return{d:Math.sqrt(bestD),y:bestY,i:bestI};
+}
+function gpGroundAt(x,z){
+  const {access,pit,hw,baseY,box}=gpTrackData;
+  if(x<box[0]||x>box[1]||z<box[2]||z>box[3])return null;
+  // bulevar de acceso desde [4800,10.66,0] hasta la entrada del circuito
+  if(x<5450&&Math.abs(z)<90){
+    let bd=1e9,by=10.66;
+    for(let i=1;i<access.length;i++){
+      const a=access[i-1],b=access[i],dx=b.x-a.x,dz=b.z-a.z;
+      const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);
+      const d=Math.hypot(x-a.x-dx*t,z-a.z-dz*t);
+      if(d<bd){bd=d;by=a.y+(b.y-a.y)*t}
+    }
+    if(bd<=12){const w=sst(hw+1.2,12,bd);return by*(1-w)+(x>5220?baseY:by)*w}
+  }
+  if(x<5210)return null;
+  // calle de boxes
+  if(x>5780&&x<6340&&z>-445&&z<-375){
+    let bd=1e9,by=12;
+    for(let i=1;i<pit.length;i++){
+      const a=pit[i-1],b=pit[i],dx=b.x-a.x,dz=b.z-a.z;
+      const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);
+      const d=Math.hypot(x-a.x-dx*t,z-a.z-dz*t);
+      if(d<bd){bd=d;by=a.y+(b.y-a.y)*t}
+    }
+    if(bd<=7.2)return by;
+  }
+  const n=gpNearestLoop(x,z);
+  if(n.d<=hw+1.6)return n.y;
+  const w=sst(hw+1.6,hw+18,n.d);
+  return n.y*(1-w)+baseY*w;
+}
 function motogpGroundAt(x,z){
   const G=motoTrackGrid;if(!G)return null;
+  if(G.procedural)return gpGroundAt(x,z);
   const gx=(x-MOTO_TRACK_ORIGIN.x-G.minx)/G.stepx,gz=(z-MOTO_TRACK_ORIGIN.z-G.minz)/G.stepz;
   if(gx<0||gz<0||gx>=G.n-1||gz>=G.n-1)return null;
   const i=gx|0,j=gz|0,fx=gx-i,fz=gz-j,cells=[[i,j,(1-fx)*(1-fz)],[i+1,j,fx*(1-fz)],[i,j+1,(1-fx)*fz],[i+1,j+1,fx*fz]];
@@ -3911,6 +4011,197 @@ function loadModel(name){return modelCache[name]||(modelCache[name]=getBin(name)
     if(e.u!==undefined)g.setAttribute('uv',new T.BufferAttribute(at(Float32Array,e.u,e.nv*2),2));
     g.setIndex(new T.BufferAttribute(at(e.nv<65536?Uint16Array:Uint32Array,e.i,e.ni),1));g.computeBoundingSphere();return[e.k,g,mats[e.m]]});
   return{H,meshes,buffer:buf,base:B}}).catch(e=>{delete modelCache[name];console.warn('modelo no disponible:',e);throw e}))}
+function mountProceduralGPTrack(){
+  if(motoTrackGrid)return;
+  const D=gpTrackData,{loop,NRM,CURV,N,hw,baseY,sI,jI,access,pit}=D;
+  const grp=new T.Group();grp.name='MotoGP Argentina · procedural';
+  // texturas rápidas procedurales
+  const mkTex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=Math.min(4,maxAniso);return tx};
+  const aspTex=mkTex(256,256,(g,w,h)=>{
+    g.fillStyle='#2b2f35';g.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){const x=Math.random()*w,y=Math.random()*h,v=34+Math.random()*28|0;g.fillStyle=`rgb(${v},${v+2},${v+5})`;g.fillRect(x,y,2,2)}
+    // trazada oscura de goma
+    const rg=g.createLinearGradient(0,0,w,0);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(.28,'rgba(12,13,15,.22)');rg.addColorStop(.5,'rgba(12,13,15,.12)');rg.addColorStop(.72,'rgba(12,13,15,.22)');rg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=rg;g.fillRect(0,0,w,h);
+    // líneas blancas de borde
+    g.fillStyle='#eef1f4';g.fillRect(6,0,6,h);g.fillRect(w-12,0,6,h);
+  });
+  const accTex=mkTex(256,256,(g,w,h)=>{
+    g.fillStyle='#34383e';g.fillRect(0,0,w,h);
+    g.fillStyle='#eef1f4';g.fillRect(8,0,6,h);g.fillRect(w-14,0,6,h);
+    g.fillStyle='#f3c84c';for(let y=0;y<h;y+=64)g.fillRect(w/2-3,y+10,6,34);
+  });
+  const curbTex=mkTex(64,128,(g,w,h)=>{
+    g.fillStyle='#d82528';g.fillRect(0,0,w,h/4);
+    g.fillStyle='#f4f6f8';g.fillRect(0,h/4,w,h/4);
+    g.fillStyle='#58b4ea';g.fillRect(0,h/2,w,h/4);
+    g.fillStyle='#f4f6f8';g.fillRect(0,h*3/4,w,h/4);
+  });
+  const grvTex=mkTex(128,128,(g,w,h)=>{
+    g.fillStyle='#a89779';g.fillRect(0,0,w,h);
+    for(let i=0;i<600;i++){const v=138+Math.random()*46|0;g.fillStyle=`rgb(${v},${v-14},${v-36})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+  });
+  const signTex=(txt,sub,bg='#164a78')=>mkTex(512,128,(g,w,h)=>{
+    g.fillStyle=bg;g.fillRect(0,0,w,h);
+    g.fillStyle='#58b4ea';g.fillRect(0,0,w,12);g.fillRect(0,h-12,w,12);
+    g.fillStyle='#ffffff';g.font='900 44px sans-serif';g.textAlign='center';g.fillText(txt,w/2,64);
+    g.fillStyle='#ffd24c';g.font='700 22px sans-serif';g.fillText(sub,w/2,100);
+  });
+  const aspMat=new T.MeshStandardMaterial({map:aspTex,roughness:.84,metalness:.06,side:T.DoubleSide});
+  const accMat=new T.MeshStandardMaterial({map:accTex,roughness:.86,metalness:.05,side:T.DoubleSide});
+  const curbMat=new T.MeshStandardMaterial({map:curbTex,roughness:.72,metalness:.04,side:T.DoubleSide});
+  const grvMat=new T.MeshStandardMaterial({map:grvTex,roughness:.96,metalness:0,side:T.DoubleSide});
+  const meadowMat=new T.MeshStandardMaterial({color:'#3c6830',roughness:.97,metalness:0});
+  const wallMat=new T.MeshStandardMaterial({color:'#cfd4da',roughness:.82,metalness:.05,side:T.DoubleSide});
+  const roofMat=new T.MeshStandardMaterial({color:'#1f3a54',roughness:.6,metalness:.25});
+  const steelMat=new T.MeshStandardMaterial({color:'#434950',roughness:.45,metalness:.65});
+  const blueMat=new T.MeshStandardMaterial({color:'#3c9fd9',roughness:.72,metalness:.08});
+  const whiteMat=new T.MeshStandardMaterial({color:'#f2f5f8',roughness:.7,metalness:.04});
+  const redLightMat=new T.MeshBasicMaterial({color:'#ff2c24'});
+  const lampGlowMat=new T.MeshBasicMaterial({color:'#fff3d6'});
+
+  // pradera amplia que elimina cualquier vacío alrededor del autódromo
+  const lawn=new T.Mesh(new T.PlaneGeometry(1760,1480),meadowMat);
+  lawn.rotation.x=-PI/2;lawn.position.set(MOTO_TRACK_ORIGIN.x+25,baseY-.02,MOTO_TRACK_ORIGIN.z+20);lawn.receiveShadow=true;grp.add(lawn);
+
+  // ayuda para construir cintas batcheadas
+  const buildRibbon=(pts,closed,fn,mat,yBias=0)=>{
+    const v=[],uv=[],ix=[];let dist=0;
+    const cnt=closed?pts.length+1:pts.length;
+    for(let k=0;k<cnt;k++){
+      const i=closed?k%pts.length:k,p=pts[i],n=fn(i);
+      if(k)dist+=Math.hypot(p.x-pts[closed?(k-1)%pts.length:k-1].x,p.z-pts[closed?(k-1)%pts.length:k-1].z);
+      v.push(p.x+n.rx*n.l,p.y+yBias+n.yl,p.z+n.rz*n.l, p.x+n.rx*n.r,p.y+yBias+n.yr,p.z+n.rz*n.r);
+      uv.push(0,dist/n.rep, 1,dist/n.rep);
+      if(k){const q=k*2;ix.push(q-2,q-1,q, q-1,q+1,q)}
+    }
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+    const m=new T.Mesh(g,mat);m.receiveShadow=true;grp.add(m);return m;
+  };
+  // pista principal (14 m de ancho) + grava + taludes
+  buildRibbon(loop,true,i=>({rx:NRM[i][2],rz:NRM[i][3],l:-hw,r:hw,yl:0,yr:0,rep:26}),aspMat,.03);
+  buildRibbon(loop,true,i=>({rx:NRM[i][2],rz:NRM[i][3],l:-hw-18,r:-hw+.2,yl:baseY-loop[i].y-.02,yr:-.015,rep:18}),grvMat,0);
+  buildRibbon(loop,true,i=>({rx:NRM[i][2],rz:NRM[i][3],l:hw-.2,r:hw+14,yl:-.015,yr:baseY-loop[i].y-.02,rep:18}),grvMat,0);
+  // pianos (bordillos rojo/blanco/celeste) en todas las curvas
+  const mkCurbSide=sd=>{
+    let v=[],uv=[],ix=[],dist=0,inRun=false,base=0;
+    const flush=()=>{if(v.length>=12){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,curbMat);m.receiveShadow=true;grp.add(m)}v=[];uv=[];ix=[];base=0};
+    for(let i=0;i<=N;i++){
+      const k=i%N,need=Math.abs(CURV[k])>.0042;
+      if(!need){if(inRun){flush();inRun=false}continue}
+      const p=loop[k],n=NRM[k],o1=sd*(hw-.15),o2=sd*(hw+1.35);
+      if(!inRun){inRun=true;dist=0}else dist+=6;
+      const a=sd<0?o2:o1,b=sd<0?o1:o2;
+      v.push(p.x+n[2]*a,p.y+.045,p.z+n[3]*a, p.x+n[2]*b,p.y+.040,p.z+n[3]*b);
+      uv.push(0,dist/10, 1,dist/10);
+      if(base)ix.push(base-2,base-1,base, base-1,base+1,base);
+      base+=2;
+    }
+    flush();
+  };
+  mkCurbSide(-1);mkCurbSide(1);
+
+  // bulevar de acceso que une la vía del mapa [4800,10.66,0] directo con el autódromo
+  buildRibbon(access,false,i=>{
+    const a=access[Math.max(0,i-1)],b=access[Math.min(access.length-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
+    return{rx:-dz/l,rz:dx/l,l:-6.8,r:6.8,yl:0,yr:0,rep:28};
+  },accMat,.03);
+  buildRibbon(access,false,i=>{
+    const a=access[Math.max(0,i-1)],b=access[Math.min(access.length-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
+    return{rx:-dz/l,rz:dx/l,l:-12,r:12,yl:-.06,yr:-.06,rep:20};
+  },grvMat,0);
+  // calle de boxes paralela a la recta principal
+  buildRibbon(pit,false,i=>({rx:pit[i].rx,rz:pit[i].rz,l:-4.8,r:4.8,yl:0,yr:0,rep:24}),aspMat,.028);
+
+  // línea de meta a cuadros y cajones de parrilla P1–P12
+  const sp=loop[sI],sn=NRM[sI],yawS=Math.atan2(sn[0],sn[1]);
+  const chkTex=mkTex(256,64,(g,w,h)=>{for(let y=0;y<4;y++)for(let x=0;x<16;x++){g.fillStyle=(x+y)%2?'#181a1f':'#f4f6f8';g.fillRect(x*16,y*16,16,16)}});
+  const startLine=new T.Mesh(new T.PlaneGeometry(hw*2-.6,2.8),new T.MeshBasicMaterial({map:chkTex}));
+  startLine.rotation.set(-PI/2,0,yawS);startLine.position.set(sp.x+sn[0]*18,sp.y+.038,sp.z+sn[1]*18);grp.add(startLine);
+  for(let r=0;r<12;r++){
+    const back=8+r*8.5,lat=(r%3-1)*3.4,gx=sp.x-sn[0]*back+sn[2]*lat,gz=sp.z-sn[1]*back+sn[3]*lat;
+    const bx=new T.Mesh(new T.PlaneGeometry(2.1,2.6),whiteMat);bx.rotation.set(-PI/2,0,yawS);bx.position.set(gx,sp.y+.036,gz);grp.add(bx);
+    const inBx=new T.Mesh(new T.PlaneGeometry(1.75,2.2),aspMat);inBx.rotation.set(-PI/2,0,yawS);inBx.position.set(gx-sn[0]*.2,sp.y+.038,gz-sn[1]*.2);grp.add(inBx);
+  }
+  // arco de salida / meta con semáforo de 5 luces rojas
+  const addArch=(px,py,pz,tx,tz,wHalf,hTop,title,sub,withLights)=>{
+    const ag=new T.Group();ag.position.set(px,py,pz);ag.rotation.y=Math.atan2(tx,tz);
+    for(const sg of[-1,1]){const col=new T.Mesh(new T.BoxGeometry(.85,hTop,.85),steelMat);col.position.set(sg*wHalf,hTop/2,0);ag.add(col)}
+    const beam=new T.Mesh(new T.BoxGeometry(wHalf*2+1.2,2.2,1.1),new T.MeshStandardMaterial({map:signTex(title,sub),roughness:.45,metalness:.2}));
+    beam.position.set(0,hTop-.4,0);ag.add(beam);
+    if(withLights)for(let i=0;i<5;i++){const l=new T.Mesh(new T.CircleGeometry(.34,12),redLightMat);l.position.set((i-2)*1.55,hTop-1.9,-.58);l.rotation.y=PI;ag.add(l)}
+    grp.add(ag);
+  };
+  addArch(sp.x+sn[0]*18,sp.y,sp.z+sn[1]*18,sn[0],sn[1],hw+3.2,8.4,'MOTOGP ARGENTINA','RECTA PRINCIPAL · 4,87 KM',true);
+  // arco de entrada al paddock (centrado y abierto sobre el bulevar de acceso)
+  {const ai=Math.round(access.length*.84),ap=access[ai],an=access[Math.min(access.length-1,ai+1)],ab=access[Math.max(0,ai-1)];addArch(ap.x,ap.y,ap.z,an.x-ab.x,an.z-ab.z,9.6,8.2,'CIRCUITO MOTOGP','ACCESO PADDOCK Y PISTA',false)}
+
+  // muro de boxes, edificio de boxes (10 garajes), torre de control y gradas
+  const mkBox=(m,x,y,z,w,h,d,ry=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.receiveShadow=true;grp.add(o);return o};
+  const px0=sp.x+sn[0]*45,pz0=sp.z+sn[1]*45,py0=sp.y;
+  mkBox(wallMat,px0+sn[2]*13.5,py0+.65,pz0+sn[3]*13.5,1.0,1.3,230,yawS);
+  addCol(px0+sn[2]*13.5-sn[0]*115,pz0+sn[3]*13.5-sn[1]*115,px0+sn[2]*13.5+sn[0]*115,pz0+sn[3]*13.5+sn[1]*115,.55,py0,py0+1.5,'rail');
+  // edificio de boxes
+  mkBox(whiteMat,px0+sn[2]*35,py0+3.8,pz0+sn[3]*35,14,7.6,180,yawS);
+  mkBox(roofMat,px0+sn[2]*35,py0+7.8,pz0+sn[3]*35,15.5,.8,184,yawS);
+  mkBox(blueMat,px0+sn[2]*28,py0+6.6,pz0+sn[3]*28,.4,1.2,178,yawS);
+  addCol(px0+sn[2]*35-sn[0]*90,pz0+sn[3]*35-sn[1]*90,px0+sn[2]*35+sn[0]*90,pz0+sn[3]*35+sn[1]*90,7.2,py0,py0+8,'rock');
+  // torre de control
+  mkBox(whiteMat,sp.x+sn[2]*38+sn[0]*15,py0+10,sp.z+sn[3]*38+sn[1]*15,10,20,10,yawS);
+  mkBox(roofMat,sp.x+sn[2]*38+sn[0]*15,py0+20.6,sp.z+sn[3]*38+sn[1]*15,12,1.2,12,yawS);
+  // grada principal frente a boxes (lado exterior)
+  for(let t=0;t<6;t++){
+    const dist=-24-t*2.8;
+    mkBox(t%2?blueMat:whiteMat,px0+sn[2]*dist,py0+.9+t*1.15,pz0+sn[3]*dist,2.6,1.2+t*1.1,165,yawS);
+  }
+  mkBox(roofMat,px0-sn[2]*33,py0+9.8,pz0-sn[3]*33,19,.5,172,yawS);
+
+  // carteles de frenada (200/150/100/50 m) antes de la curva 1
+  [200,150,100,50].forEach(d=>{
+    const mIdx=(sI+Math.round((270-d)/6)+N)%N,p=loop[mIdx],n=NRM[mIdx];
+    const bMat=new T.MeshBasicMaterial({map:mkTex(128,128,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.fillStyle='#14171a';g.font='900 58px sans-serif';g.textAlign='center';g.fillText(String(d),w/2,84);g.strokeStyle='#d82528';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10)})});
+    const bm=new T.Mesh(new T.BoxGeometry(.25,1.7,2.0),bMat);bm.position.set(p.x-n[2]*(hw+3.2),p.y+1.1,p.z-n[3]*(hw+3.2));bm.rotation.y=Math.atan2(n[0],n[1]);grp.add(bm);
+  });
+
+  // muro exterior continuo con hueco amplio en la entrada del bulevar de acceso + focos
+  const wallPts=[],postGeo=new T.CylinderGeometry(.16,.24,11,6),lampGeo=new T.BoxGeometry(1.5,.28,.55);
+  const posts=[];let prevW=null;
+  for(let i=0;i<N;i+=2){
+    const p=loop[i],n=NRM[i],wx=p.x-n[2]*(hw+18),wz=p.z-n[3]*(hw+18);
+    // abrir hueco limpio donde llega el bulevar de acceso
+    if(Math.abs(i-jI)<9||Math.abs(i-jI)>N-9){prevW=null;continue}
+    const cur={x:wx,y:baseY,z:wz};
+    if(prevW){
+      wallPts.push(prevW.x,prevW.y,prevW.z, cur.x,cur.y,cur.z, prevW.x,prevW.y+1.25,prevW.z, cur.x,cur.y+1.25,cur.z);
+      addCol(prevW.x,prevW.z,cur.x,cur.z,.55,baseY-.5,baseY+1.6,'rail');
+    }
+    prevW=cur;
+    if(i%28===0)posts.push([wx-n[2]*2.2,baseY,wz-n[3]*2.2,Math.atan2(n[2],n[3])]);
+  }
+  if(wallPts.length){
+    const wPos=[],wIx=[];let bi=0;
+    for(let k=0;k<wallPts.length;k+=12){
+      const a0=wallPts[k],a1=wallPts[k+1],a2=wallPts[k+2],b0=wallPts[k+3],b1=wallPts[k+4],b2=wallPts[k+5];
+      const c0=wallPts[k+6],c1=wallPts[k+7],c2=wallPts[k+8],d0=wallPts[k+9],d1=wallPts[k+10],d2=wallPts[k+11];
+      wPos.push(a0,a1,a2,b0,b1,b2,c0,c1,c2,d0,d1,d2);
+      wIx.push(bi,bi+1,bi+2, bi+1,bi+3,bi+2, bi+2,bi+1,bi, bi+2,bi+3,bi+1);bi+=4;
+    }
+    const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wPos,3));wg.setIndex(wIx);wg.computeVertexNormals();
+    grp.add(new T.Mesh(wg,wallMat));
+  }
+  if(posts.length){
+    const pIM=new T.InstancedMesh(postGeo,steelMat,posts.length),lIM=new T.InstancedMesh(lampGeo,lampGlowMat,posts.length),dum=new T.Object3D();
+    posts.forEach(([px,py,pz,ry],i)=>{
+      dum.position.set(px,py+5.5,pz);dum.rotation.set(0,ry,0);dum.updateMatrix();pIM.setMatrixAt(i,dum.matrix);
+      dum.position.set(px+Math.sin(ry)*.9,py+10.9,pz+Math.cos(ry)*.9);dum.updateMatrix();lIM.setMatrixAt(i,dum.matrix);
+    });
+    grp.add(pIM,lIM);
+  }
+  S.add(grp);
+  motoTrackGrid={procedural:true};
+  window._dwlMotoGPArgentina={group:grp,origin:MOTO_TRACK_ORIGIN,groundReady:true,procedural:true,spawn:D.spawn};
+  console.info('MotoGP Argentina procedural cargado · '+Math.round(D.len)+' m · conectado a Acceso Circuito Argentina');
+}
 function mountMotoGPTrack(){
   loadModel('motogp_argentina_track').then(({H,meshes,buffer,base})=>{
     const rootTrack=new T.Group();rootTrack.name='MotoGP Argentina · escala 1:1';
@@ -3924,11 +4215,11 @@ function mountMotoGPTrack(){
     }
     window._dwlMotoGPArgentina={group:rootTrack,origin:MOTO_TRACK_ORIGIN,groundReady:!!motoTrackGrid};
     console.info('MotoGP Argentina cargado · 23 mallas · escala 1:1');
-  }).catch(e=>console.warn('MotoGP Argentina no disponible:',e));
+  }).catch(()=>{mountProceduralGPTrack()});
 }
 fetch('/assets/aistudio/motogp_argentina_track.bin',{method:'HEAD',cache:'no-store'})
-  .then(r=>{if(r.ok)mountMotoGPTrack();else console.info('MotoGP Argentina pendiente de publicar en assets/aistudio')})
-  .catch(()=>{});
+  .then(r=>{const ct=(r.headers.get('content-type')||'').toLowerCase();if(r.ok&&!ct.includes('text/html'))mountMotoGPTrack();else mountProceduralGPTrack()})
+  .catch(()=>{mountProceduralGPTrack()});
 // medidas de cada moto (las calcula el conversor a partir del modelo)
 const MODEL_DIM={
   husq_fs:{wf:[.2858,-.7486],wr:[.3206,.71],rf:.2858,rr:.3206,piv:[.95,-.392],ang:.456,grip:[.362,1.168,-.225],arm:[.40,.13]},
@@ -6273,7 +6564,9 @@ const GPU=(()=>{let n='';try{const g=R.getContext(),e=g.getExtension('WEBGL_debu
   const q=(n.match(/ANGLE \([^,]*,\s*(.*?)(?:\s*\(0x|\s+Direct3D|\s+OpenGL|,|\)$)/)||[0,n])[1].trim(),igp=/Intel(?!.*Arc)|UHD|Iris|Vega \d\b|Radeon\(TM\) Graphics|SwiftShader|Basic Render/i.test(n),low=igp||/(GT |GTX? ?)?\b(9[1-4]0|8[1-4]0|7[1-4]0|6[1-4]0)(M|MX|A)\b|GT ?\d{3,4}\b|MX ?[1-3]\d0|Radeon.*(R[5-7] M|5[2-4]0)/i.test(n);return{n:q.replace(/\((R|TM)\)/g,''),igp,low}})();
 let lvl=IS_MOBILE?2:GPU.low?2:0,lvlMin=0,resK=1;
 const DLSS_SCALE=[1,.67,.59,.77],DLSS_SCALE_MOB=[1,.84,.74,.92],DLSS_SHARP=[0,.58,.68,.46];
+window._targetsReady=true;
 function sizeTargets(){
+  if(!window._targetsReady)return;
   const dm=clamp(cfg.dlss|0,0,3),ds=(IS_MOBILE?DLSS_SCALE_MOB:DLSS_SCALE)[dm];
   resK=IS_MOBILE?(dm>0?Math.max(.72,Math.min(STEPS[lvl][0],ds)):Math.max(.82,STEPS[lvl][0])):(dm>0?Math.min(STEPS[lvl][0],ds):STEPS[lvl][0]);
   const v2=R.getDrawingBufferSize(new T.Vector2()),w=Math.max(4,v2.x*resK|0),hh=Math.max(4,v2.y*resK|0),half=(t,k)=>t.setSize(Math.max(4,w/k|0),Math.max(4,hh/k|0));
@@ -6677,7 +6970,7 @@ const PLACES=(()=>{
   return[['Inicio',HOME],['Ciudad',[a.x,a.z+3,Math.atan2(a.x-b.x,a.z-b.z)]],['Gasolinera norte',[14,g1.z,-PI/2]],['Gasolinera sur',[g2.x,1062,PI]],['Café del mirador',[m.x+3,m.z,PI/2]],['Autódromo',(()=>{const p=PIS.P(PIS.S-9),q=PIS.P(PIS.S-8);return[p.x,p.z,Math.atan2(p.x-q.x,p.z-q.z)]})()],['MotoGP Argentina',[MOTO_TRACK_ORIGIN.x+700,MOTO_TRACK_ORIGIN.z-1150,-Math.PI/2]],['Recta de arrancones',(()=>{const p=slabW(PARR,7.5,0);return[p[0],p[1],Math.atan2(PARR.tx,PARR.tz)]})()],['Área de la cima',[REST[0].x-REST[0].nx*10,REST[0].z-REST[0].nz*10,Math.atan2(REST[0].nx,REST[0].nz)]],
     ['Subnivel −1',[CITY.x-150,CITY.z+86.6,-PI/2]],['Subnivel −1 Norte',[CITY.x,CITY.z-162,PI]],['Autovía',at(lines[11],.5)],['Paso de las horquillas',at(lines[17],.03)],['Cima de las horquillas',at(lines[17],.60)],['Sierra del Dragón',at(lines[18],.05)],['Comarcal vieja',at(lines[19],.1)],['Vía de hormigón',at(lines[20],.1)],['Carretera roja',at(lines[21],.1)],['Paso del Barranco',at(lines[CLIFF],.04)],['Mirador del Monte Gigante',at(lines[CLIFF],.50)],...(CAF_BAR?[['Café del Barranco',[CAF_BAR.x-CAF_BAR.nx*8,CAF_BAR.z-CAF_BAR.nz*8,Math.atan2(CAF_BAR.nx,CAF_BAR.nz)]]]:[]),...(extraTuns[0]?[['Túnel de la Costa',at(extraTuns[0].pts,.02)]]:[]),...(extraTuns[1]?[['Túnel del Pinar',at(extraTuns[1].pts,.02)]]:[]),...TRAILS.filter(t=>!t.acc).map(t=>[t.n[0]+t.n.slice(1).toLowerCase(),at(t.P,16/t.P.length)])];
 })();
-function travel(p){let dest=[...p];if(dest[0]>ER_HALF-60&&!motoTrackGrid){const a=lines[25],i=Math.min(10,a.length-2);dest=[a[i].x,a[i].z,Math.atan2(a[i].x-a[i+1].x,a[i].z-a[i+1].z)];}safe=firm(dest);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say(dest[0]!==p[0]?'ACCESO CIRCUITO ARGENTINA':'');pause(false);saveProgress()}
+function travel(p){let dest=[...p],msg='';if(dest[0]>ER_HALF-60){if(!motoTrackGrid)mountProceduralGPTrack();if(motoTrackGrid&&motoTrackGrid.procedural){dest=[...gpTrackData.spawn];msg='MOTOGP ARGENTINA · 4,87 KM'}else if(!motoTrackGrid){const a=lines[25],i=Math.min(10,a.length-2);dest=[a[i].x,a[i].z,Math.atan2(a[i].x-a[i+1].x,a[i].z-a[i+1].z)];msg='ACCESO CIRCUITO ARGENTINA'}}safe=firm(dest);place(safe);C.position.set(x,root.position.y+4,z);for(let i=0;i<8;i++)updateTrails(x,z);updateWorldChunks(C,x,z,h,0,0,true);say(msg);pause(false);saveProgress()}
 $('touch').querySelectorAll('[data-k]').forEach(b=>{
   const set=on=>{b.classList.toggle('down',on);press(b.dataset.k,on?1:0)};
   b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(true)};
