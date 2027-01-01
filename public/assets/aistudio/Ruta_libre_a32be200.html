@@ -6137,15 +6137,17 @@ const turnIn=clamp((K.a?1:0)-(K.d?1:0)+(I.turn||0),-1,1),whipOn=!!spec.whip&&air
 // el impulso nace en el labio del salto (más con velocidad); en el aire el cuerpo solo puede tumbar la moto despacio y la cola va detrás, con inercia
 if(whipOn||whY||whL){const D=Math.min(d,.03),G0=!whipOn;if(whipOn&&!whA&&turnIn){const q=turnIn*clamp(v/16,.2,1);whLV+=q*.9;whV+=q*.45}
   const wl=G0?13:turnIn?4.4:4.9,wy=G0?13:turnIn?4.2:5.6;whLV+=((G0?0:turnIn*.72)-whL)*wl*wl*D-whLV*2*wl*D;whL+=whLV*D;whV+=((G0?0:whL*1.35)-whY)*wy*wy*D-whV*1.8*wy*D;whY+=whV*D;if(G0&&Math.abs(whY)+Math.abs(whL)<.006)whY=whV=whL=whLV=0}whA=whipOn;
-// manejo ágil, ligero y realista: entra con rapidez y soltura, y se endereza suave sin dar latigazos
-const sr=turn?(turn*inp>=0?2.95:3.60):1.85;
+// en barro profundo el neumático delantero se clava: el manillar tarda más en cambiar de dirección
+const mudTurn=onTr&&!airborne?clamp((mud-.16)/.74,0,1):0;
+// manejo ágil en firme; la resistencia del barro frena la entrada del giro sin bloquear la dirección
+const sr=(turn?(turn*inp>=0?2.95:3.60):1.85)*(1-.62*mudTurn);
 inp+=clamp(turn-inp,-sr*d,sr*d);
 const max=Math.min((spec.lean||(spec.fair?.91:.86))*(1+.06*thr),Math.atan(mu*.99))*clamp(v/6.8,0,1),ag=spec.ag||1,W=6.4*ag*Math.sqrt(185/LFS.kg())*(1+.10*thr),rate=2.55*ag*(185/LFS.kg())/(1+v*.0055);
 const dampK=turn?1.92:2.18;
 lv+=(W*W*(Math.sign(inp)*Math.abs(inp)**1.05*max-lean)-dampK*W*lv)*d;lv=clamp(lv,-rate,rate);lean+=lv*d;
 // cuanto más gas, más se tumba la moto (el ancho del neumático obliga a inclinar más que el ángulo de giro); nunca hasta rozar el escape
 leanG+=(thr*.20*clamp((v-3)/9,0,1)-leanG)*Math.min(1,d*4);leanV=Math.sign(lean)*Math.max(Math.abs(lean),Math.min(Math.abs(lean)*(1+leanG),bike.userData.maxLean||1));
-const slow=clamp((v-1.8)/4.5,0,1),dmax=.62/(1+v*v/75),yaw=(slow*G*Math.tan(lean)/Math.max(v,2.6)+(1-slow)*v*Math.tan(inp*dmax)/L)*(airborne?.12:wh>.1?.35:1);h+=(yaw*(1+clamp(sus[0],-.085,.09)*1.3)+beta*.25)*d;
+const slow=clamp((v-1.8)/4.5,0,1),dmax=.62/(1+v*v/75)*(1-.28*mudTurn),yaw=(slow*G*Math.tan(lean)/Math.max(v,2.6)+(1-slow)*v*Math.tan(inp*dmax)/L)*(1-.18*mudTurn)*(airborne?.12:wh>.1?.35:1);h+=(yaw*(1+clamp(sus[0],-.085,.09)*1.3)+beta*.25)*d;
 // Inestabilidad / tank-slapper real tras aterrizar un caballito o rodar rápido en tierra!
 const isDirtNow=n0.d>=6.8;const slapV=onTr?(spec.adv?34:27):20;
 if(isDirtNow&&v>slapV&&!airborne){
@@ -8044,7 +8046,7 @@ function loop(t){
     if(run&&rpm>spec.red*.97&&thr>.5&&!au.mv&&!au.e4)au.g.gain.setValueAtTime(Math.sin(now*(spec.s1000?115:92))>0?.095:.010,now); // corte rápido del limitador
   }
   if(!Number.isFinite(C.position.x)||!Number.isFinite(C.position.y)||!Number.isFinite(C.position.z)){place(safe);now.p.copy(root.position);now.q.copy(root.quaternion);camRig.init=false;updateCam(t,0.016);}
-  mpTick(nowSec,d);LFS.draw();
+  mpTick(nowSec,d);peerTracks(d);LFS.draw();
   try{render(nowSec)}catch(e){console.error('render err:',e);R.setRenderTarget(null);}
   // la posición exacta de la física se repone después de dibujar: antes la moto salía por delante de la cámara
   if(!paused){root.position.copy(now.p);root.quaternion.copy(now.q)}if(!IS_MOBILE||frame%2===0)gauge();if(frame%(IS_MOBILE?6:2)===0)drawMap();if(frame%(IS_MOBILE?12:6)===0)drawBig();requestAnimationFrame(loop)
