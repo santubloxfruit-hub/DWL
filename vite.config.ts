@@ -140,6 +140,21 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const bikeGlbFiles = [
+            'suzuki_hayabusa_gsx-1300r-k8.glb',
+            '2017_suzuki_gsx-r_600.glb',
+            '2026_yamaha_yz450f.glb',
+            'honda_twister_300.glb',
+          ];
+          const srcModels = path.resolve(__dirname, 'modelos');
+          const distModels = path.resolve(distDir, 'modelos');
+          if (fs.existsSync(distDir) && fs.existsSync(srcModels)) {
+            fs.mkdirSync(distModels, {recursive: true});
+            for (const file of bikeGlbFiles) {
+              const source = path.resolve(srcModels, file);
+              if (fs.existsSync(source)) fs.copyFileSync(source, path.resolve(distModels, file));
+            }
+          }
         },
       },
     ],
