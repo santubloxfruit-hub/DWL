@@ -115,6 +115,7 @@ body.fp #g,body.fp #map{visibility:hidden}
 .tc.sm{--s:clamp(44px,12vmin,58px);font-size:10px}.tc.down{background:rgba(200,28,26,.72);border-color:#ff8078}
 #tL{--l:calc(env(safe-area-inset-left,0px) + 16px);--b:18px;font-size:26px}#tR{--l:calc(env(safe-area-inset-left,0px) + 32px + clamp(62px,19vmin,92px));--b:18px;font-size:26px}
 #tGas{--r:calc(env(safe-area-inset-right,0px) + 16px);--b:30px}#tBrk{--r:calc(env(safe-area-inset-right,0px) + 32px + clamp(62px,19vmin,92px));--b:14px}
+#tRear{--r:calc(env(safe-area-inset-right,0px) + 32px + 2*clamp(62px,19vmin,92px) + clamp(44px,12vmin,58px) + 10px);--b:calc(14px + clamp(62px,19vmin,92px) + 8px);font-size:9px}
 #tHorn{--r:calc(env(safe-area-inset-right,0px) + 48px + 2*clamp(44px,12vmin,58px));--b:calc(56px + clamp(62px,19vmin,92px) + clamp(44px,12vmin,58px))}#tWave{--r:calc(env(safe-area-inset-right,0px) + 34px + clamp(44px,12vmin,58px));--b:calc(56px + clamp(62px,19vmin,92px) + clamp(44px,12vmin,58px))}#tKick{font-size:9px;--r:calc(env(safe-area-inset-right,0px) + 20px);--b:calc(56px + clamp(62px,19vmin,92px) + clamp(44px,12vmin,58px))}#tWh{--r:calc(env(safe-area-inset-right,0px) + 20px);--b:calc(44px + clamp(62px,19vmin,92px))}#tCam{--r:calc(env(safe-area-inset-right,0px) + 34px + clamp(44px,12vmin,58px));--b:calc(44px + clamp(62px,19vmin,92px))}#tSafe{--r:calc(env(safe-area-inset-right,0px) + 48px + 2*clamp(44px,12vmin,58px));--b:calc(44px + clamp(62px,19vmin,92px))}
 #tPause{right:calc(env(safe-area-inset-right,0px) + 16px);top:calc(env(safe-area-inset-top,0px) + 46px);bottom:auto}
 .touch canvas{touch-action:none}
@@ -262,8 +263,10 @@ body.fp #g,body.fp #map{visibility:hidden}
 #fuelHudFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ffd166);transition:width .18s linear,background .2s ease}
 #fuelHud.low #fuelHudFill{background:linear-gradient(90deg,#dc2626,#ff6b62)}
 #fuelHudPct{min-width:36px;text-align:right}
-.touch #fuelHud{right:auto;left:50%;bottom:auto;top:calc(var(--st) + 96px);transform:translateX(-50%);padding:4px 9px}
-.touch #fuelHudTrack{width:70px;height:7px}
+.touch #fuelHud{right:auto;left:50%;bottom:auto;top:calc(var(--st) + 96px);transform:translateX(-50%);padding:3px 6px;gap:4px;font-size:11px;border-radius:8px}
+.touch #fuelHud svg{width:12px;height:12px}
+.touch #fuelHudTrack{width:46px;height:5px}
+.touch #fuelHudPct{min-width:27px}
 .act-btn.fuel-btn{background:rgba(255,154,46,.24)!important;border-color:rgba(255,154,46,.72)!important;color:#ffd59e!important}
 #fuelOverlay{z-index:65}
 .fuel-card{width:min(620px,95vw);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
@@ -392,6 +395,7 @@ body.fp #g,body.fp #map{visibility:hidden}
   <button id="tR" class="tc" type="button" data-k="d" aria-label="Derecha">▶</button>
   <button id="tGas" class="tc" type="button" data-k="w">GAS</button>
   <button id="tBrk" class="tc" type="button" data-k="s">FRENO</button>
+  <button id="tRear" class="tc sm" type="button" data-k="x" aria-label="Freno trasero">TRAS.</button>
   <button id="tWh" class="tc sm" type="button" data-k=" " aria-label="Caballito">CAB.</button>
   <button id="tHorn" class="tc sm" type="button" data-k="h" aria-label="Bocina">BOC.</button>
   <button id="tWave" class="tc sm" type="button" data-k="g" aria-label="Saludar">HOLA</button>
