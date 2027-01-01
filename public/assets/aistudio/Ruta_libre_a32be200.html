@@ -4240,7 +4240,8 @@ function loadGLTFBike(name){
  if(gltfBikeCache.has(name))return gltfBikeCache.get(name);
  const promise=new Promise((resolve,reject)=>{
   if(!T.GLTFLoader){reject(new Error('GLTFLoader r128 no disponible'));return}
-  new T.GLTFLoader().load('/modelos/'+name+'.glb',resolve,undefined,reject)
+  const url=new URL('../../modelos/'+encodeURIComponent(name)+'.glb',document.baseURI).href;
+  new T.GLTFLoader().load(url,resolve,undefined,reject)
  });
  gltfBikeCache.set(name,promise);promise.catch(()=>gltfBikeCache.delete(name));return promise;
 }
@@ -4631,7 +4632,7 @@ function pose(tuck,hang){
     head.rotation.set(clamp(.02+ln0*.08+Math.max(0,tuckEff)*.12+ke*.06-brk*.08,-.16,.26),hang*.34,-hang*.36);
   }
   placeNeck();
-  const steerAng=bike.userData.steer.rotation.y;
+  const steerAng=bike.userData.steer?.rotation?.y||0;
   for(let [s,leg,u,l,a,j,e,l1,l2] of limbs){
     const isIn=s*hang<0;
     const kneeOpen=isIn?clamp((ah-.12)/.58,0,1):0;
@@ -6263,8 +6264,8 @@ const rearWheelFix=.71*Math.sin(wh)+.314*(1-Math.cos(wh));
 body.position.set(0,rearWheelFix,.71*(1-Math.cos(wh)));
 // gira alrededor de la pipa de dirección: el morro casi no se mueve y lo que sale es la cola
 if(whY){const ZP=-.42,YP=.78,c=Math.cos(whY),s=Math.sin(whY);body.position.x+=YP*Math.sin(whR)-ZP*s;body.position.z+=ZP*c-ZP;body.position.y+=YP*(1-Math.cos(whR))}
-const U=bike.userData,gb=U._glbBase;if(gb){if(U.wf)U.wf.rotation.x=gb.wf.x-v*d/(U.rf||.32);if(U.wr)U.wr.rotation.x=gb.wr.x-v*d/(U.rr||.32);if(U.steer)U.steer.rotation.y=gb.steer.y+clamp(inp*.18,-.34,.34)}else{U.wf.rotation.x-=v*d/(U.rf||.32);U.wr.rotation.x-=v*d/(U.rr||.32)}
-if(U.low){const fTrav=spec.mia?clamp(sus[0],-.05,.05):clamp(sus[0],-.085,.095);if(gb&&gb.low){U.low.position.set(gb.low.x,gb.low.y+fTrav,gb.low.z+fTrav*(U.tan||.425));if(U.swing&&gb.swing)U.swing.rotation.x=gb.swing.x-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32))}else{U.low.position.set(0,fTrav,fTrav*(U.tan||.425));U.swing.rotation.x=-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32))}if(U.shock)U.shock.scale.y=1-clamp(sus[1],-.07,.09)*2.8}
+const U=bike.userData,gb=U._glbBase;if(gb){if(U.wf)U.wf.rotation.x=gb.wf.x-v*d/(U.rf||.32);if(U.wr)U.wr.rotation.x=gb.wr.x-v*d/(U.rr||.32);if(U.steer)U.steer.rotation.y=gb.steer.y+clamp(inp*.18,-.34,.34)}else{if(U.wf)U.wf.rotation.x-=v*d/(U.rf||.32);if(U.wr)U.wr.rotation.x-=v*d/(U.rr||.32)}
+if(U.low){const fTrav=spec.mia?clamp(sus[0],-.05,.05):clamp(sus[0],-.085,.095);if(gb&&gb.low){U.low.position.set(gb.low.x,gb.low.y+fTrav,gb.low.z+fTrav*(U.tan||.425));if(U.swing&&gb.swing)U.swing.rotation.x=gb.swing.x-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32))}else{U.low.position.set(0,fTrav,fTrav*(U.tan||.425));if(U.swing)U.swing.rotation.x=-Math.asin(clamp(sus[1]/(U.arm||.52),-.32,.32))}if(U.shock)U.shock.scale.y=1-clamp(sus[1],-.07,.09)*2.8}
 // Bloqueo exacto al piso de AMBAS llantas (trasera en caballito y delantera al frenar fuerte!)
 if(!airborne)seatWheels(U,body,leanV+whR,LV,mudSink,dig,d);
 
@@ -8343,7 +8344,7 @@ function mpTick(nowSec,dt){
       }
     }
     const U=pr.bike?.userData;
-    if(U){const gb=U._glbBase;if(gb){if(U.wf)U.wf.rotation.x=gb.wf.x-c.v*dt/(U.rf||.32);if(U.wr)U.wr.rotation.x=gb.wr.x-c.v*dt/(U.rr||.32);if(U.steer)U.steer.rotation.y=gb.steer.y+c.steer;if(U.low&&gb.low){const f=clamp(c.sus0,-.085,.095);U.low.position.set(gb.low.x,gb.low.y+f,gb.low.z+f*(U.tan||.425));if(U.swing&&gb.swing)U.swing.rotation.x=gb.swing.x-Math.asin(clamp(c.sus1/(U.arm||.52),-.32,.32))}}else{if(U.wf)U.wf.rotation.x-=c.v*dt/(U.rf||.32);if(U.wr)U.wr.rotation.x-=c.v*dt/(U.rr||.32);if(U.steer)U.steer.rotation.y=c.steer;if(U.low){const f=clamp(c.sus0,-.085,.095);U.low.position.set(0,f,f*(U.tan||.425));U.swing.rotation.x=-Math.asin(clamp(c.sus1/(U.arm||.52),-.32,.32))}}if(see&&!t.fall&&c.off<.3)seatWheels(U,pr.body,c.lean,lv,pr.off<-.02?-pr.off:0,0,dt)}
+    if(U){const gb=U._glbBase;if(gb){if(U.wf)U.wf.rotation.x=gb.wf.x-c.v*dt/(U.rf||.32);if(U.wr)U.wr.rotation.x=gb.wr.x-c.v*dt/(U.rr||.32);if(U.steer)U.steer.rotation.y=gb.steer.y+c.steer;if(U.low&&gb.low){const f=clamp(c.sus0,-.085,.095);U.low.position.set(gb.low.x,gb.low.y+f,gb.low.z+f*(U.tan||.425));if(U.swing&&gb.swing)U.swing.rotation.x=gb.swing.x-Math.asin(clamp(c.sus1/(U.arm||.52),-.32,.32))}}else{if(U.wf)U.wf.rotation.x-=c.v*dt/(U.rf||.32);if(U.wr)U.wr.rotation.x-=c.v*dt/(U.rr||.32);if(U.steer)U.steer.rotation.y=c.steer;if(U.low){const f=clamp(c.sus0,-.085,.095);U.low.position.set(0,f,f*(U.tan||.425));if(U.swing)U.swing.rotation.x=-Math.asin(clamp(c.sus1/(U.arm||.52),-.32,.32))}}if(see&&!t.fall&&c.off<.3)seatWheels(U,pr.body,c.lean,lv,pr.off<-.02?-pr.off:0,0,dt)}
   }
   peerFire(dt,nowSec);peerTracks(dt);hornTick(dt);peerAudio(dt);
 }
