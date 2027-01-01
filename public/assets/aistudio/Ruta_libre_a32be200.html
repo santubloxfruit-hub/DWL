@@ -4671,9 +4671,12 @@ function pose(tuck,hang){
     const elbOut=_gp?clamp(.64-Math.max(0,tuckEff)*.16+brk*.10,.48,.82):(isIn?1.15:clamp(.88-Math.max(0,tuckEff)*.34+brk*.16,.46,1.15));
     const pole=leg
       ?(isIn?V(s*(.28+kneeOpen*1.75),.18-kneeOpen*.46,-.62+kneeOpen*.24):V(s*.08,.34,-1))
-      :V(s*elbOut,_gp?(-.62-Math.max(0,tuckEff)*.14):(isIn?-.65:(-.32-Math.max(0,tuckEff)*.28)),_gp?.12:.18);if(wv)pole.lerp(V(-.25,-1,.35),wv);if(kk)pole.lerp(V(s*.2,.8,-.6),kk);
-    // la mano agarra el puño y la muñeca queda detrás, en línea con el antebrazo: el guante entra en la manga
-    const G=leg?null:_hG.copy(q);if(G)for(let i=0;i<2;i++){_hZ.copy(ik(p,q,l1,l2,pole)).sub(G).normalize();q.copy(G).addScaledVector(_hZ,.086)}
+      :V(s*elbOut,_gp?(-.62-Math.max(0,tuckEff)*.14):(isIn?-.65:(-.32-Math.max(0,tuckEff)*.28)),_gp?.12:.18);
+    // El brazo derecho acompaña el giro del acelerador desde el codo, no solo desde la muñeca.
+    if(!leg&&s>0&&thA>.001){pole.x+=.10*thA;pole.y-=.035*thA;pole.z+=.095*thA}
+    if(wv)pole.lerp(V(-.25,-1,.35),wv);if(kk)pole.lerp(V(s*.2,.8,-.6),kk);
+    // La muñeca queda unida al antebrazo: el puño del guante se superpone ligeramente a la manga.
+    const G=leg?null:_hG.copy(q);if(G)for(let i=0;i<2;i++){_hZ.copy(ik(p,q,l1,l2,pole)).sub(G).normalize();q.copy(G).addScaledVector(_hZ,.025)}
     const m=ik(p,q,l1,l2,pole);
     J[limbs.findIndex(x=>x[2]===u)]=[p,m,q];
     set(u,p,m);set(l,m,q);a.position.copy(p);j.position.copy(m);e.position.copy(G||q);
