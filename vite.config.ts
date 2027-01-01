@@ -64,9 +64,6 @@ export default defineConfig(() => {
           navigateFallback: null,
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,webp,mp3,bin}'],
-          // Grabación de 25 MB que ya no usa el juego. Puede seguir en copias antiguas del
-          // proyecto (AI Studio) y, si entra en la precarga, rompe la compilación.
-          globIgnores: ['**/freesound_community-*.mp3'],
           runtimeCaching: [
             // El orden importa: el iframe del juego también es una petición "navigate".
             // Primero red (siempre la última versión); la copia local solo se usa sin conexión.
@@ -149,7 +146,7 @@ export default defineConfig(() => {
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+      include: ['react', 'react-dom', 'react-dom/client'],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],

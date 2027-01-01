@@ -1,4 +1,3 @@
-import {Download, X} from 'lucide-react';
 import {useState} from 'react';
 import {useOnlineStatus, usePWAInstall} from './usePWAInstall';
 
@@ -26,7 +25,11 @@ export function PWAInstallButton() {
         type="button"
         onClick={handleClick}
         className="inline-flex items-center gap-2 rounded-[2px] bg-[#282f34]/85 hover:bg-[#e9edef] text-[#f3f6f7] hover:text-[#14181b] px-3 py-2 text-[13px] leading-tight cursor-pointer">
-        <Download className="w-3.5 h-3.5" />
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
         Instalar app
       </button>
 
@@ -42,7 +45,10 @@ export function PWAInstallButton() {
               onClick={() => setShowGuide(false)}
               aria-label="Cerrar"
               className="absolute right-4 top-4 rounded-md p-1 text-white/60 hover:bg-white/10 hover:text-white cursor-pointer">
-              <X className="w-4 h-4" />
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
             <h3 className="text-lg font-bold">
               Instalar en iPhone / iPad
