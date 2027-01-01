@@ -615,7 +615,7 @@ const IS_MOBILE=TOUCH_AT_START||/Android|iPhone|iPad|iPod|Mobile/i.test(navigato
   O.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,e=this.matrix.elements,c=this._mc;if(c){if(c[0]===p.x&&c[1]===p.y&&c[2]===p.z&&c[3]===q._x&&c[4]===q._y&&c[5]===q._z&&c[6]===q._w&&c[7]===s.x&&c[8]===s.y&&c[9]===s.z&&e[12]===c[0]&&e[13]===c[1]&&e[14]===c[2]&&e[0]===c[10]&&e[5]===c[11]&&e[10]===c[12])return}
     this.matrix.compose(p,q,s);const d=c||(this._mc=new Float64Array(13));d[0]=p.x;d[1]=p.y;d[2]=p.z;d[3]=q._x;d[4]=q._y;d[5]=q._z;d[6]=q._w;d[7]=s.x;d[8]=s.y;d[9]=s.z;d[10]=e[0];d[11]=e[5];d[12]=e[10];this.matrixWorldNeedsUpdate=true}}
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI,clamp=(a,b,c)=>Math.max(b,Math.min(c,a)),$=i=>document.getElementById(i);
-const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.4));R.debug.checkShaderErrors=location.hostname==='localhost';R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.4));R.debug.checkShaderErrors=location.hostname==='localhost';R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);R.domElement.style.position='fixed';R.domElement.style.inset='0';R.domElement.style.zIndex='0';R.domElement.style.display='block';
 const S=new T.Scene();const SUN_DIR=V(42,30,-86).normalize();
 const haze=new T.Color(0x06080d).convertSRGBToLinear();S.fog=new T.FogExp2(haze,.00072);
 const C=new T.PerspectiveCamera(70,1,.35,3400);const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;if(typeof updateCameraFov==='function')updateCameraFov();else{C.fov=C.aspect<1?82:66;C.updateProjectionMatrix()}if(window._targetsReady)sizeTargets()};onresize=size;size();
@@ -5491,7 +5491,7 @@ const openMenu=()=>{if(window._dwlReady&&DYNO.on)DYNO.exit();
 };
 const startGame=()=>{
   menuOpen=false;garageOpen=false;paused=false;
-  const _mo=$('menuOverlay');_mo.classList.add('closing');_mo.hidden=true;
+  MENUBG(false);const _mo=$('menuOverlay');_mo.classList.add('closing');_mo.hidden=true;
   camRig.init=false;
   $('m').hidden=true;$('garagePanel').hidden=true;$('settingsPanel').hidden=true;$('exitOverlay').hidden=true;
   const _op0=$('onlinePanel');if(_op0)_op0.hidden=true;
@@ -5499,6 +5499,7 @@ const startGame=()=>{
   if(au)au.c.resume();
   if(touchMode&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});
   syncHudVis();updateCameraFov();
+  requestAnimationFrame(t=>{if(menuOpen)return;try{updateCam(t,1/60);render(t/1000)}catch(e){console.error('primer frame de juego:',e);try{R.setRenderTarget(null);S.updateMatrixWorld(true);R.render(S,C)}catch(f){console.error('render directo de inicio:',f)}}});
   if(mouseLook())lockLook();
 };
 const pause=p=>{
