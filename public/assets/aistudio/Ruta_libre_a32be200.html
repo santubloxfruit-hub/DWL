@@ -8103,7 +8103,7 @@ function loop(t){
     _exDir.set(0,0,1).applyQuaternion(_exQ).normalize();
   }
   _bVel.set(-Math.sin(h)*v,0,-Math.cos(h)*v);
-  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.pts.geometry.setDrawRange(0,_pcSmoke&&rodBlown?1300:150);pSmoke.mat.uniforms.uDense.value=_pcSmoke&&rodBlown?1:0;pSmoke.mat.uniforms.uFail.value=rodBlown?1:0;if(rodBlown){body.localToWorld(_smokeOrigin.set(0,.46,0));pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=_pcSmoke?.42:.32;pSmoke.mat.uniforms.uPow.value=_pcSmoke?2.75:1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);updateRodExplosion(nowSec);
+  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.pts.geometry.setDrawRange(0,_pcSmoke&&rodBlown?1300:150);pSmoke.mat.uniforms.uDense.value=_pcSmoke&&rodBlown?1:0;pSmoke.mat.uniforms.uFail.value=rodBlown?1:0;if(rodBlown){body.localToWorld(_smokeOrigin.set(0,.46,0));pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=_pcSmoke?.42:.32;pSmoke.mat.uniforms.uPow.value=_pcSmoke?2.75:1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&engineOn&&!stall?clamp(thr*.62+rpmN*.22,0,.82):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);updateRodExplosion(nowSec);
   emitWheel(paused?0:d,nowSec);drawWeather(d,nowSec);
   let wantSpark=0;
   if(state==='ride'&&Math.abs(lean)>.64&&v>10&&surf(x,z).d<6.8){
