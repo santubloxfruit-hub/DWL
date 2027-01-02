@@ -4680,7 +4680,6 @@ function pose(tuck,hang){
       :V(...(bike.userData.grip?[s*bike.userData.grip[0],bike.userData.grip[1],bike.userData.grip[2]]:[s*.33,1.08,-.36])).sub(PIV).applyAxisAngle(AXIS,steerAng).add(PIV);
     if(leg&&standK>.001)q.lerp(V(s*.155,sy0+.035,sz0+.10),standK);
     else if(leg&&s<0&&wheelieTrick>.001)q.lerp(V(-.14,sy0+.10,sz0+.18),wheelieTrick);
-    if(!leg&&standK>.001)q.lerp(V(s*.66,sy0+.99,sz0+.12),standK);
     if(leg&&s>0&&towPoseAnchor){
       const th=towPoseAnchor.h||0,ct=Math.cos(th),sn=Math.sin(th),
         tx=towPoseAnchor.x-.34*ct,tz=towPoseAnchor.z+.23*sn,
@@ -6164,8 +6163,9 @@ let tailScraping=false;
 const trickWant=state==='ride'&&!airborne&&wh>.14&&K.z?1:0;
 wheelieTrick+=(trickWant-wheelieTrick)*Math.min(1,d*6.5);
 towTargetId=selectTowTarget();
-const _towPeer=towTargetId&&MP.peers.get(towTargetId);
-towPoseAnchor=_towPeer?{x:_towPeer.cur.x,z:_towPeer.cur.z,h:_towPeer.cur.h}:null;
+const _towPeer=towRequestId&&MP.peers.get(towRequestId);
+const _towDistance=_towPeer?Math.hypot(_towPeer.cur.x-x,_towPeer.cur.z-z):Infinity;
+towPoseAnchor=_towPeer&&towPeerBroken(_towPeer,2.5)&&_towDistance<=5.8?{x:_towPeer.cur.x,z:_towPeer.cur.z,h:_towPeer.cur.h}:null;
 const towAssist=findTowAssist();
 if(state==='foot'){BLV=setLV(root.position.y,x,z);setLV(rider.position.y,footX,footZ)}else if(state==='ride')BLV=setLV(bikeY,x,z);
 const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,rkTr=onTr?rockAmt(tr0.t,tr0.s):0,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.32:mud0,G=9.81,m=LFS.kg()+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.84:.72)+rkTr*.10-mud*.20-wet*.05:.62-wet*.07),I=G_||{};
@@ -8548,16 +8548,16 @@ function peerSeen(pr){const c=pr.cur,t=pr.tgt,X=t.foot&&Number.isFinite(c.fx)?c.
   _pS.center.set(X,c.y+1,Z);_pS.radius=3;let s=sun.castShadow&&sun.shadow._frustum.intersectsSphere(_pS);
   if(!s){const m=-(5+d*.18);s=_vF.planes[0].distanceToPoint(_pS.center)>m&&_vF.planes[1].distanceToPoint(_pS.center)>m;if(!s&&_mirOn)s=d<140}
   const was=pr.see;pr.see=s?1:0;return s&&!(was&&d>80&&(frame+pr.id.length)%2)?1:0}
-function towPeerBroken(pr,maxAge=.55){
+function towPeerBroken(pr,maxAge=2.5){
   const t=pr?.tgt||{};
   return !!pr&&!!MP.peers.has(pr.id)&&
     (t.rodBlown===true||(Number.isFinite(t.fuel)&&t.fuel<=.002))&&
     !t.fall&&!t.foot&&!t.gar&&Number.isFinite(t.x)&&Number.isFinite(t.z)&&Number.isFinite(t.h)&&
-    performance.now()/1000-(pr.rt||0)<=maxAge&&Math.abs(t.v||0)<=80/3.6+.5;
+    performance.now()/1000-(pr.rt||0)<=maxAge;
 }
 function findNearbyBrokenBike(){
   if(!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||crash||airborne)return null;
-  let best=null,bestD=6.5;
+  let best=null,bestD=9.0;
   for(const pr of MP.peers.values()){
     if(!towPeerBroken(pr))continue;
     const t=pr.tgt,dist=Math.hypot(t.x-x,t.z-z);
@@ -8584,7 +8584,7 @@ function updateTowAssistButton(){
   if(!touchMode){btn.hidden=true;return}
   if(towRequestId){
     const pr=MP.peers.get(towRequestId),t=pr?.tgt||{},dist=pr?Math.hypot(t.x-x,t.z-z):Infinity;
-    if(!towPeerBroken(pr,.9)||dist>10) towRequestId='';
+    if(!towPeerBroken(pr,2.5)||dist>14) towRequestId='';
   }
   const canPlay=MP.on&&state==='ride'&&!paused&&!menuOpen&&!garageOpen;
   const candidate=towRequestId?MP.peers.get(towRequestId):findNearbyBrokenBike();
@@ -8593,26 +8593,25 @@ function updateTowAssistButton(){
   btn.classList.toggle('on',!!towRequestId);
 }
 function selectTowTarget(){
-  if(!towRequestId||!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||thr<.08||crash||airborne)return'';
+  if(!towRequestId||!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||crash||airborne)return'';
   const pr=MP.peers.get(towRequestId);
-  if(!towPeerBroken(pr,.9)){towRequestId='';return''}
-  const t=pr.tgt,dx=t.x-x,dz=t.z-z,co=Math.cos(h),si=Math.sin(h),
-    side=dx*co-dz*si,along=dx*si+dz*co,
-    dist=Math.hypot(dx,dz),dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
-  if(dist>10){towRequestId='';return''}
-  if(side<.75||side>1.7||Math.abs(along)>.95||dist>2.0||Math.abs(dh)>.62)return'';
+  if(!towPeerBroken(pr,2.5)){towRequestId='';return''}
+  const dist=Math.hypot(pr.tgt.x-x,pr.tgt.z-z);
+  if(dist>14){towRequestId='';return''}
+  // Se sigue enviando el jugador elegido mientras se maniobra para colocarse junto a él.
+  // El servidor engancha el remolque al entrar en el rango físico y conserva el enganche con tolerancia.
   return pr.id;
 }
 function findTowAssist(){
   if(!MP.on||!MP.selfId||state!=='ride'||(!rodBlown&&LFS.fuel>.002))return null;
-  let best=null,bestD=3.2;
+  let best=null,bestD=5.8;
   for(const pr of MP.peers.values()){
     const t=pr.tgt||{};
     if(t.towTo!==MP.selfId||t.fall||t.foot||t.gar||!t.eng||t.rodBlown||!(t.fuel>.002)||t.thr<.06)continue;
-    if(performance.now()/1000-(pr.rt||0)>.40)continue;
+    if(performance.now()/1000-(pr.rt||0)>1.2)continue;
     const dx=t.x-x,dz=t.z-z,dist=Math.hypot(dx,dz),
       dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
-    if(dist>bestD||Math.abs(dh)>.75||Math.abs(t.v||0)>80/3.6+.5)continue;
+    if(dist>bestD||Math.abs(dh)>1.15||Math.abs(t.v||0)>80/3.6+.5)continue;
     bestD=dist;best=pr;
   }
   return best;

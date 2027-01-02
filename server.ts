@@ -796,6 +796,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.fuel = clamp(msg.fuel, 0, 1, 1);
         player.pingMs = clamp(msg.pingMs, 0, 2500, player.pingMs);
         player.stunt = clamp(msg.stunt, 0, 1, 0);
+        const previousTowId = player.towTo;
         player.towTo = '';
         player.towGas = 0;
         player.foot = Boolean(msg.foot);
@@ -820,15 +821,21 @@ export class ErrorOverlay extends HTMLElement {}
         // El remolque solo se autoriza dentro de la sala y con motos paralelas.
         const requestedTow = typeof msg.towTo === 'string' && msg.towTo.length <= 64 ? msg.towTo : '';
         const towTarget = requestedTow ? room.get(requestedTow) : undefined;
-        if (towTarget && towTarget.id !== id && player.eng && player.fuel > 0.002 && !player.rodBlown && !player.fall && !player.foot && !player.gar && player.thr > 0.06 &&
-            (towTarget.rodBlown || towTarget.fuel <= 0.002) && !towTarget.fall && !towTarget.foot && !towTarget.gar && Math.abs(towTarget.v) <= 80 / 3.6 + 0.5 && Date.now() - towTarget.updatedAt < 1000) {
+        if (towTarget && towTarget.id !== id && player.eng && player.fuel > 0.002 && !player.rodBlown && !player.fall && !player.foot && !player.gar &&
+            (towTarget.rodBlown || towTarget.fuel <= 0.002) && !towTarget.fall && !towTarget.foot && !towTarget.gar && Math.abs(towTarget.v) <= 80 / 3.6 + 0.5 && Date.now() - towTarget.updatedAt < 1500) {
           const dx = towTarget.x - player.x, dz = towTarget.z - player.z;
           const side = dx * Math.cos(player.h) - dz * Math.sin(player.h);
           const along = dx * Math.sin(player.h) + dz * Math.cos(player.h);
           const distance = Math.hypot(dx, dz);
           const heading = Math.atan2(Math.sin(towTarget.h - player.h), Math.cos(towTarget.h - player.h));
-          const alreadyTowed = Array.from(room.values()).some((p) => p.id !== id && p.towTo === towTarget.id && Date.now() - p.updatedAt < 250);
-          if (!alreadyTowed && side >= 0.75 && side <= 1.7 && Math.abs(along) <= 0.95 && distance <= 2.0 && Math.abs(heading) <= 0.62) {
+          const continuing = previousTowId === towTarget.id;
+          const sideMin = continuing ? 0.10 : 0.35;
+          const sideMax = continuing ? 3.25 : 2.65;
+          const alongMax = continuing ? 3.0 : 2.2;
+          const maxDistance = continuing ? 5.8 : 4.2;
+          const maxHeading = continuing ? 1.25 : 1.0;
+          const alreadyTowed = Array.from(room.values()).some((p) => p.id !== id && p.towTo === towTarget.id && Date.now() - p.updatedAt < 350);
+          if (!alreadyTowed && side >= sideMin && side <= sideMax && Math.abs(along) <= alongMax && distance <= maxDistance && Math.abs(heading) <= maxHeading) {
             player.towTo = towTarget.id;
             player.towGas = clamp(msg.towGas, 0, 1, player.thr);
             player.v = clamp(player.v, -80 / 3.6, 80 / 3.6, 0);
