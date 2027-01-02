@@ -8445,7 +8445,7 @@ function updateMpUI(){
   if(_mpTxt)_mpTxt.textContent=MP.on?('ONLINE · '+n):'ONLINE';
   if(_mpGo){_mpGo.textContent=MP.on?'Desconectar':MP.wantOn?'Cancelar':(menuOpen?'Conectar y jugar':'Conectar');_mpGo.classList.toggle('leave',MP.wantOn)}
   if(_mpStatus)_mpStatus.textContent=MP.on?('Conectado en sala '+MP.room+' ('+n+' pilotos)'+(MP.serverUrl===defaultWsUrl()||MP.custom?'':'. Servidor de este enlace: aquí no salen los de otros enlaces ni los de la aplicación')):MP.wantOn?(MP.failCount?'Sin conexión al servidor. Reintentando…':'Conectando…'):(MP.note||'Desconectado (modo solo)');
-  drawPingHud(performance.now(),true);
+  drawPingHud();
 }
 let _pingHudAt=0;
 function drawPingHud(now=performance.now(),force=false){
