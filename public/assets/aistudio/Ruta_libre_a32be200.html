@@ -6501,6 +6501,7 @@ const pSmoke=mkGPUParticles(_pcSmoke?1300:150,`
   }`,`
   uniform float uDense;varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(mix(vec3(.58,.60,.64),vec3(.34,.36,.39),uDense),a);}`,T.NormalBlending,{uSpread:{value:0},uDense:{value:0},uFail:{value:0}});const _smokeOrigin=V();
 function makePeerSmokeFx(){
+  if(IS_MOBILE)return null;
   const geo=pSmoke.pts.geometry.clone();geo.setDrawRange(0,0);
   const mat=pSmoke.mat.clone();
   mat.uniforms.uPow.value=0;mat.uniforms.uDense.value=0;
@@ -8422,7 +8423,7 @@ function addOrUpdatePeer(p){
     const bMesh=build(BIKES[bi]);rBody.add(bMesh);
     const rRider=mkRemoteRider(p.color,p.style);rBody.add(rRider);
     const tag=mkNameSprite(p.name||('Piloto '+p.id),p.color);tag.position.set(0,1.95,0);rRoot.add(tag);
-    const hl=mkGlare(3.2,3.5,4.0,.95),tl=mkGlare(3.4,.16,.10,.42),beam=mkBeam(),smoke=makePeerSmokeFx();hl.rotation.y=PI;hl.renderOrder=tl.renderOrder=45;rBody.add(hl,tl);S.add(beam);reflHide.push(beam);
+    const hl=mkGlare(3.2,3.5,4.0,.95),tl=mkGlare(3.4,.16,.10,.42),beam=mkBeam(),smoke=IS_MOBILE?null:makePeerSmokeFx();hl.rotation.y=PI;hl.renderOrder=tl.renderOrder=45;rBody.add(hl,tl);S.add(beam);reflHide.push(beam);
     if(bMesh.userData.ready)bMesh.userData.ready.then(()=>{bMesh.userData.meshed=true});
     S.add(rRoot);
     pr={id:p.id,name:p.name,color:p.color,st:p.style||'',bikeIdx:bi,root:rRoot,body:rBody,bike:bMesh,rider:rRider,tag,hl,tl,beam,smoke,ghost:true,walkPh:0,cur:{rpm:p.rpm||1300,pitch:0,x:p.x,y:p.y,z:p.z,h:p.h,lean:p.lean||0,wh:p.wh||0,v:p.v||0,steer:p.steer||0,sus0:p.sus0||0,sus1:p.sus1||0,fx:p.fx??p.x,fz:p.fz??p.z,fh:p.fh??p.h,tuck:p.tuck||0,hang:p.hang||0,brk:p.brk||0,revWalk:p.revWalk||0},tgt:{...p}};
@@ -8624,7 +8625,7 @@ function mpTick(nowSec,dt){
   }
   const k=1-Math.exp(-12*Math.min(dt,.05));
   for(const pr of MP.peers.values()){
-    if(pr.cpB!==pr.bike){pr.cpB=pr.bike;pr.bike.traverse(o=>{if(o.isMesh)o.cpx=1.2})}// de lejos no se dibujan los tornillos
+    if(pr.cpB!==pr.bike){pr.cpB=pr.bike;pr.bike.traverse(o=>{if(o.isMesh){o.cpx=IS_MOBILE?2.4:1.2;if(IS_MOBILE){o.castShadow=false;o.receiveShadow=false}}})}// en móvil, recortar detalles pequeños y sombras de motos remotas
     const see=peerSeen(pr);const c=pr.cur,t=pr.tgt,hid=peerHidden(pr),fallen=t.fall&&Array.isArray(t.doll)&&t.doll.length===50;pr.hid=hid;pr.root.visible=!hid;if(pr.rider)pr.rider.visible=!hid&&pr.see>0;
     if(!fallen&&c.doll){c.doll=null;c.x=t.x;c.y=t.y;c.z=t.z;c.h=t.h;c.off=undefined;c.fx=t.fx??t.x;c.fz=t.fz??t.z;pr.ghost=true}// ya se levantó: aparece donde reaparece, sin arrastrarse
     // va donde está ahora, no donde estaba al enviar el mensaje: avanza con su velocidad y corrige el resto
@@ -8662,13 +8663,13 @@ function mpTick(nowSec,dt){
         const dfh=Math.atan2(Math.sin((t.fh??t.h)-c.fh),Math.cos((t.fh??t.h)-c.fh));c.fh+=dfh*k;pr.turn=(pr.turn||0)+(clamp(dfh*k/Math.max(dt,.004)/3,-1,1)*Math.min(1,pr.spd/2)-(pr.turn||0))*Math.min(1,dt*7);
         pr.rider.position.set(c.fx,ground(c.fx,c.fz),c.fz);pr.rider.rotation.set(0,c.fh,0);
         pr.tag.position.set(c.fx-c.x,ground(c.fx,c.fz)-c.y+2.05,c.fz-c.z);
-        pr.wv=clamp((pr.wv||0)+(t.wave?dt/.28:-dt/.32),0,1);if(see){riderLod(pr.rider,Math.hypot(c.fx-C.position.x,c.fz-C.position.z)>32);posePeer(pr,pr.spd<.15?0:pr.spd)}
+        pr.wv=clamp((pr.wv||0)+(t.wave?dt/.28:-dt/.32),0,1);if(see){riderLod(pr.rider,IS_MOBILE||Math.hypot(c.fx-C.position.x,c.fz-C.position.z)>32);posePeer(pr,pr.spd<.15?0:pr.spd)}
       }else{
         pr.mn=undefined;pr.std=0;setStand(pr.bike,0);
         if(pr.rider.parent!==pr.body){pr.body.add(pr.rider);pr.rider.position.set(0,0,0);pr.rider.rotation.set(0,0,0)}
         if(c.revWalk>.05)pr.walkPh+=Math.abs(c.v)*dt*4.0;
         pr.tag.position.set(0,t.fall?1.15:1.95,0);
-        pr.kk=(pr.kk||0)+((t.kick||0)-(pr.kk||0))*Math.min(1,dt*13);if(Math.abs(pr.kk)<.01)pr.kk=0;pr.wv=clamp((pr.wv||0)+(t.wave?dt/.28:-dt/.32),0,1);if(see){riderLod(pr.rider,Math.hypot(c.x-C.position.x,c.z-C.position.z)>32);posePeer(pr,0)}
+        pr.kk=(pr.kk||0)+((t.kick||0)-(pr.kk||0))*Math.min(1,dt*13);if(Math.abs(pr.kk)<.01)pr.kk=0;pr.wv=clamp((pr.wv||0)+(t.wave?dt/.28:-dt/.32),0,1);if(see){riderLod(pr.rider,IS_MOBILE||Math.hypot(c.x-C.position.x,c.z-C.position.z)>32);posePeer(pr,0)}
       }
     }
     const U=pr.bike?.userData;
@@ -8685,7 +8686,7 @@ function mpTick(nowSec,dt){
       um.uVel.value.set(-Math.sin(c.h)*c.v,0,-Math.cos(c.h)*c.v);
     }
   }
-  peerFire(dt,nowSec);if(!IS_MOBILE||frame%2===0){peerTracks(dt*(IS_MOBILE?2:1));peerAudio(dt*(IS_MOBILE?2:1))}hornTick(dt);
+  if(!IS_MOBILE){peerFire(dt,nowSec);peerTracks(dt)}if(!IS_MOBILE||frame%2===0)peerAudio(dt*(IS_MOBILE?2:1));hornTick(dt);
 }
 const openMpPanel=()=>{if(!_mpPanel)return;_mpPanel.classList.toggle('in-menu',menuOpen);_mpPanel.hidden=!_mpPanel.hidden;updateMpUI()};
 if(_mpBtn)_mpBtn.onclick=openMpPanel;
