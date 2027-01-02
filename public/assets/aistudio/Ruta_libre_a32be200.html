@@ -5102,7 +5102,7 @@ const K={},once={},GR=[2.85,2.12,1.63,1.3,1.09,.96],
 totG=g=>(spec.gr||GR)[g-1]*(spec.prim||1.93)*(spec.fd||2.8)*LFS.gear(),engNm=r=>torqueAt(spec,r)*LFS.pw(r/spec.red),
 // par en el cigüeñal: curva propia de la moto si la tiene, o parábola genérica
 torqueAt=(s,r)=>{if(r>s.red*1.005)return 0;if(!s.tq)return s.nm*clamp(1-(s.kDrop||1.25)*(r/s.red-s.pk)**2,.42,1);const q=s.tq;let i=1;while(i<q.length-1&&r>q[i][0])i++;const [a,b]=[q[i-1],q[i]];return b[1]+(a[1]-b[1])*clamp((b[0]-r)/(b[0]-a[0]),0,1)},map={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
-let cam=0,auto=true,paused=true,q=1,x=0,z=0,h=0,v=0,lean=0,gear=1,rpm=1400,thr=0,fb=0,rb=0,ax=0,crash=0,stall=false,wh=0,wv=0,whReq=0,km=0,last=0,au,safe,st=0,frame=0,msg='';let padLookX=0,padLookY=0,padLookBack=false,padCamYaw=0,padCamPitch=0,padShiftUp=false,padShiftDown=false;
+let cam=0,auto=true,paused=true,q=1,x=0,z=0,h=0,v=0,lean=0,gear=1,rpm=1400,thr=0,fb=0,rb=0,ax=0,crash=0,stall=false,wh=0,wv=0,whReq=0,km=0,last=0,au,safe,st=0,frame=0,msg='';let padLookX=0,padLookY=0,padLookBack=false,padShiftUp=false,padShiftDown=false;
 const sus=[0,0],sv=[0,0],press=(k,n)=>{if(n&&!K[k])once[k]=1;K[k]=n};
 let hTh=0,leanG=0,leanV=0,ptk=0,phg=0,pThr=0,pBrakeF=0,pBrakeR=0,pClutch=0,pShiftT=0,pShiftDir=1,autoClutchT=0,bogStallT=0,tankSlap=0,wobPhase=0,wob=0,wasOffRoad=false,engineOn=true,neutral=false,starterT=0,footX=0,footZ=0,footH=0,footV=0,footWalkPhase=0,pushing=false,footDist=0,bikeY=0,bikeVy=0,airborne=false,prevGy=0,surfVy=0,revWalk=0,revPhase=0,away=false,state='ride',doll,bikeRB=null,inp=0,lv=0,fallT=0,vx=0,vz=0,spin=0,fs=1,ay=0,fPitch=0,fPitchV=0,camShake=0,scrapeT=0,lastImp=null,beta=0,betaV=0,whY=0,whV=0,whL=0,whLV=0,whA=false,swV=0,wheelAir=false,washT=0;
 // aviso puntual: se mantiene un momento aunque la física recalcule msg en cada paso
@@ -7127,13 +7127,18 @@ $('touch').querySelectorAll('[data-k]').forEach(b=>{
 $('touch').oncontextmenu=e=>e.preventDefault();
 $('tCam').onclick=nextCam;$('tSafe').onclick=()=>{once.r=1};$('tPause').onclick=()=>pause(true);
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchMode){touchMode=true;syncHudVis()}},true);
-// arrastrar con el dedo sobre la escena gira la cámara
+// arrastrar con el dedo sobre la escena gira la cámara; clientX/Y evita movementX=0 en algunos móviles
+let touchCamDrag=null;
+R.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!paused&&!garageOpen&&!menuOpen)touchCamDrag={id:e.pointerId,x:e.clientX,y:e.clientY}});
 R.domElement.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='touch'||paused||garageOpen||menuOpen)return;
-  const mx=(e.movementX||0)*camRig.sens*1.6,my=(e.movementY||0)*camRig.sens*1.6;
+  if(e.pointerType!=='touch'||!touchCamDrag||e.pointerId!==touchCamDrag.id||paused||garageOpen||menuOpen)return;
+  const dx=e.clientX-touchCamDrag.x,dy=e.clientY-touchCamDrag.y;touchCamDrag.x=e.clientX;touchCamDrag.y=e.clientY;
+  const mx=dx*camRig.sens*1.6,my=dy*camRig.sens*1.6;
   if(cam===0){camRig.orbYaw=(camRig.orbYaw||0)-mx;camRig.orbPitch=clamp((camRig.orbPitch||0)+my,-.45,1.1)}
   else{camRig.lookYaw=clamp(camRig.lookYaw-mx,-2.27,2.27);camRig.lookPitch=clamp(camRig.lookPitch-my,-1.2,1.16)}
 });
+R.domElement.addEventListener('pointerup',e=>{if(touchCamDrag&&e.pointerId===touchCamDrag.id)touchCamDrag=null});
+R.domElement.addEventListener('pointercancel',e=>{if(touchCamDrag&&e.pointerId===touchCamDrag.id)touchCamDrag=null});
 // --- minimapa: el trazado se dibuja una vez y luego solo se rota y desplaza ---
 const MAP_S=.25,MAP_H=2700,mapBase=document.createElement('canvas');mapBase.width=mapBase.height=MAP_H*2*MAP_S;
 {
@@ -7402,7 +7407,7 @@ function updateCam(t,d){
     if(C.near!==.3){C.near=.3;C.updateProjectionMatrix()}
     head.visible=torso.visible=true;RIDER_FP.value=0;rider.visible=!!riderGeo;if(riderNeck)riderNeck.visible=true;riderLod(rider,false,true);return;
   }
-  if(!paused&&!garageOpen){padCamYaw=clamp(padCamYaw-padLookX*Math.min(d,.05)*2.25,-2.75,2.75);padCamPitch=clamp(padCamPitch-padLookY*Math.min(d,.05)*1.65,-.72,.72);camRig.lookYaw=padLookBack?Math.PI:padCamYaw;camRig.lookPitch=padCamPitch;camRig.orbYaw=padLookBack?Math.PI:padCamYaw;camRig.orbPitch=padCamPitch;}updateCameraFov();{const f=speedFeel();if(f>.05&&!paused&&!garageOpen)camShake=Math.max(camShake,f*f*(spec.sc?.030:.012))}
+  if(!paused&&!garageOpen){const pd=Math.min(d,.05),dy=padLookX*pd*2.25,dp=padLookY*pd*1.65;if(cam===0){if(Math.abs(padLookX)>.08)camRig.orbYaw=(camRig.orbYaw||0)-dy;if(Math.abs(padLookY)>.08)camRig.orbPitch=clamp((camRig.orbPitch||0)+dp,-.45,1.1)}else{if(Math.abs(padLookX)>.08)camRig.lookYaw=clamp(camRig.lookYaw-dy,-2.27,2.27);if(Math.abs(padLookY)>.08)camRig.lookPitch=clamp(camRig.lookPitch+dp,-1.2,1.16)}}updateCameraFov();{const f=speedFeel();if(f>.05&&!paused&&!garageOpen)camShake=Math.max(camShake,f*f*(spec.sc?.030:.012))}
   const onFoot=state==='foot',falling=state!=='ride'&&!onFoot,dt=Math.min(Math.max(d,1/240),.05);
   // near-clip ajustado por modo de cámara (evita recortes del visor/casco en 1ª persona)
   const wantNear=free.on?.4:paused?.4:(cam===1||cam===2)?.06:.45;
@@ -7438,7 +7443,7 @@ function updateCam(t,d){
       _cp.copy(body.localToWorld(_eyeOff.set(cx2,cy2,cz2)));
       body.getWorldQuaternion(_cq);
       _ce.set(camRig.headP,camRig.headY,camRig.headR,'YXZ');_qf.setFromEuler(_ce);_cq.multiply(_qf);
-      if(camRig.lookYaw!==0||camRig.lookPitch!==0){_ce.set(camRig.lookPitch,camRig.lookYaw,0,'YXZ');_qf.setFromEuler(_ce);_cq.multiply(_qf)}
+      if(camRig.lookYaw!==0||camRig.lookPitch!==0||padLookBack){_ce.set(camRig.lookPitch,camRig.lookYaw+(padLookBack?Math.PI:0),0,'YXZ');_qf.setFromEuler(_ce);_cq.multiply(_qf)}
     }else{
       if(!falling){
         // seguimiento natural de la cabeza al trazar curvas, frenar o hacer caballito
@@ -7451,8 +7456,8 @@ function updateCam(t,d){
       head.updateWorldMatrix(true,true);
       headSocket.getWorldPosition(_cp);headSocket.getWorldQuaternion(_cq);
       // Free Look relativo combinado sobre la orientación física del socket de cabeza (sin mover cabeza ni moto)
-      if(camRig.lookYaw!==0||camRig.lookPitch!==0){
-        _ce.set(camRig.lookPitch,camRig.lookYaw,0,'YXZ');
+      if(camRig.lookYaw!==0||camRig.lookPitch!==0||padLookBack){
+        _ce.set(camRig.lookPitch,camRig.lookYaw+(padLookBack?Math.PI:0),0,'YXZ');
         _qf.setFromEuler(_ce);
         _cq.multiply(_qf);
       }
@@ -7484,7 +7489,7 @@ function updateCam(t,d){
   const dist=falling?4.1:3.25+Math.min(v*.004,.22);
   const upH=falling?1.68:.90;
   const zm=clamp(camRig.zoom||1,.78,1.55);
-  const oy=camRig.orbYaw||0,el=clamp(Math.atan2(upH,dist)+(camRig.orbPitch||0),-.12,1.35),rad=Math.hypot(dist,upH)*zm,
+  const oy=(camRig.orbYaw||0)+(padLookBack?Math.PI:0),el=clamp(Math.atan2(upH,dist)+(camRig.orbPitch||0),-.12,1.35),rad=Math.hypot(dist,upH)*zm,
     ox=camRig.dir.x*Math.cos(oy)+camRig.dir.z*Math.sin(oy),oz=camRig.dir.z*Math.cos(oy)-camRig.dir.x*Math.sin(oy);
   _cp.set(_ct.x+ox*Math.cos(el)*rad,_ct.y+Math.sin(el)*rad,_ct.z+oz*Math.cos(el)*rad);
   pullBackCam(_ct,_cp);
