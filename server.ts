@@ -46,6 +46,7 @@ interface PlayerState {
   eng: boolean;
   rodBlown: boolean;
   fuel: number;
+  pingMs: number;
   towTo: string;
   towGas: number;
   stunt: number;
@@ -695,6 +696,7 @@ export class ErrorOverlay extends HTMLElement {}
           eng: msg.eng !== false,
           rodBlown: Boolean(msg.rodBlown),
           fuel: clamp(msg.fuel, 0, 1, 1),
+          pingMs: clamp(msg.pingMs, 0, 2500, 0),
           towTo: '',
           towGas: 0,
           stunt: clamp(msg.stunt, 0, 1, 0),
@@ -792,6 +794,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.eng = msg.eng !== false;
         player.rodBlown = Boolean(msg.rodBlown);
         player.fuel = clamp(msg.fuel, 0, 1, 1);
+        player.pingMs = clamp(msg.pingMs, 0, 2500, player.pingMs);
         player.stunt = clamp(msg.stunt, 0, 1, 0);
         player.towTo = '';
         player.towGas = 0;
@@ -855,6 +858,7 @@ export class ErrorOverlay extends HTMLElement {}
             eng: player.eng,
             rodBlown: player.rodBlown,
             fuel: player.fuel,
+            pingMs: player.pingMs,
             towTo: player.towTo,
             towGas: player.towGas,
             stunt: player.stunt,
