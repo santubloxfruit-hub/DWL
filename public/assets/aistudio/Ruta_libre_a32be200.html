@@ -6196,6 +6196,7 @@ const tgtRpm=!engineOn?0:starterT>0?1120:stall?0:clutch?id+thr*(spec.red*(spec.s
 rpm=spec.sim&&clutch&&engineOn?simRev(rpm,tgtRpm,d):rpm+(tgtRpm-rpm)*Math.min(1,d*12);
 const n=rpm/spec.red,torque=engNm(rpm);
 let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/TR*LFS.power()*(rodBlown?.16:1)*(lugging?clamp(1-bogStallT*.92,.12,1):1):v>1?-spec.nm*.22*n*LFS.eb()*tot/TR:0;
+if(towAssist)F=0; // durante el remolque, la fuerza la pone la moto que ayuda
 const L=spec.L||1.42,H=spec.H||.62,back=!!(K[' ']||I.lift),wheelieBrake=!!(K.s||I.front>.15),wheelieTarget=back&&!wheelieBrake?1:0;
 whReq+=(wheelieTarget-whReq)*Math.min(1,d*(wheelieTarget?2.8:wheelieBrake?1.8:3.2));
 const wheelieDemand=whReq*whReq*(3-2*whReq),cgBase=spec.cg||.62,cg=cgBase+(.48-cgBase)*wheelieDemand,Nf=clamp(m*(G*(1-cg/L)-ax*H/L),0,m*G),Nr=m*G-Nf,lat=G*Math.abs(Math.tan(lean));
