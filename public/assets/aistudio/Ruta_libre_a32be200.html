@@ -5146,20 +5146,29 @@ function skyTick(){
   PUD.u.uPT.value=PUDT(pool>.02?pool:0);PUD.u.uPTc.value=PUDT(Math.max(pool,.30));
 }
 let sayTxt='',sayEnd=0;const say=t=>{sayTxt=t;sayEnd=performance.now()+1900};
-// Estallido corto de escape/motor: golpe grave + ruido de explosión, conectado al volumen general del juego.
+// Estallido reforzado: golpe grave, ruido de explosión y chasquido metálico, limitado para evitar saturación.
 function rodBlastSound(){
   if(!au||!au.c||au.c.state==='closed')return;
   try{
-    const c=au.c,t=c.currentTime,out=c._out||c.destination,n=Math.floor(c.sampleRate*.56);
+    const c=au.c,t=c.currentTime,out=c._out||c.destination,n=Math.floor(c.sampleRate*.72);
     const buf=c.createBuffer(1,n,c.sampleRate),data=buf.getChannelData(0);
     for(let i=0;i<n;i++){const fade=1-i/n;data[i]=(Math.random()*2-1)*fade*fade}
+    const comp=c.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-10,t);comp.knee.setValueAtTime(8,t);comp.ratio.setValueAtTime(10,t);comp.attack.setValueAtTime(.003,t);comp.release.setValueAtTime(.16,t);comp.connect(out);
     const src=c.createBufferSource(),lp=c.createBiquadFilter(),ng=c.createGain();
-    src.buffer=buf;lp.type='lowpass';lp.frequency.setValueAtTime(1350,t);lp.frequency.exponentialRampToValueAtTime(95,t+.50);
-    ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.82,t+.008);ng.gain.exponentialRampToValueAtTime(.0001,t+.54);
-    src.connect(lp);lp.connect(ng);ng.connect(out);src.start(t);src.stop(t+.56);
-    const osc=c.createOscillator(),og=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(92,t);osc.frequency.exponentialRampToValueAtTime(34,t+.34);
-    og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.55,t+.012);og.gain.exponentialRampToValueAtTime(.0001,t+.38);
-    osc.connect(og);og.connect(out);osc.start(t);osc.stop(t+.40);
+    src.buffer=buf;lp.type='lowpass';lp.frequency.setValueAtTime(2100,t);lp.frequency.exponentialRampToValueAtTime(75,t+.66);
+    ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(1.2,t+.006);ng.gain.exponentialRampToValueAtTime(.0001,t+.70);
+    src.connect(lp);lp.connect(ng);ng.connect(comp);src.start(t);src.stop(t+.72);
+    const osc=c.createOscillator(),og=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(118,t);osc.frequency.exponentialRampToValueAtTime(27,t+.48);
+    og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.86,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.52);
+    osc.connect(og);og.connect(comp);osc.start(t);osc.stop(t+.54);
+    const crack=c.createBufferSource(),hp=c.createBiquadFilter(),cg=c.createGain();
+    crack.buffer=buf;hp.type='highpass';hp.frequency.setValueAtTime(3100,t);hp.frequency.exponentialRampToValueAtTime(850,t+.15);
+    cg.gain.setValueAtTime(.0001,t);cg.gain.exponentialRampToValueAtTime(.58,t+.002);cg.gain.exponentialRampToValueAtTime(.0001,t+.17);
+    crack.connect(hp);hp.connect(cg);cg.connect(comp);crack.start(t);crack.stop(t+.18);
+    const rough=c.createOscillator(),rg=c.createGain();rough.type='sawtooth';rough.frequency.setValueAtTime(76,t);rough.frequency.exponentialRampToValueAtTime(29,t+.40);
+    rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(.24,t+.012);rg.gain.exponentialRampToValueAtTime(.0001,t+.44);
+    rough.connect(rg);rg.connect(comp);rough.start(t);rough.stop(t+.46);
   }catch(e){console.warn('No se pudo reproducir el estallido del motor:',e)}
 }
 const _eyeOff=V(),camRig={pos:V(0,2,4),off:V(0,1.2,3.3),look:V(0,1,0),dir:V(0,0,1),init:false,headP:0,headY:0,headR:0,lookYaw:0,lookPitch:0,sens:.0024,locked:false};
@@ -6381,8 +6390,9 @@ function mkGPUParticles(count,vShader,fShader,blend=T.AdditiveBlending,extraUnif
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=45;S.add(pts);return{pts,mat};
 }
 // pEmbers eliminado (sustituido por pool ligero de chispas billboard integrado en addExhaustFlames)
-const pSmoke=mkGPUParticles(150,`
-  attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx,uSpread;uniform vec3 uOrigin,uDir,uVel;varying float vA;
+const _pcSmoke=!touchMode;
+const pSmoke=mkGPUParticles(_pcSmoke?450:150,`
+  attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx,uSpread,uDense;uniform vec3 uOrigin,uDir,uVel;varying float vA;
   void main(){
     float age=fract(uTime*.85*aSpd+aSeed);
     float tau=age/(.85*aSpd);
@@ -6390,11 +6400,11 @@ const pSmoke=mkGPUParticles(150,`
     vec3 wind=vec3(2.8,.18,1.35);
     vec3 turb=vec3(sin(tau*6.+aSeed*40.),sin(tau*4.5+aSeed*23.)*.3,cos(tau*5.5+aSeed*31.))*.14*age;
     vec3 p=uOrigin+uDir*(age*.45)+aDir*(uSpread+age*.38)+vec3(0.,age*.55,0.)-uVel*(lag*.42)+wind*tau+turb;
-    vA=smoothstep(0.,.12,age)*(1.-smoothstep(.16,.8,age))*uPow*.052;
-    vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp((9.+age*46.)*uPx*7./max(-mv.z,1.),1.5,64.);
+    vA=smoothstep(0.,.12,age)*(1.-smoothstep(.16,.8,age))*uPow*mix(.052,.078,uDense);
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(mix(9.+age*46.,12.+age*62.,uDense)*uPx*7./max(-mv.z,1.),1.5,mix(64.,78.,uDense));
     gl_Position=projectionMatrix*mv;
   }`,`
-  varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(.58,.60,.64,a);}`,T.NormalBlending,{uSpread:{value:0}});const _smokeOrigin=V();
+  uniform float uDense;varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(mix(vec3(.58,.60,.64),vec3(.44,.46,.49),uDense),a);}`,T.NormalBlending,{uSpread:{value:0},uDense:{value:0}});const _smokeOrigin=V();
 // barro, polvo y agua: cada partícula se lanza una vez y la gráfica calcula su vuelo hasta que cae
 const pClod=(()=>{
   const n=2600,P=new Float32Array(n*3),W=new Float32Array(n*3),B=new Float32Array(n*4),g=new T.BufferGeometry();B.fill(-1e4);
@@ -8029,7 +8039,7 @@ function loop(t){
     _exDir.set(0,0,1).applyQuaternion(_exQ).normalize();
   }
   _bVel.set(-Math.sin(h)*v,0,-Math.cos(h)*v);
-  pSmoke.mat.uniforms.uTime.value=nowSec;if(rodBlown){body.getWorldPosition(_smokeOrigin);pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=.78;pSmoke.mat.uniforms.uPow.value=1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);
+  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.pts.geometry.setDrawRange(0,_pcSmoke&&rodBlown?450:150);pSmoke.mat.uniforms.uDense.value=_pcSmoke&&rodBlown?1:0;if(rodBlown){body.getWorldPosition(_smokeOrigin);pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=_pcSmoke?1.08:.78;pSmoke.mat.uniforms.uPow.value=_pcSmoke?1.85:1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);
   emitWheel(paused?0:d,nowSec);drawWeather(d,nowSec);
   let wantSpark=0;
   if(state==='ride'&&Math.abs(lean)>.64&&v>10&&surf(x,z).d<6.8){
