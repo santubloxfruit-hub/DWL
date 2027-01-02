@@ -5146,6 +5146,22 @@ function skyTick(){
   PUD.u.uPT.value=PUDT(pool>.02?pool:0);PUD.u.uPTc.value=PUDT(Math.max(pool,.30));
 }
 let sayTxt='',sayEnd=0;const say=t=>{sayTxt=t;sayEnd=performance.now()+1900};
+// Estallido corto de escape/motor: golpe grave + ruido de explosión, conectado al volumen general del juego.
+function rodBlastSound(){
+  if(!au||!au.c||au.c.state==='closed')return;
+  try{
+    const c=au.c,t=c.currentTime,out=c._out||c.destination,n=Math.floor(c.sampleRate*.56);
+    const buf=c.createBuffer(1,n,c.sampleRate),data=buf.getChannelData(0);
+    for(let i=0;i<n;i++){const fade=1-i/n;data[i]=(Math.random()*2-1)*fade*fade}
+    const src=c.createBufferSource(),lp=c.createBiquadFilter(),ng=c.createGain();
+    src.buffer=buf;lp.type='lowpass';lp.frequency.setValueAtTime(1350,t);lp.frequency.exponentialRampToValueAtTime(95,t+.50);
+    ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.82,t+.008);ng.gain.exponentialRampToValueAtTime(.0001,t+.54);
+    src.connect(lp);lp.connect(ng);ng.connect(out);src.start(t);src.stop(t+.56);
+    const osc=c.createOscillator(),og=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(92,t);osc.frequency.exponentialRampToValueAtTime(34,t+.34);
+    og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.55,t+.012);og.gain.exponentialRampToValueAtTime(.0001,t+.38);
+    osc.connect(og);og.connect(out);osc.start(t);osc.stop(t+.40);
+  }catch(e){console.warn('No se pudo reproducir el estallido del motor:',e)}
+}
 const _eyeOff=V(),camRig={pos:V(0,2,4),off:V(0,1.2,3.3),look:V(0,1,0),dir:V(0,0,1),init:false,headP:0,headY:0,headR:0,lookYaw:0,lookPitch:0,sens:.0024,locked:false};
 function startFall(d,imp){
   fallAt=[x,z];state='fall';fallT=0;fs=imp&&imp.leanV?Math.sign(imp.leanV):(lean<0?-1:1);
@@ -6365,20 +6381,20 @@ function mkGPUParticles(count,vShader,fShader,blend=T.AdditiveBlending,extraUnif
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=45;S.add(pts);return{pts,mat};
 }
 // pEmbers eliminado (sustituido por pool ligero de chispas billboard integrado en addExhaustFlames)
-const pSmoke=mkGPUParticles(110,`
-  attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx;uniform vec3 uOrigin,uDir,uVel;varying float vA;
+const pSmoke=mkGPUParticles(150,`
+  attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx,uSpread;uniform vec3 uOrigin,uDir,uVel;varying float vA;
   void main(){
     float age=fract(uTime*.85*aSpd+aSeed);
     float tau=age/(.85*aSpd);
     float lag=tau-(1.-exp(-3.*tau))/3.;
     vec3 wind=vec3(2.8,.18,1.35);
     vec3 turb=vec3(sin(tau*6.+aSeed*40.),sin(tau*4.5+aSeed*23.)*.3,cos(tau*5.5+aSeed*31.))*.14*age;
-    vec3 p=uOrigin+uDir*(age*.45)+aDir*(age*.38)+vec3(0.,age*.55,0.)-uVel*(lag*.42)+wind*tau+turb;
+    vec3 p=uOrigin+uDir*(age*.45)+aDir*(uSpread+age*.38)+vec3(0.,age*.55,0.)-uVel*(lag*.42)+wind*tau+turb;
     vA=smoothstep(0.,.12,age)*(1.-smoothstep(.16,.8,age))*uPow*.052;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp((9.+age*46.)*uPx*7./max(-mv.z,1.),1.5,64.);
     gl_Position=projectionMatrix*mv;
   }`,`
-  varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(.58,.60,.64,a);}`,T.NormalBlending);
+  varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(.58,.60,.64,a);}`,T.NormalBlending,{uSpread:{value:0}});const _smokeOrigin=V();
 // barro, polvo y agua: cada partícula se lanza una vez y la gráfica calcula su vuelo hasta que cae
 const pClod=(()=>{
   const n=2600,P=new Float32Array(n*3),W=new Float32Array(n*3),B=new Float32Array(n*4),g=new T.BufferGeometry();B.fill(-1e4);
@@ -8004,7 +8020,7 @@ function loop(t){
   const rpmN=clamp(rpm/spec.red,0,1.05);
   const FX=exT(bikeIdx,LFS.ex()),contFlame=state==='ride'&&engineOn&&!stall&&rpmN>FX.al?clamp((rpmN-FX.al)*6.5*thr*(.88/FX.al),0,1.15):0;
   const targetFlame=Math.max(contFlame,flamePop>0.75?flamePop*1.35:0)*FX.fk*(1+.45*Math.max(0,bikeHt[bikeIdx]));
-  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx){bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d);if(i===bikeIdx){const hot=bikeHt[i]>.84&&thr>.72&&rn>.76&&state==='ride';rodT=hot?Math.min(2.2,rodT+d):Math.max(0,rodT-d*.65);if(!rodBlown&&rodT>=2.2){rodBlown=true;rodCoolT=0;flamePop=0;say('MOTOR DESBIELADO · ESCAPE AL ROJO');}if(rodBlown){if(bikeHt[i]<.08)rodCoolT+=d;else rodCoolT=0;if(rodCoolT>=30){rodBlown=false;rodT=rodCoolT=0;say('MOTOR RECUPERADO · POTENCIA NORMAL');}}}}}
+  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx){bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d);if(i===bikeIdx){const hot=bikeHt[i]>.84&&thr>.72&&rn>.76&&state==='ride';rodT=hot?Math.min(2.2,rodT+d):Math.max(0,rodT-d*.65);if(!rodBlown&&rodT>=2.2){rodBlown=true;rodCoolT=0;flamePop=0;rodBlastSound();camShake=Math.max(camShake,.24);say('¡EXPLOSIÓN! MOTOR DESBIELADO');}if(rodBlown){if(bikeHt[i]<.08)rodCoolT+=d;else rodCoolT=0;if(rodCoolT>=30){rodBlown=false;rodT=rodCoolT=0;say('MOTOR RECUPERADO · POTENCIA NORMAL');}}}}}
   flamePow+=(targetFlame-flamePow)*Math.min(1,d*26);
   const U=bike.userData;
   if(U.flames){
@@ -8013,7 +8029,7 @@ function loop(t){
     _exDir.set(0,0,1).applyQuaternion(_exQ).normalize();
   }
   _bVel.set(-Math.sin(h)*v,0,-Math.cos(h)*v);
-  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?(rodBlown?1:clamp(.2+thr*.55+rpmN*.35,0,1)):0;
+  pSmoke.mat.uniforms.uTime.value=nowSec;if(rodBlown){body.getWorldPosition(_smokeOrigin);pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=.78;pSmoke.mat.uniforms.uPow.value=1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);
   emitWheel(paused?0:d,nowSec);drawWeather(d,nowSec);
   let wantSpark=0;
   if(state==='ride'&&Math.abs(lean)>.64&&v>10&&surf(x,z).d<6.8){
