@@ -4587,7 +4587,7 @@ function heatGeo(g,b){if(g._htD)return;g._htD=1;const L=HTP[BIKES.indexOf(b)],U=
   U.exM=[];g.traverse(o=>{const G=o.isMesh&&(o.geometry._fullG||o.geometry);if(G&&G._cutG)U.exM.push([o,G])});cutExh(g)}
 // el escape se calienta en el corte y cerca del límite; se enfría solo, antes con aire y lluvia
 // de -1 (frío) a 0 el metal se calienta sin verse: unos 15 s cortando hasta el primer naranja; de 0 a 1 brilla. Al soltar, parado, tarda unos 30 s en apagarse
-const bikeHt=new Float32Array(BIKES.length).fill(-1);function heatStep(k,rN,q,s,d){const up=rN>.975&&q>.5?.16:rN>.80?.075*(rN-.80)/.175*q:0;if(k<0)return clamp(k+(up?up*.445:-.03)*d,-1,1);return clamp(k+(up-(.05+s*.0007+rain*.03)*(.28+k))*d,up?0:-1,1)}
+const bikeHt=new Float32Array(BIKES.length).fill(-1);let rodBlown=false,rodT=0,rodCoolT=0;function heatStep(k,rN,q,s,d){const up=rN>.975&&q>.5?.16:rN>.80?.075*(rN-.80)/.175*q:0;if(k<0)return clamp(k+(up?up*.445:-.03)*d,-1,1);return clamp(k+(up-(.05+s*.0007+rain*.03)*(.28+k))*d,up?0:-1,1)}
 const DIRTU={value:[...Array(6)].map(()=>new T.Vector4(1e6,0,0,0))},DIRT_V='attribute float aHt;varying vec3 vDL;varying float vDk,vDm,vDh,vHt,vTi;uniform vec4 uDB[6];uniform float uHT[6];\n',DIRT_F=`varying vec3 vDL;varying float vDk,vDm,vDh,vHt,vTi;uniform vec2 uHTt;
 float dh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float dn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(dh3(i),dh3(i+vec3(1,0,0)),f.x),mix(dh3(i+vec3(0,1,0)),dh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh3(i+vec3(0,0,1)),dh3(i+vec3(1,0,1)),f.x),mix(dh3(i+vec3(0,1,1)),dh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -5102,7 +5102,7 @@ const K={},once={},GR=[2.85,2.12,1.63,1.3,1.09,.96],
 totG=g=>(spec.gr||GR)[g-1]*(spec.prim||1.93)*(spec.fd||2.8)*LFS.gear(),engNm=r=>torqueAt(spec,r)*LFS.pw(r/spec.red),
 // par en el cigüeñal: curva propia de la moto si la tiene, o parábola genérica
 torqueAt=(s,r)=>{if(r>s.red*1.005)return 0;if(!s.tq)return s.nm*clamp(1-(s.kDrop||1.25)*(r/s.red-s.pk)**2,.42,1);const q=s.tq;let i=1;while(i<q.length-1&&r>q[i][0])i++;const [a,b]=[q[i-1],q[i]];return b[1]+(a[1]-b[1])*clamp((b[0]-r)/(b[0]-a[0]),0,1)},map={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
-let cam=0,auto=true,paused=true,q=1,x=0,z=0,h=0,v=0,lean=0,gear=1,rpm=1400,thr=0,fb=0,rb=0,ax=0,crash=0,stall=false,wh=0,wv=0,whReq=0,km=0,last=0,au,safe,st=0,frame=0,msg='';
+let cam=0,auto=true,paused=true,q=1,x=0,z=0,h=0,v=0,lean=0,gear=1,rpm=1400,thr=0,fb=0,rb=0,ax=0,crash=0,stall=false,wh=0,wv=0,whReq=0,km=0,last=0,au,safe,st=0,frame=0,msg='';let padLookX=0,padLookY=0,padLookBack=false,padCamYaw=0,padCamPitch=0;
 const sus=[0,0],sv=[0,0],press=(k,n)=>{if(n&&!K[k])once[k]=1;K[k]=n};
 let hTh=0,leanG=0,leanV=0,ptk=0,phg=0,pThr=0,pBrakeF=0,pBrakeR=0,pClutch=0,pShiftT=0,pShiftDir=1,autoClutchT=0,bogStallT=0,tankSlap=0,wobPhase=0,wob=0,wasOffRoad=false,engineOn=true,neutral=false,starterT=0,footX=0,footZ=0,footH=0,footV=0,footWalkPhase=0,pushing=false,footDist=0,bikeY=0,bikeVy=0,airborne=false,prevGy=0,surfVy=0,revWalk=0,revPhase=0,away=false,state='ride',doll,bikeRB=null,inp=0,lv=0,fallT=0,vx=0,vz=0,spin=0,fs=1,ay=0,fPitch=0,fPitchV=0,camShake=0,scrapeT=0,lastImp=null,beta=0,betaV=0,whY=0,whV=0,whL=0,whLV=0,whA=false,swV=0,wheelAir=false,washT=0;
 // aviso puntual: se mantiene un momento aunque la física recalcule msg en cada paso
@@ -5980,7 +5980,7 @@ function musicOn(){
 function soundOn(){try{const c=new AudioContext();c._out=c.createGain();c._out.gain.value=cfg.vol;c._ear=c.createBiquadFilter();c._ear.type='lowpass';c._ear.Q.value=.4;c._ear.frequency.value=2e4;c._out.connect(c._ear);c._ear.connect(c.destination);const g=c.createGain(),f=c.createBiquadFilter(),o=[c.createOscillator(),c.createOscillator()],wg=c.createGain(),wf=c.createBiquadFilter(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate,c.sampleRate);o[0].type='sawtooth';o[1].type='square';o.forEach(a=>{a.connect(f);a.start()});f.connect(g);g.connect(c._out);b.getChannelData(0).forEach((_,i,a)=>a[i]=Math.random()*2-1);n.buffer=b;n.loop=true;wf.type='lowpass';wf.frequency.value=700;n.connect(wf);wf.connect(wg);wg.connect(c._out);n.start();const rg=c.createGain(),rf=c.createBiquadFilter();rf.type='bandpass';rf.frequency.value=2600;rf.Q.value=.35;rg.gain.value=0;n.connect(rf);rf.connect(rg);rg.connect(c._out);au={c,g,f,o,wg,rg};engineVoice(au,spec);if(paused)c.suspend();else if(c.state==='suspended')c.resume()}catch(e){console.warn('sin audio:',e)}label()}
 $('snd').onclick=()=>{if(au){au.c.close();au=null;wantSnd=false}else{wantSnd=true;soundOn()}label();saveProgress()};
 let pv={};function pad(){let pads=[];try{pads=[...(navigator.getGamepads?.()||[])]}catch{} // la vista previa puede bloquear el mando
-  const g=pads.find(a=>a);if(!g)return null;const b=i=>g.buttons[i]?.value||0,hit=i=>{const n=b(i)>.5,r=n&&!pv[i];pv[i]=n;return r};if(paused||menuOpen||garageOpen)NAV.pad(g,hit);if(hit(9)){if(menuOpen&&$('settingsPanel').hidden&&$('exitOverlay').hidden)startGame();else pause(!paused)}if(!paused){if(hit(12))toggleMount();if(hit(13)&&state==='ride')toggleNeutral();if(hit(14))togglePush();if(hit(15))toggleEngine()}if(hit(3)&&!paused)nextCam();padHorn=b(11)>.5;if(hit(10)&&!paused)padKick=1;if(hit(2))once.q=1;if(hit(1))once.e=1;if(hit(8))once.r=1;const a=g.axes[0]||0,mv=g.axes[1]||0;return{move:Math.abs(mv)>.15?-mv:0,turn:Math.abs(a)>.12?-Math.sign(a)*(Math.abs(a)-.12)/.88:0,gas:b(7),front:b(6),rear:b(0),clutch:b(4)>.5,lift:b(5)>.5}}
+  const g=pads.find(a=>a);if(!g)return null;const b=i=>g.buttons[i]?.value||0,hit=i=>{const n=b(i)>.5,r=n&&!pv[i];pv[i]=n;return r};if(paused||menuOpen||garageOpen)NAV.pad(g,hit);if(hit(9)){if(menuOpen&&$('settingsPanel').hidden&&$('exitOverlay').hidden)startGame();else pause(!paused)}if(!paused){if(hit(12))toggleMount();if(hit(13)&&state==='ride')toggleNeutral();if(hit(14))togglePush();if(hit(15))toggleEngine()}if(hit(3)&&!paused)nextCam();padHorn=b(8)>.5;if(hit(10)&&!paused)padKick=1;if(!paused){if(hit(5))once.e=1;if(hit(4))once.q=1}padLookBack=b(11)>.5;padLookX=Math.abs(g.axes[2]||0)>.12?g.axes[2]:0;padLookY=Math.abs(g.axes[3]||0)>.12?g.axes[3]:0;const a=g.axes[0]||0,mv=g.axes[1]||0;return{move:Math.abs(mv)>.15?-mv:0,turn:Math.abs(a)>.12?-Math.sign(a)*(Math.abs(a)-.12)/.88:0,gas:b(7),front:b(6),rear:b(0),clutch:b(2)>.5,lift:b(5)>.5}}
 // Choque con otros jugadores: cada moto es una cápsula de 1,9 m. Cada equipo calcula su mitad del golpe (misma masa),
 // así los dos salen empujados. Quien aparece encima de otro lo atraviesa hasta separarse.
 function segNear(ax,az,bx,bz,cx,cz,dx,dz){let b=null;const t=(px,pz,qx,qz,rx,rz,s)=>{const ux=rx-qx,uz=rz-qz,f=clamp(((px-qx)*ux+(pz-qz)*uz)/(ux*ux+uz*uz||1),0,1),ex=px-qx-ux*f,ez=pz-qz-uz*f,l=Math.hypot(ex,ez);if(!b||l<b.l)b={l,x:ex*s,z:ez*s,px:s>0?px:qx+ux*f,pz:s>0?pz:qz+uz*f}};
@@ -6104,7 +6104,7 @@ const lugDip=lugging?Math.sin(performance.now()*.042)*160*clamp(bogStallT,.2,1):
 const tgtRpm=!engineOn?0:starterT>0?1120:stall?0:clutch?id+thr*(spec.red*(spec.sim?1.09:1)-id):lugging?Math.max(380,Math.min(id,wr*.92)+lugDip):Math.max(wr,id+(v<8?thr*4200:0));
 rpm=spec.sim&&clutch&&engineOn?simRev(rpm,tgtRpm,d):rpm+(tgtRpm-rpm)*Math.min(1,d*12);
 const n=rpm/spec.red,torque=engNm(rpm);
-let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/TR*LFS.power()*(lugging?clamp(1-bogStallT*.92,.12,1):1):v>1?-spec.nm*.22*n*LFS.eb()*tot/TR:0;
+let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/TR*LFS.power()*(rodBlown?.16:1)*(lugging?clamp(1-bogStallT*.92,.12,1):1):v>1?-spec.nm*.22*n*LFS.eb()*tot/TR:0;
 const L=spec.L||1.42,H=spec.H||.62,back=!!(K[' ']||I.lift);
 whReq+=((back?1:0)-whReq)*Math.min(1,d*(back?2.8:3.2));
 const wheelieDemand=whReq*whReq*(3-2*whReq),cgBase=spec.cg||.62,cg=cgBase+(.48-cgBase)*wheelieDemand,Nf=clamp(m*(G*(1-cg/L)-ax*H/L),0,m*G),Nr=m*G-Nf,lat=G*Math.abs(Math.tan(lean));
@@ -6365,7 +6365,7 @@ function mkGPUParticles(count,vShader,fShader,blend=T.AdditiveBlending,extraUnif
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=45;S.add(pts);return{pts,mat};
 }
 // pEmbers eliminado (sustituido por pool ligero de chispas billboard integrado en addExhaustFlames)
-const pSmoke=mkGPUParticles(34,`
+const pSmoke=mkGPUParticles(110,`
   attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx;uniform vec3 uOrigin,uDir,uVel;varying float vA;
   void main(){
     float age=fract(uTime*.85*aSpd+aSeed);
@@ -6374,7 +6374,7 @@ const pSmoke=mkGPUParticles(34,`
     vec3 wind=vec3(2.8,.18,1.35);
     vec3 turb=vec3(sin(tau*6.+aSeed*40.),sin(tau*4.5+aSeed*23.)*.3,cos(tau*5.5+aSeed*31.))*.14*age;
     vec3 p=uOrigin+uDir*(age*.45)+aDir*(age*.38)+vec3(0.,age*.55,0.)-uVel*(lag*.42)+wind*tau+turb;
-    vA=smoothstep(0.,.12,age)*(1.-smoothstep(.16,.8,age))*uPow*.013;
+    vA=smoothstep(0.,.12,age)*(1.-smoothstep(.16,.8,age))*uPow*.052;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp((9.+age*46.)*uPx*7./max(-mv.z,1.),1.5,64.);
     gl_Position=projectionMatrix*mv;
   }`,`
@@ -7402,7 +7402,7 @@ function updateCam(t,d){
     if(C.near!==.3){C.near=.3;C.updateProjectionMatrix()}
     head.visible=torso.visible=true;RIDER_FP.value=0;rider.visible=!!riderGeo;if(riderNeck)riderNeck.visible=true;riderLod(rider,false,true);return;
   }
-  updateCameraFov();{const f=speedFeel();if(f>.05&&!paused&&!garageOpen)camShake=Math.max(camShake,f*f*(spec.sc?.030:.012))}
+  if(!paused&&!garageOpen){padCamYaw=clamp(padCamYaw-padLookX*Math.min(d,.05)*2.25,-2.75,2.75);padCamPitch=clamp(padCamPitch-padLookY*Math.min(d,.05)*1.65,-.72,.72);camRig.lookYaw=padLookBack?Math.PI:padCamYaw;camRig.lookPitch=padCamPitch;camRig.orbYaw=padLookBack?Math.PI:padCamYaw;camRig.orbPitch=padCamPitch;}updateCameraFov();{const f=speedFeel();if(f>.05&&!paused&&!garageOpen)camShake=Math.max(camShake,f*f*(spec.sc?.030:.012))}
   const onFoot=state==='foot',falling=state!=='ride'&&!onFoot,dt=Math.min(Math.max(d,1/240),.05);
   // near-clip ajustado por modo de cámara (evita recortes del visor/casco en 1ª persona)
   const wantNear=free.on?.4:paused?.4:(cam===1||cam===2)?.06:.45;
@@ -7999,7 +7999,7 @@ function loop(t){
   const rpmN=clamp(rpm/spec.red,0,1.05);
   const FX=exT(bikeIdx,LFS.ex()),contFlame=state==='ride'&&engineOn&&!stall&&rpmN>FX.al?clamp((rpmN-FX.al)*6.5*thr*(.88/FX.al),0,1.15):0;
   const targetFlame=Math.max(contFlame,flamePop>0.75?flamePop*1.35:0)*FX.fk*(1+.45*Math.max(0,bikeHt[bikeIdx]));
-  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx)bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d)}
+  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx){bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d);if(i===bikeIdx){const hot=bikeHt[i]>.84&&thr>.72&&rn>.76&&state==='ride';rodT=hot?Math.min(2.2,rodT+d):Math.max(0,rodT-d*.65);if(!rodBlown&&rodT>=2.2){rodBlown=true;rodCoolT=0;flamePop=0;say('MOTOR DESBIELADO · ESCAPE AL ROJO');}if(rodBlown){if(bikeHt[i]<.08)rodCoolT+=d;else rodCoolT=0;if(rodCoolT>=30){rodBlown=false;rodT=rodCoolT=0;say('MOTOR RECUPERADO · POTENCIA NORMAL');}}}}}
   flamePow+=(targetFlame-flamePow)*Math.min(1,d*26);
   const U=bike.userData;
   if(U.flames){
@@ -8008,7 +8008,7 @@ function loop(t){
     _exDir.set(0,0,1).applyQuaternion(_exQ).normalize();
   }
   _bVel.set(-Math.sin(h)*v,0,-Math.cos(h)*v);
-  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0;
+  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?(rodBlown?1:clamp(.2+thr*.55+rpmN*.35,0,1)):0;
   emitWheel(paused?0:d,nowSec);drawWeather(d,nowSec);
   let wantSpark=0;
   if(state==='ride'&&Math.abs(lean)>.64&&v>10&&surf(x,z).d<6.8){
