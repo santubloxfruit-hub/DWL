@@ -4665,6 +4665,16 @@ function pose(tuck,hang){
     const q=leg
       ?V(...(bike.userData.peg?[s*bike.userData.peg[0],bike.userData.peg[1],bike.userData.peg[2]]:[s*.24,.4,.2])).lerp(V(s*.36,.07+Math.max(0,_rSw)*.11,.22-_rSw*.24),_rw)
       :V(...(bike.userData.grip?[s*bike.userData.grip[0],bike.userData.grip[1],bike.userData.grip[2]]:[s*.33,1.08,-.36])).sub(PIV).applyAxisAngle(AXIS,steerAng).add(PIV);
+    if(leg&&s<0&&wheelieTrick>.001)q.lerp(V(-.14,sy0+.10,sz0+.18),wheelieTrick);
+    if(leg&&s>0&&towPoseAnchor){
+      const th=towPoseAnchor.h||0,ct=Math.cos(th),sn=Math.sin(th),
+        tx=towPoseAnchor.x-.34*ct,tz=towPoseAnchor.z+.23*sn,
+        dx=tx-x,dz=tz-z,lx=dx*Math.cos(h)-dz*Math.sin(h),lz=dx*Math.sin(h)+dz*Math.cos(h),
+        ty=.40+ground(towPoseAnchor.x,towPoseAnchor.z)-ground(x,z),
+        targetFoot=V(lx,ty,lz),delta=targetFoot.clone().sub(p),reach=l1+l2-.015,dist=delta.length();
+      if(dist>reach)targetFoot.copy(p).addScaledVector(delta,reach/dist);
+      q.lerp(targetFoot,.98);
+    }
     const wv=!leg&&s<0?pWave:0;if(wv>.001){wvD.set(cam===1?-.36:-.93,cam===1?.02:-.40,cam===1?-.93:-.16).normalize();q.lerp(_wvP.copy(p).addScaledVector(wvD,l1+l2-.018),wv)}// saludo motero: brazo izquierdo estirado hacia fuera, con la V de paz
     // Codos recogidos hacia dentro al acoplarse en recta; un poco más abiertos al frenar o en curva
     const kk=leg&&s*pKick>.001?Math.abs(pKick):0;if(kk)q.lerp(V(s*.93,.10,-.34).normalize().multiplyScalar(l1+l2-.03).add(p),kk);
@@ -4717,7 +4727,9 @@ function pose(tuck,hang){
       } else if(s>0){
         fPitch=-rbr*.34; // freno trasero pisa puntera hacia abajo (-)
       }
-      e.rotation.set(fPitch,s*.08,0);
+      if(s>0&&towPoseAnchor)e.rotation.set(-.24,s*.08,0);
+      else if(s<0&&wheelieTrick>.001)e.rotation.set(fPitch-wheelieTrick*.28,s*.08-wheelieTrick*.22,wheelieTrick*.12);
+      else e.rotation.set(fPitch,s*.08,0);
     }
   }
 }
@@ -5097,6 +5109,7 @@ let touchMode=matchMedia('(hover:none) and (pointer:coarse)').matches;
  rider.updateMatrixWorld(true);const l=[];rider.traverse(o=>{if(!dyn.has(o))l.push(o)});batchLeaves(l,o=>{let a=o.parent;while(!dyn.has(a))a=a.parent;return a},()=>'')}
 const bigShadow=o=>{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();return g.boundingSphere.radius>.055};// tornillos y dedos no aportan sombra visible
 rider.traverse(o=>{if(o.isMesh)o.castShadow=bigShadow(o)});S.traverse(o=>{if(o.isMesh&&o!==sky)o.receiveShadow=true});
+let wheelieTrick=0,towTargetId='',towPoseAnchor=null;
 const K={},once={},GR=[2.85,2.12,1.63,1.3,1.09,.96],
 // las dos cuentas que comparten la conducción y el banco de potencia: desarrollo total de una marcha y par del motor a unas vueltas
 totG=g=>(spec.gr||GR)[g-1]*(spec.prim||1.93)*(spec.fd||2.8)*LFS.gear(),engNm=r=>torqueAt(spec,r)*LFS.pw(r/spec.red),
@@ -6131,6 +6144,12 @@ const _tailScrapeFx=(()=>{
 })();
 function step(d,G_){
 let tailScraping=false;
+const trickWant=state==='ride'&&!airborne&&wh>.14&&K.z?1:0;
+wheelieTrick+=(trickWant-wheelieTrick)*Math.min(1,d*6.5);
+towTargetId=selectTowTarget();
+const _towPeer=towTargetId&&MP.peers.get(towTargetId);
+towPoseAnchor=_towPeer?{x:_towPeer.cur.x,z:_towPeer.cur.z,h:_towPeer.cur.h}:null;
+const towAssist=findTowAssist();
 if(state==='foot'){BLV=setLV(root.position.y,x,z);setLV(rider.position.y,footX,footZ)}else if(state==='ride')BLV=setLV(bikeY,x,z);
 const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,rkTr=onTr?rockAmt(tr0.t,tr0.s):0,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.32:mud0,G=9.81,m=LFS.kg()+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.84:.72)+rkTr*.10-mud*.20-wet*.05:.62-wet*.07),I=G_||{};
 // rueda girando en el barro: si insistes con gas a fondo casi parado, cava una zanja profunda y la moto se queda atascada
@@ -6177,8 +6196,8 @@ const tgtRpm=!engineOn?0:starterT>0?1120:stall?0:clutch?id+thr*(spec.red*(spec.s
 rpm=spec.sim&&clutch&&engineOn?simRev(rpm,tgtRpm,d):rpm+(tgtRpm-rpm)*Math.min(1,d*12);
 const n=rpm/spec.red,torque=engNm(rpm);
 let F=!engineOn||clutch||stall?0:thr>.05?torque*thr*tot*.9/TR*LFS.power()*(rodBlown?.16:1)*(lugging?clamp(1-bogStallT*.92,.12,1):1):v>1?-spec.nm*.22*n*LFS.eb()*tot/TR:0;
-const L=spec.L||1.42,H=spec.H||.62,back=!!(K[' ']||I.lift);
-whReq+=((back?1:0)-whReq)*Math.min(1,d*(back?2.8:3.2));
+const L=spec.L||1.42,H=spec.H||.62,back=!!(K[' ']||I.lift),wheelieBrake=!!(K.s||I.front>.15),wheelieTarget=back&&!wheelieBrake?1:0;
+whReq+=(wheelieTarget-whReq)*Math.min(1,d*(wheelieTarget?2.8:wheelieBrake?1.8:3.2));
 const wheelieDemand=whReq*whReq*(3-2*whReq),cgBase=spec.cg||.62,cg=cgBase+(.48-cgBase)*wheelieDemand,Nf=clamp(m*(G*(1-cg/L)-ax*H/L),0,m*G),Nr=m*G-Nf,lat=G*Math.abs(Math.tan(lean));
 let bf=fb*m*G*1.5*LFS.bb()*LFS.br(),br=rb*m*G*1.5*(1-LFS.bb())*LFS.br();const lockF=bf>mu*Nf*1.02,lockR=br>mu*Nr;bf=Math.min(bf,mu*Nf*(lockF?.8:1));br=Math.min(br,mu*Nr*(lockR?.8:1));
 // neumáticos con gran agarre lateral y control de tracción progresivo
@@ -6202,6 +6221,7 @@ LFS.phys(d,F,n0.d>=6.5,n);
 const slope=(ground(x-Math.sin(h),z-Math.cos(h))-ground(x+Math.sin(h),z+Math.cos(h)))/2;
 const cdA=spec.cd||(spec.fair?.64:.88),drag=.28*v*v*cdA;
 let a=(F-(v>.1?bf+br+m*G*(.012+(onTr?.018+mud*(.065+Math.min(mudSink,.25)*.62+Math.min(v,24)*.024):0)+dig*.62)+drag:0))/(m+16+(clutch?0:.012*(tot/TR)**2))-G*clamp(slope,-.3,.3)*(v>.2||thr>.1?1-clamp(dig*8,0,.8):0);a-=Math.abs(Math.sin(beta))*mu*G*.18*(v>.5?1:0);if(crash)a=-9;
+if(towAssist){const towSpeed=clamp(Math.max(0,towAssist.tgt.v||0),0,80/3.6);a+=clamp((towSpeed-v)*5.5,-8,4.8)}
 // salir despacio: con el gas medido la rueda avanza a paso de tortuga aunque el barro frene más que el motor
 if(hv>.1&&!crash&&engineOn&&!neutral&&!stall&&gasM>.12&&v<2.4&&fb<.05&&rb<.05){const k=sst(.12,.32,gasM)*(1-sst(.62,.84,gasM)),vC=(spec.adv?2.3:1.6)*(1-dig*3.4)*k;if(k>.02)a=Math.max(a,clamp((vC-v)*4,-1.2,1.6))}
 const wantRev=state==='ride'&&!crash&&!back&&thr<.05&&v<=.18&&K.s;
@@ -6335,7 +6355,8 @@ lv+=sideS*clamp(vn*.45,.25,2.4);sv[0]-=clamp(vn*.9,.15,2.2);camShake=Math.max(ca
 // chispas desactivadas
 lastImp={type:blunt?'bump':'slide',kind:c.c.kind,vBefore:v0,vAfter:vNew,vn,vt,angleDeg:ang,crashed:false,t:c.t};
 rem*=1-c.t;if(Math.hypot(bvx,bvz)*d*rem<1e-4)break}
-if(rodBlown&&state==='ride')v=clamp(v,-40/3.6,40/3.6);
+if(rodBlown&&state==='ride'&&!towAssist&&!towTargetId)v=clamp(v,-40/3.6,40/3.6);
+if(towAssist||towTargetId)v=clamp(v,-80/3.6,80/3.6);
 if(impCrashed)return;
 const gy=ground(x,z),onGpRoad=n0.s&&(n0.s.id===25||n0.s.id===MOTO_TRACK_ID)&&n0.d<12,outMap=!onGpRoad&&Math.max(Math.abs(x),Math.abs(z))>ER_HALF-60;if(outMap||(n0.d>6.6&&gy-ground(oldX,oldZ)>2.2+v*d)||gy<-8){x=oldX;z=oldZ;v=0;crash=crash||1.5}else if(!hitAny&&v>0)km+=v*d/1000;
 if(crash){crash=0;startFall(d);return}
@@ -8264,10 +8285,13 @@ function mkRemoteRider(col,st){
 function posePeer(pr,spd){
   const wv0=pWave,kk0=pKick;pWave=pr.wv||0;pKick=pr.kk||0;
   const c=pr.cur,t=pr.tgt,src=rigOf(rider);if(!rigTmp)rigTmp=src.map(()=>({position:V(),quaternion:new T.Quaternion(),scale:V()}));
-  rigCopy(src,rigTmp);const keep=[cam,bike,pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk,revPhase,footWalkPhase],j=J.slice();
-  cam=0;bike=pr.bike;pThr=t.thr||0;pBrakeF=c.brk;pBrakeR=pClutch=pShiftT=0;revWalk=c.revWalk;revPhase=footWalkPhase=pr.walkPh;
+  rigCopy(src,rigTmp);const ownAnchor={x,z,h},keep=[cam,bike,pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk,revPhase,footWalkPhase,x,z,h,wheelieTrick,towTargetId,towPoseAnchor],j=J.slice();
+  cam=0;bike=pr.bike;x=c.x;z=c.z;h=c.h;wheelieTrick=clamp(t.stunt||0,0,1);towTargetId=typeof t.towTo==='string'?t.towTo:'';
+  const targetPeer=towTargetId&&MP.peers.get(towTargetId);
+  towPoseAnchor=towTargetId===MP.selfId?ownAnchor:targetPeer?{x:targetPeer.cur.x,z:targetPeer.cur.z,h:targetPeer.cur.h}:null;
+  pThr=t.thr||0;pBrakeF=c.brk;pBrakeR=pClutch=pShiftT=0;revWalk=c.revWalk;revPhase=footWalkPhase=pr.walkPh;
   try{if(t.foot){footAt=[c.fx,c.fz,c.fh,c.x,c.z,c.h];if(pr.mn!==undefined)poseMount(pr.mn);else poseFoot(spd,pr.turn||0,!!t.push,{rev:pr.rev||0,side:pr.side||0})}else pose(c.tuck,c.hang);rigCopy(src,pr.rider.userData.rig.map((o,i)=>i?o:{position:V(),quaternion:new T.Quaternion(),scale:V()}))}
-  finally{footAt=null;[cam,bike,pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk,revPhase,footWalkPhase]=keep;J.length=0;J.push(...j);rigCopy(rigTmp,src);pWave=wv0;pKick=kk0}
+  finally{footAt=null;[cam,bike,pThr,pBrakeF,pBrakeR,pClutch,pShiftT,revWalk,revPhase,footWalkPhase,x,z,h,wheelieTrick,towTargetId,towPoseAnchor]=keep;J.length=0;J.push(...j);rigCopy(rigTmp,src);pWave=wv0;pKick=kk0}
 }
 // faro y piloto trasero: destello que solo se ve de frente (o por detrás), pegado a la moto, y haz sobre el suelo
 const glareGeo=new T.PlaneGeometry(1,1);
@@ -8435,7 +8459,7 @@ function mpConnect(autoLaunch){
   const stale=()=>MP.ws!==ws;let up=false;const t0=setTimeout(()=>{if(!stale()&&!up)try{ws.close()}catch{}},7000);
   ws.onopen=()=>{
     clearTimeout(t0);if(stale())return;MP.joinT=Date.now();
-    ws.send(JSON.stringify({type:'join',room:MP.room,name:MP.name,style:myStyle(),bikeIdx,x,y:root.position.y,z,h:wrapH(h),lean,wh,v,gear,rpm,steer:bike?.userData?.steer?.rotation?.y||0,sus0:sus[0],sus1:sus[1],fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,rodBlown,foot:state==='foot',fx:state==='foot'?footX:x,fz:state==='foot'?footZ:z,fh:wrapH(state==='foot'?footH:h)}));
+    ws.send(JSON.stringify({type:'join',room:MP.room,name:MP.name,style:myStyle(),bikeIdx,fuel:+LFS.fuel.toFixed(3),stunt:+wheelieTrick.toFixed(2),towTo:'',towGas:0,x,y:root.position.y,z,h:wrapH(h),lean,wh,v,gear,rpm,steer:bike?.userData?.steer?.rotation?.y||0,sus0:sus[0],sus1:sus[1],fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,rodBlown,foot:state==='foot',fx:state==='foot'?footX:x,fz:state==='foot'?footZ:z,fh:wrapH(state==='foot'?footH:h)}));
     if(autoLaunch&&menuOpen)startGame();
   };
   ws.onmessage=ev=>{
@@ -8488,11 +8512,41 @@ function peerSeen(pr){const c=pr.cur,t=pr.tgt,X=t.foot&&Number.isFinite(c.fx)?c.
   _pS.center.set(X,c.y+1,Z);_pS.radius=3;let s=sun.castShadow&&sun.shadow._frustum.intersectsSphere(_pS);
   if(!s){const m=-(5+d*.18);s=_vF.planes[0].distanceToPoint(_pS.center)>m&&_vF.planes[1].distanceToPoint(_pS.center)>m;if(!s&&_mirOn)s=d<140}
   const was=pr.see;pr.see=s?1:0;return s&&!(was&&d>80&&(frame+pr.id.length)%2)?1:0}
+function selectTowTarget(){
+  if(!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||thr<.08||crash||airborne)return'';
+  let best='',bestD=2.0;
+  for(const pr of MP.peers.values()){
+    const t=pr.tgt||{};
+    if(!t.rodBlown&&!(Number.isFinite(t.fuel)&&t.fuel<=.002))continue;
+    if(t.fall||t.foot||t.gar||!Number.isFinite(t.x)||!Number.isFinite(t.z)||!Number.isFinite(t.h))continue;
+    if(performance.now()/1000-(pr.rt||0)>.45)continue;
+    const dx=t.x-x,dz=t.z-z,co=Math.cos(h),si=Math.sin(h),
+      side=dx*co-dz*si,along=dx*si+dz*co,
+      dist=Math.hypot(dx,dz),dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
+    if(side<.75||side>1.7||Math.abs(along)>.95||dist>bestD||Math.abs(dh)>.62||Math.abs(t.v||0)>80/3.6+.5)continue;
+    bestD=dist;best=pr.id;
+  }
+  return best;
+}
+function findTowAssist(){
+  if(!MP.on||!MP.selfId||state!=='ride'||(!rodBlown&&LFS.fuel>.002))return null;
+  let best=null,bestD=3.2;
+  for(const pr of MP.peers.values()){
+    const t=pr.tgt||{};
+    if(t.towTo!==MP.selfId||t.fall||t.foot||t.gar||!t.eng||t.rodBlown||!(t.fuel>.002)||t.thr<.06)continue;
+    if(performance.now()/1000-(pr.rt||0)>.40)continue;
+    const dx=t.x-x,dz=t.z-z,dist=Math.hypot(dx,dz),
+      dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
+    if(dist>bestD||Math.abs(dh)>.75||Math.abs(t.v||0)>80/3.6+.5)continue;
+    bestD=dist;best=pr;
+  }
+  return best;
+}
 function mpTick(nowSec,dt){
   if(MP.on&&MP.ws&&MP.ws.readyState===1&&nowSec-(MP.pingT||-99)>15){MP.pingT=nowSec;MP.ws.send(JSON.stringify({type:'ping',t:Date.now()}))}// el reloj común: cielo, lluvia y tráfico
   if(MP.on&&MP.ws&&MP.ws.readyState===1&&nowSec-MP.lastSend>.055){
     MP.lastSend=nowSec;
-    MP.ws.send(JSON.stringify({type:'state',bikeIdx,dirt:dirtCode(DIRTS[bikeIdx]),x:+x.toFixed(2),y:+root.position.y.toFixed(2),z:+z.toFixed(2),h:+wrapH(state==='ride'?h+whY:h).toFixed(3),lean:+(state==='ride'?leanV+whL:lean).toFixed(3),wh:+wh.toFixed(3),v:+v.toFixed(1),gear,rpm:Math.round(rpm),steer:+(bike?.userData?.steer?.rotation?.y||0).toFixed(3),sus0:+sus[0].toFixed(3),sus1:+sus[1].toFixed(3),fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,rodBlown,foot:state==='foot',fx:+(state==='foot'?footX:x).toFixed(2),fz:+(state==='foot'?footZ:z).toFixed(2),fh:+wrapH(state==='foot'?footH:h).toFixed(3),push:state==='foot'&&pushing,wave:waveT>0,kick:kickOn,mnt:state!=='foot'?-1:mnt?+mnt.u.toFixed(3):gasOn&&footRev>.3?2:-1,tuck:+ptk.toFixed(2),hang:+phg.toFixed(2),thr:+thr.toFixed(2),brk:+fb.toFixed(2),light:engineOn&&(!window._dwlReady||cfg.light>0),revWalk:+revWalk.toFixed(2),horn:hornOn,gar:garageOpen,doll:dollMsg(),hit:MP.hit}));
+    MP.ws.send(JSON.stringify({type:'state',bikeIdx,fuel:+LFS.fuel.toFixed(3),stunt:+wheelieTrick.toFixed(2),towTo:towTargetId,towGas:+thr.toFixed(2),dirt:dirtCode(DIRTS[bikeIdx]),x:+x.toFixed(2),y:+root.position.y.toFixed(2),z:+z.toFixed(2),h:+wrapH(state==='ride'?h+whY:h).toFixed(3),lean:+(state==='ride'?leanV+whL:lean).toFixed(3),wh:+wh.toFixed(3),v:+v.toFixed(1),gear,rpm:Math.round(rpm),steer:+(bike?.userData?.steer?.rotation?.y||0).toFixed(3),sus0:+sus[0].toFixed(3),sus1:+sus[1].toFixed(3),fall:state==='fall'||state==='slide'||state==='recover',eng:engineOn,rodBlown,foot:state==='foot',fx:+(state==='foot'?footX:x).toFixed(2),fz:+(state==='foot'?footZ:z).toFixed(2),fh:+wrapH(state==='foot'?footH:h).toFixed(3),push:state==='foot'&&pushing,wave:waveT>0,kick:kickOn,mnt:state!=='foot'?-1:mnt?+mnt.u.toFixed(3):gasOn&&footRev>.3?2:-1,tuck:+ptk.toFixed(2),hang:+phg.toFixed(2),thr:+thr.toFixed(2),brk:+fb.toFixed(2),light:engineOn&&(!window._dwlReady||cfg.light>0),revWalk:+revWalk.toFixed(2),horn:hornOn,gar:garageOpen,doll:dollMsg(),hit:MP.hit}));
   }
   const k=1-Math.exp(-12*Math.min(dt,.05));
   for(const pr of MP.peers.values()){

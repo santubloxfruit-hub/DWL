@@ -45,6 +45,10 @@ interface PlayerState {
   fall: boolean;
   eng: boolean;
   rodBlown: boolean;
+  fuel: number;
+  towTo: string;
+  towGas: number;
+  stunt: number;
   foot: boolean;
   push: boolean;
   mnt: number;
@@ -690,6 +694,10 @@ export class ErrorOverlay extends HTMLElement {}
           fall: Boolean(msg.fall),
           eng: msg.eng !== false,
           rodBlown: Boolean(msg.rodBlown),
+          fuel: clamp(msg.fuel, 0, 1, 1),
+          towTo: '',
+          towGas: 0,
+          stunt: clamp(msg.stunt, 0, 1, 0),
           foot: Boolean(msg.foot),
           push: Boolean(msg.push),
           mnt: clamp(msg.mnt, -1, 2, -1),
@@ -783,6 +791,10 @@ export class ErrorOverlay extends HTMLElement {}
         player.fall = Boolean(msg.fall);
         player.eng = msg.eng !== false;
         player.rodBlown = Boolean(msg.rodBlown);
+        player.fuel = clamp(msg.fuel, 0, 1, 1);
+        player.stunt = clamp(msg.stunt, 0, 1, 0);
+        player.towTo = '';
+        player.towGas = 0;
         player.foot = Boolean(msg.foot);
         player.push = Boolean(msg.push);
         player.mnt = clamp(msg.mnt, -1, 2, -1);
@@ -802,6 +814,23 @@ export class ErrorOverlay extends HTMLElement {}
         player.gar = msg.gar === true;
         player.doll = player.fall ? readDoll(msg.doll) : null;
         player.hit = readHit(msg.hit);
+        // El remolque solo se autoriza dentro de la sala y con motos paralelas.
+        const requestedTow = typeof msg.towTo === 'string' && msg.towTo.length <= 64 ? msg.towTo : '';
+        const towTarget = requestedTow ? room.get(requestedTow) : undefined;
+        if (towTarget && towTarget.id !== id && player.eng && player.fuel > 0.002 && !player.rodBlown && !player.fall && !player.foot && !player.gar && player.thr > 0.06 &&
+            (towTarget.rodBlown || towTarget.fuel <= 0.002) && !towTarget.fall && !towTarget.foot && !towTarget.gar && Date.now() - towTarget.updatedAt < 1000) {
+          const dx = towTarget.x - player.x, dz = towTarget.z - player.z;
+          const side = dx * Math.cos(player.h) - dz * Math.sin(player.h);
+          const along = dx * Math.sin(player.h) + dz * Math.cos(player.h);
+          const distance = Math.hypot(dx, dz);
+          const heading = Math.atan2(Math.sin(towTarget.h - player.h), Math.cos(towTarget.h - player.h));
+          const alreadyTowed = Array.from(room.values()).some((p) => p.id !== id && p.towTo === towTarget.id && Date.now() - p.updatedAt < 250);
+          if (!alreadyTowed && side >= 0.75 && side <= 1.7 && Math.abs(along) <= 0.95 && distance <= 2.0 && Math.abs(heading) <= 0.62) {
+            player.towTo = towTarget.id;
+            player.towGas = clamp(msg.towGas, 0, 1, player.thr);
+            player.v = clamp(player.v, -80 / 3.6, 80 / 3.6, 0);
+          }
+        }
         player.updatedAt = Date.now();
 
         broadcastRoom(
@@ -825,6 +854,10 @@ export class ErrorOverlay extends HTMLElement {}
             fall: player.fall,
             eng: player.eng,
             rodBlown: player.rodBlown,
+            fuel: player.fuel,
+            towTo: player.towTo,
+            towGas: player.towGas,
+            stunt: player.stunt,
             foot: player.foot,
             push: player.push,
             mnt: player.mnt,
