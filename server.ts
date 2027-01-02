@@ -618,6 +618,7 @@ export class ErrorOverlay extends HTMLElement {}
 
     let windowStart = 0;
     let windowCount = 0;
+    let lastBlastAt = 0;
 
     ws.on('message', (data) => {
       const now = Date.now();
@@ -734,6 +735,14 @@ export class ErrorOverlay extends HTMLElement {}
         } else if (msg.type === 'race:record' && isValidTrack(msg.track)) {
           submitRecord(msg.track, player.name, msg.bikeIdx ?? player.bikeIdx, msg.t);
         }
+        return;
+      }
+
+      if (msg.type === 'blast' && currentRoom) {
+        const player = rooms.get(currentRoom)?.get(id);
+        if (!player || now - lastBlastAt < 3500) return;
+        lastBlastAt = now;
+        broadcastRoom(currentRoom, {type: 'player:blast', id}, ws);
         return;
       }
 

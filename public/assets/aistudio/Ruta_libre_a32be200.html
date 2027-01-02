@@ -8092,7 +8092,7 @@ function loop(t){
   const rpmN=clamp(rpm/spec.red,0,1.05);
   const FX=exT(bikeIdx,LFS.ex()),contFlame=state==='ride'&&engineOn&&!stall&&rpmN>FX.al?clamp((rpmN-FX.al)*6.5*thr*(.88/FX.al),0,1.15):0;
   const targetFlame=Math.max(contFlame,flamePop>0.75?flamePop*1.35:0)*FX.fk*(1+.45*Math.max(0,bikeHt[bikeIdx]));
-  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx){bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d);if(i===bikeIdx){const hot=bikeHt[i]>.84&&thr>.72&&rn>.76&&state==='ride';rodT=hot?Math.min(2.2,rodT+d):Math.max(0,rodT-d*.65);if(!rodBlown&&rodT>=2.2){rodBlown=true;rodCoolT=0;flamePop=0;rodBlastSound();triggerRodExplosion();camShake=Math.max(camShake,.62);say('¡EXPLOSIÓN! MOTOR DESBIELADO');}if(rodBlown){if(bikeHt[i]<.08)rodCoolT+=d;else rodCoolT=0;if(rodCoolT>=30){rodBlown=false;rodT=rodCoolT=0;say('MOTOR RECUPERADO · POTENCIA NORMAL');}}}}}
+  if(!paused){const rn=state==='ride'&&engineOn&&!stall?rpm/spec.red:0;for(let i=0;i<bikeHt.length;i++)if(bikeHt[i]>-1||i===bikeIdx){bikeHt[i]=heatStep(bikeHt[i],i===bikeIdx?rn:0,thr,i===bikeIdx?Math.abs(v):0,d);if(i===bikeIdx){const hot=bikeHt[i]>.84&&thr>.72&&rn>.76&&state==='ride';rodT=hot?Math.min(2.2,rodT+d):Math.max(0,rodT-d*.65);if(!rodBlown&&rodT>=2.2){rodBlown=true;rodCoolT=0;flamePop=0;rodBlastSound();try{if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({type:'blast'}))}catch(e){console.warn('No se pudo enviar la explosión online:',e)}triggerRodExplosion();camShake=Math.max(camShake,.62);say('¡EXPLOSIÓN! MOTOR DESBIELADO');}if(rodBlown){if(bikeHt[i]<.08)rodCoolT+=d;else rodCoolT=0;if(rodCoolT>=30){rodBlown=false;rodT=rodCoolT=0;say('MOTOR RECUPERADO · POTENCIA NORMAL');}}}}}
   flamePow+=(targetFlame-flamePow)*Math.min(1,d*26);
   const U=bike.userData;
   if(U.flames){
@@ -8330,6 +8330,37 @@ function hornTick(dt){
   const want=state==='ride'&&!paused&&!menuOpen&&!garageOpen&&(K.h||padHorn);hornT=want?.14:Math.max(0,hornT-dt);hornOn=hornT>0;// un toque corto también llega a los demás
   if(!au||!au.x)return;if(myHorn&&(myHorn.c!==au.c||myHorn.i!==bikeIdx)){myHorn.stop();myHorn=null}if(!myHorn){if(!hornOn)return;myHorn=mkHorn(au.c,au.x.dry,bikeIdx)}myHorn.set(hornOn?.13:0,au.c.currentTime)}
 function peerHorn(pr,vol,pan,dop,now){let w=pr.hornV;if(w&&(w.c!==au.c||w.i!==pr.bikeIdx)){w.stop();w=pr.hornV=null}if(!w){if(vol<=0)return;w=pr.hornV=mkHorn(au.c,au.x.dry,pr.bikeIdx)}w.set(vol,now,pan,dop)}
+function peerBlastSound(pr){
+  if(!au||!au.c||!au.x||au.c.state==='closed'||!pr||!pr.cur)return;
+  try{
+    const c=au.c,t=c.currentTime,dx=pr.cur.x-C.position.x,dy=(pr.cur.y||0)-C.position.y,dz=pr.cur.z-C.position.z,D=Math.hypot(dx,dy,dz);
+    _pR.set(1,0,0).applyQuaternion(C.quaternion);
+    const pan=clamp((dx*_pR.x+dy*_pR.y+dz*_pR.z)/(D||1),-1,1);
+    const attenuation=.14+.86/(1+Math.pow(D/65,1.15));
+    const bus=c.createGain(),st=c.createStereoPanner?c.createStereoPanner():c.createGain();
+    bus.gain.setValueAtTime(attenuation*.82,t);
+    if(st.pan)st.pan.setValueAtTime(pan,t);
+    bus.connect(st);st.connect(au.x.dry);
+    const n=Math.floor(c.sampleRate*1.6),buf=c.createBuffer(1,n,c.sampleRate),data=buf.getChannelData(0);
+    for(let i=0;i<n;i++){const fade=1-i/n;data[i]=(Math.random()*2-1)*fade*fade}
+    const boom=c.createBufferSource(),lp=c.createBiquadFilter(),bg=c.createGain();
+    boom.buffer=buf;lp.type='lowpass';lp.frequency.setValueAtTime(1350,t);lp.frequency.exponentialRampToValueAtTime(48,t+1.42);
+    bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime(1.1,t+.012);bg.gain.exponentialRampToValueAtTime(.0001,t+1.52);
+    boom.connect(lp);lp.connect(bg);bg.connect(bus);boom.start(t);boom.stop(t+1.6);
+    const sub=c.createOscillator(),sg=c.createGain();sub.type='sine';sub.frequency.setValueAtTime(52,t);sub.frequency.exponentialRampToValueAtTime(22,t+.82);
+    sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(.92,t+.016);sg.gain.exponentialRampToValueAtTime(.0001,t+.94);
+    sub.connect(sg);sg.connect(bus);sub.start(t);sub.stop(t+.96);
+    const crack=c.createBufferSource(),hp=c.createBiquadFilter(),cg=c.createGain();
+    crack.buffer=buf;hp.type='highpass';hp.frequency.setValueAtTime(3400,t);hp.frequency.exponentialRampToValueAtTime(600,t+.24);
+    cg.gain.setValueAtTime(.0001,t);cg.gain.exponentialRampToValueAtTime(.48,t+.004);cg.gain.exponentialRampToValueAtTime(.0001,t+.28);
+    crack.connect(hp);hp.connect(cg);cg.connect(bus);crack.start(t);crack.stop(t+.30);
+    const rumble=c.createBufferSource(),rl=c.createBiquadFilter(),rg=c.createGain();
+    rumble.buffer=buf;rl.type='lowpass';rl.frequency.setValueAtTime(420,t+.12);rl.frequency.exponentialRampToValueAtTime(58,t+1.5);
+    rg.gain.setValueAtTime(.0001,t+.12);rg.gain.exponentialRampToValueAtTime(.42,t+.22);rg.gain.exponentialRampToValueAtTime(.0001,t+1.55);
+    rumble.connect(rl);rl.connect(rg);rg.connect(bus);rumble.start(t+.12);rumble.stop(t+1.58);
+    setTimeout(()=>{try{bus.disconnect();st.disconnect()}catch{}},1900);
+  }catch(e){console.warn('No se pudo reproducir la explosión online:',e)}
+}
 function dropVoice(pr){const w=pr.voice;if(!w)return;pr.voice=null;if(w.e4){e4N--;w.e4.port.postMessage(0);w.e4.disconnect()}try{w.src.forEach(q=>q.stop())}catch{}try{w.pn.disconnect()}catch{}}
 const _pR=V();
 function peerAudio(dt){
@@ -8411,6 +8442,7 @@ function mpConnect(autoLaunch){
     if(m.type==='init'){up=true;clockSync(m.now,Date.now()-MP.joinT,1);MP.on=true;MP.failCount=0;MP.selfId=m.selfId;MP.room=m.room;mySuit(m.color);clearPeers();(m.players||[]).forEach(addOrUpdatePeer);TRAF.net({full:1,b:m.traf});if(m.records)REC.set(m.records);updateMpUI()}
     else if(m.type==='player:joined'&&m.player&&m.player.id!==MP.selfId){addOrUpdatePeer(m.player)}
     else if(m.type==='player:state'&&m.id!==MP.selfId){addOrUpdatePeer(m)}
+    else if(m.type==='player:blast'&&m.id!==MP.selfId){const pr=MP.peers.get(m.id);if(pr)peerBlastSound(pr)}
     else if(m.type==='player:style'){const pr=MP.peers.get(m.id);if(pr)stylePeer(pr,m.style)}
     else if(m.type==='player:left'){removePeer(m.id)}
     else if(m.type==='pong')clockSync(m.now,Date.now()-m.t)
