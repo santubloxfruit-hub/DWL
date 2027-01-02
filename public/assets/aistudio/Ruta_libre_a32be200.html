@@ -4686,8 +4686,9 @@ function pose(tuck,hang){
         dx=tx-x,dz=tz-z,lx=dx*Math.cos(h)-dz*Math.sin(h),lz=dx*Math.sin(h)+dz*Math.cos(h),
         ty=.40+ground(towPoseAnchor.x,towPoseAnchor.z)-ground(x,z),
         targetFoot=V(lx,ty,lz),delta=targetFoot.clone().sub(p),reach=l1+l2-.015,dist=delta.length();
-      if(dist>reach)targetFoot.copy(p).addScaledVector(delta,reach/dist);
-      q.lerp(targetFoot,.98);
+      const safeReach=reach*.78;
+      if(dist>safeReach)targetFoot.copy(p).addScaledVector(delta,safeReach/dist);
+      q.lerp(targetFoot,.72);
     }
     const wv=!leg&&s<0?pWave:0;if(wv>.001){wvD.set(cam===1?-.36:-.93,cam===1?.02:-.40,cam===1?-.93:-.16).normalize();q.lerp(_wvP.copy(p).addScaledVector(wvD,l1+l2-.018),wv)}// saludo motero: brazo izquierdo estirado hacia fuera, con la V de paz
     // Codos recogidos hacia dentro al acoplarse en recta; un poco más abiertos al frenar o en curva
@@ -6165,7 +6166,7 @@ wheelieTrick+=(trickWant-wheelieTrick)*Math.min(1,d*6.5);
 towTargetId=selectTowTarget();
 const _towPeer=towRequestId&&MP.peers.get(towRequestId);
 const _towDistance=_towPeer?Math.hypot(_towPeer.cur.x-x,_towPeer.cur.z-z):Infinity;
-towPoseAnchor=_towPeer&&towPeerBroken(_towPeer,2.5)&&_towDistance<=5.8?{x:_towPeer.cur.x,z:_towPeer.cur.z,h:_towPeer.cur.h}:null;
+towPoseAnchor=_towPeer&&towPeerBroken(_towPeer,2.5)&&_towDistance<=2.8?{x:_towPeer.cur.x,z:_towPeer.cur.z,h:_towPeer.cur.h}:null;
 const towAssist=findTowAssist();
 if(state==='foot'){BLV=setLV(root.position.y,x,z);setLV(rider.position.y,footX,footZ)}else if(state==='ride')BLV=setLV(bikeY,x,z);
 const tr0=state==='ride'&&!LV?nearTrail(x,z):null,onTr=!!tr0&&tr0.d<3.8&&surf(x,z).d>6.5,rkTr=onTr?rockAmt(tr0.t,tr0.s):0,mud0=onTr?mudAmt(tr0.t,tr0.s):0,mud=tr0&&tr0.t.cross?mud0*.32:mud0,G=9.81,m=LFS.kg()+75,n0=surf(x,z),pud=n0.d<6.5&&!LV&&!_inTunFrame?puddleAt(x,z):0,mu=LFS.mu(n0.d<6.5)*(n0.d<6.5?1.22-wet*.05-pud*.50:onTr?(spec.adv?.84:.72)+rkTr*.10-mud*.20-wet*.05:.62-wet*.07),I=G_||{};
@@ -6239,7 +6240,7 @@ LFS.phys(d,F,n0.d>=6.5,n);
 const slope=(ground(x-Math.sin(h),z-Math.cos(h))-ground(x+Math.sin(h),z+Math.cos(h)))/2;
 const cdA=spec.cd||(spec.fair?.64:.88),drag=.28*v*v*cdA;
 let a=(F-(v>.1?bf+br+m*G*(.012+(onTr?.018+mud*(.065+Math.min(mudSink,.25)*.62+Math.min(v,24)*.024):0)+dig*.62)+drag:0))/(m+16+(clutch?0:.012*(tot/TR)**2))-G*clamp(slope,-.3,.3)*(v>.2||thr>.1?1-clamp(dig*8,0,.8):0);a-=Math.abs(Math.sin(beta))*mu*G*.18*(v>.5?1:0);if(crash)a=-9;
-if(towAssist){const towSpeed=clamp(Math.max(0,towAssist.tgt.v||0),0,80/3.6);a+=clamp((towSpeed-v)*5.5,-8,4.8)}
+if(towAssist){const towSpeed=clamp(Math.max(0,towAssist.tgt.v||0),0,80/3.6);a+=clamp((towSpeed-v)*7.5,-12,8)}
 // salir despacio: con el gas medido la rueda avanza a paso de tortuga aunque el barro frene más que el motor
 if(hv>.1&&!crash&&engineOn&&!neutral&&!stall&&gasM>.12&&v<2.4&&fb<.05&&rb<.05){const k=sst(.12,.32,gasM)*(1-sst(.62,.84,gasM)),vC=(spec.adv?2.3:1.6)*(1-dig*3.4)*k;if(k>.02)a=Math.max(a,clamp((vC-v)*4,-1.2,1.6))}
 const wantRev=state==='ride'&&!crash&&!back&&thr<.05&&v<=.18&&K.s;
@@ -8608,7 +8609,7 @@ function findTowAssist(){
   let best=null,bestD=5.8;
   for(const pr of MP.peers.values()){
     const t=pr.tgt||{};
-    if(t.towTo!==MP.selfId||t.fall||t.foot||t.gar||!t.eng||t.rodBlown||!(t.fuel>.002)||t.thr<.06)continue;
+    if(t.towTo!==MP.selfId||t.fall||t.foot||t.gar||!t.eng||t.rodBlown||!(t.fuel>.002))continue;
     if(performance.now()/1000-(pr.rt||0)>1.2)continue;
     const dx=t.x-x,dz=t.z-z,dist=Math.hypot(dx,dz),
       dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
