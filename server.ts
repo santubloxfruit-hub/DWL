@@ -44,6 +44,7 @@ interface PlayerState {
   sus1: number;
   fall: boolean;
   eng: boolean;
+  rodBlown: boolean;
   foot: boolean;
   push: boolean;
   mnt: number;
@@ -687,6 +688,7 @@ export class ErrorOverlay extends HTMLElement {}
           sus1: clamp(msg.sus1, -0.15, 0.15, 0),
           fall: Boolean(msg.fall),
           eng: msg.eng !== false,
+          rodBlown: Boolean(msg.rodBlown),
           foot: Boolean(msg.foot),
           push: Boolean(msg.push),
           mnt: clamp(msg.mnt, -1, 2, -1),
@@ -771,6 +773,7 @@ export class ErrorOverlay extends HTMLElement {}
         player.sus1 = clamp(msg.sus1, -0.15, 0.15, player.sus1);
         player.fall = Boolean(msg.fall);
         player.eng = msg.eng !== false;
+        player.rodBlown = Boolean(msg.rodBlown);
         player.foot = Boolean(msg.foot);
         player.push = Boolean(msg.push);
         player.mnt = clamp(msg.mnt, -1, 2, -1);
@@ -812,6 +815,7 @@ export class ErrorOverlay extends HTMLElement {}
             sus1: player.sus1,
             fall: player.fall,
             eng: player.eng,
+            rodBlown: player.rodBlown,
             foot: player.foot,
             push: player.push,
             mnt: player.mnt,
