@@ -6439,26 +6439,27 @@ function mkGPUParticles(count,vShader,fShader,blend=T.AdditiveBlending,extraUnif
 // pEmbers eliminado (sustituido por pool ligero de chispas billboard integrado en addExhaustFlames)
 const _pcSmoke=!touchMode;
 const pSmoke=mkGPUParticles(_pcSmoke?1300:150,`
-  attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx,uSpread,uDense;uniform vec3 uOrigin,uDir,uVel;varying float vA;
+  attribute float aSeed,aSpd;attribute vec3 aDir;uniform float uTime,uPow,uPx,uSpread,uDense,uFail;uniform vec3 uOrigin,uDir,uVel;varying float vA;
   void main(){
     float age=fract(uTime*.85*aSpd+aSeed);
     float tau=age/(.85*aSpd);
     float lag=tau-(1.-exp(-3.*tau))/3.;
     float speed=length(uVel);
-    float moveBlend=smoothstep(.4,4.5,speed);
+    float moveBlend=smoothstep(.35,2.8,speed);
+    vec3 airflow=speed>.01?-normalize(uVel)*min(speed*.16,3.8):vec3(0.);
     vec3 wind=vec3(2.8,.18,1.35);
     vec3 turb=vec3(sin(tau*6.+aSeed*40.),sin(tau*4.5+aSeed*23.)*.3,cos(tau*5.5+aSeed*31.))*.14*age;
     vec3 normalP=uOrigin+uDir*(age*.45)+aDir*(uSpread+age*.38)+vec3(0.,age*.55,0.)-uVel*(lag*.42)+wind*tau+turb;
-    vec3 rise=vec3(0.,age*5.0,0.);
-    vec3 trail=-uVel*(lag*.62)+vec3(0.,age*1.65,0.);
-    vec3 lateral=vec3(aDir.x,aDir.y*.35,aDir.z)*(uSpread*.24+age*.28);
+    vec3 rise=vec3(0.,age*.38,0.);
+    vec3 trail=airflow*lag+vec3(0.,age*.14,0.);
+    vec3 lateral=vec3(aDir.x,aDir.y*.22,aDir.z)*(uSpread*.18+age*.16);
     vec3 blownP=uOrigin+mix(rise,trail,moveBlend)+lateral+turb;
-    vec3 p=mix(normalP,blownP,uDense);
+    vec3 p=mix(normalP,blownP,uFail);
     vA=smoothstep(0.,.12,age)*(1.-smoothstep(.16,.8,age))*uPow*mix(.052,.115,uDense);
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(mix(9.+age*46.,16.+age*88.,uDense)*uPx*7./max(-mv.z,1.),1.5,mix(64.,112.,uDense));
     gl_Position=projectionMatrix*mv;
   }`,`
-  uniform float uDense;varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(mix(vec3(.58,.60,.64),vec3(.34,.36,.39),uDense),a);}`,T.NormalBlending,{uSpread:{value:0},uDense:{value:0}});const _smokeOrigin=V();
+  uniform float uDense;varying float vA;void main(){if(vA<.005)discard;float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d)*vA;gl_FragColor=vec4(mix(vec3(.58,.60,.64),vec3(.34,.36,.39),uDense),a);}`,T.NormalBlending,{uSpread:{value:0},uDense:{value:0},uFail:{value:0}});const _smokeOrigin=V();
 function makePeerSmokeFx(){
   const geo=pSmoke.pts.geometry.clone();geo.setDrawRange(0,0);
   const mat=pSmoke.mat.clone();
@@ -8101,7 +8102,7 @@ function loop(t){
     _exDir.set(0,0,1).applyQuaternion(_exQ).normalize();
   }
   _bVel.set(-Math.sin(h)*v,0,-Math.cos(h)*v);
-  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.pts.geometry.setDrawRange(0,_pcSmoke&&rodBlown?1300:150);pSmoke.mat.uniforms.uDense.value=_pcSmoke&&rodBlown?1:0;if(rodBlown){body.getWorldPosition(_smokeOrigin);pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=_pcSmoke?1.12:.78;pSmoke.mat.uniforms.uPow.value=_pcSmoke?2.75:1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);updateRodExplosion(nowSec);
+  pSmoke.mat.uniforms.uTime.value=nowSec;pSmoke.pts.geometry.setDrawRange(0,_pcSmoke&&rodBlown?1300:150);pSmoke.mat.uniforms.uDense.value=_pcSmoke&&rodBlown?1:0;pSmoke.mat.uniforms.uFail.value=rodBlown?1:0;if(rodBlown){body.localToWorld(_smokeOrigin.set(0,.46,0));pSmoke.mat.uniforms.uOrigin.value.copy(_smokeOrigin);pSmoke.mat.uniforms.uSpread.value=_pcSmoke?.42:.32;pSmoke.mat.uniforms.uPow.value=_pcSmoke?2.75:1.35}else{pSmoke.mat.uniforms.uOrigin.value.copy(_exPos);pSmoke.mat.uniforms.uSpread.value=0;pSmoke.mat.uniforms.uPow.value=state==='ride'&&!stall?clamp(.2+thr*.55+rpmN*.35,0,1):0}pSmoke.mat.uniforms.uDir.value.copy(_exDir);pSmoke.mat.uniforms.uVel.value.copy(_bVel);updateRodExplosion(nowSec);
   emitWheel(paused?0:d,nowSec);drawWeather(d,nowSec);
   let wantSpark=0;
   if(state==='ride'&&Math.abs(lean)>.64&&v>10&&surf(x,z).d<6.8){
@@ -8550,7 +8551,7 @@ function mpTick(nowSec,dt){
       ps.pts.visible=active;
       um.uDense.value=active&&_pcSmoke?1:0;
       um.uPow.value=active?(_pcSmoke?2.75:1.35):0;
-      if(active){pr.body.getWorldPosition(_peerSmokeOrigin);um.uOrigin.value.copy(_peerSmokeOrigin);um.uSpread.value=_pcSmoke?1.12:.78;}
+      um.uFail.value=active?1:0;if(active){pr.body.localToWorld(_peerSmokeOrigin.set(0,.46,0));um.uOrigin.value.copy(_peerSmokeOrigin);um.uSpread.value=_pcSmoke?.42:.32;}
       um.uDir.value.set(0,0,1);
       um.uVel.value.set(-Math.sin(c.h)*c.v,0,-Math.cos(c.h)*c.v);
     }
