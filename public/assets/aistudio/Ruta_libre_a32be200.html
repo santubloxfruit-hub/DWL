@@ -4686,9 +4686,9 @@ function pose(tuck,hang){
         dx=tx-x,dz=tz-z,lx=dx*Math.cos(h)-dz*Math.sin(h),lz=dx*Math.sin(h)+dz*Math.cos(h),
         ty=.40+ground(towPoseAnchor.x,towPoseAnchor.z)-ground(x,z),
         targetFoot=V(lx,ty,lz),delta=targetFoot.clone().sub(p),reach=l1+l2-.015,dist=delta.length();
-      const safeReach=reach*.78;
+      const safeReach=reach*.60;
       if(dist>safeReach)targetFoot.copy(p).addScaledVector(delta,safeReach/dist);
-      q.lerp(targetFoot,.72);
+      q.lerp(targetFoot,.90);
     }
     const wv=!leg&&s<0?pWave:0;if(wv>.001){wvD.set(cam===1?-.36:-.93,cam===1?.02:-.40,cam===1?-.93:-.16).normalize();q.lerp(_wvP.copy(p).addScaledVector(wvD,l1+l2-.018),wv)}// saludo motero: brazo izquierdo estirado hacia fuera, con la V de paz
     // Codos recogidos hacia dentro al acoplarse en recta; un poco más abiertos al frenar o en curva
@@ -5126,7 +5126,7 @@ let touchMode=matchMedia('(hover:none) and (pointer:coarse)').matches;
  rider.updateMatrixWorld(true);const l=[];rider.traverse(o=>{if(!dyn.has(o))l.push(o)});batchLeaves(l,o=>{let a=o.parent;while(!dyn.has(a))a=a.parent;return a},()=>'')}
 const bigShadow=o=>{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();return g.boundingSphere.radius>.055};// tornillos y dedos no aportan sombra visible
 rider.traverse(o=>{if(o.isMesh)o.castShadow=bigShadow(o)});S.traverse(o=>{if(o.isMesh&&o!==sky)o.receiveShadow=true});
-let wheelieTrick=0,towTargetId='',towPoseAnchor=null,towRequestId='';
+let wheelieTrick=0,towTargetId='',towPoseAnchor=null,towRequestId='',towLockId='',towLockSide=1.35,towLockAlong=0;
 const K={},once={},GR=[2.85,2.12,1.63,1.3,1.09,.96],
 // las dos cuentas que comparten la conducción y el banco de potencia: desarrollo total de una marcha y par del motor a unas vueltas
 totG=g=>(spec.gr||GR)[g-1]*(spec.prim||1.93)*(spec.fd||2.8)*LFS.gear(),engNm=r=>torqueAt(spec,r)*LFS.pw(r/spec.red),
@@ -6348,8 +6348,8 @@ if(wh>.08){wheelAir=true;
   swV+=((clamp(delta-beta+barWob-(airborne?whY*.80:0),-.6,.6)-sw.rotation.y)*220-swV*16)*ds;
 }
 sw.rotation.y=clamp(sw.rotation.y+swV*ds,-.6,.6);if(revWalk>.15)h+=-turn*.75*d;
-const oldX=x,oldZ=z,fx=-Math.sin(h),fz=-Math.cos(h);if(hitPeers(d,fx*v+shX,fz*v+shZ)==='fall'||hitCars(d,fx*v+shX,fz*v+shZ)==='fall')return;{const q=Math.exp(-4.5*d);shX*=q;shZ*=q;if(Math.abs(shX)+Math.abs(shZ)<.02)shX=shZ=0}
-let bvx=fx*v+shX,bvz=fz*v+shZ,rem=1,impCrashed=false,hitAny=false;
+const oldX=x,oldZ=z,fx=-Math.sin(h),fz=-Math.cos(h);if(!towAssist&&(hitPeers(d,fx*v+shX,fz*v+shZ)==='fall'||hitCars(d,fx*v+shX,fz*v+shZ)==='fall'))return;{const q=Math.exp(-4.5*d);shX*=q;shZ*=q;if(Math.abs(shX)+Math.abs(shZ)<.02)shX=shZ=0}
+let bvx=towAssist?0:fx*v+shX,bvz=towAssist?0:fz*v+shZ,rem=1,impCrashed=false,hitAny=false;
 for(let it=0;it<3&&rem>1e-3;it++){const dx=bvx*d*rem,dz=bvz*d*rem,c=atY(root.position.y,()=>sweepBike(x,z,dx,dz,h));if(!c){x+=dx;z+=dz;break}
 hitAny=true;if(c.pen>0){x+=c.nx*(c.pen+.004);z+=c.nz*(c.pen+.004)}else{x+=dx*c.t+c.nx*.004;z+=dz*c.t+c.nz*.004}
 const vn=-(bvx*c.nx+bvz*c.nz);if(vn<=0){rem*=1-c.t;if(c.pen>0)break;continue}
@@ -6376,6 +6376,19 @@ lastImp={type:blunt?'bump':'slide',kind:c.c.kind,vBefore:v0,vAfter:vNew,vn,vt,an
 rem*=1-c.t;if(Math.hypot(bvx,bvz)*d*rem<1e-4)break}
 if(rodBlown&&state==='ride'&&!towAssist&&!towTargetId)v=clamp(v,-40/3.6,40/3.6);
 if(towAssist||towTargetId)v=clamp(v,-80/3.6,80/3.6);
+if(towAssist){
+  // La moto averiada queda acoplada al costado del ayudante: no arrastra su propia masa ni pierde velocidad.
+  const lead=towAssist.cur||towAssist.tgt,lt=towAssist.tgt||lead,lh=Number.isFinite(lead.h)?lead.h:(lt.h||h);
+  if(towLockId!==towAssist.id){towLockId=towAssist.id;towLockSide=1.35;towLockAlong=0}
+  const c=Math.cos(lh),sn=Math.sin(lh);
+  x=lead.x+towLockSide*c+towLockAlong*sn;
+  z=lead.z-towLockSide*sn+towLockAlong*c;
+  h=lh;
+  v=clamp(Math.max(0,lt.v||0),0,80/3.6);
+  lean=clamp(lt.lean||0,-1.4,1.4);
+  leanV=lean;
+  ax=0;shX=shZ=0;beta=betaV=0;crash=0;
+}else towLockId='';
 if(impCrashed)return;
 const gy=ground(x,z),onGpRoad=n0.s&&(n0.s.id===25||n0.s.id===MOTO_TRACK_ID)&&n0.d<12,outMap=!onGpRoad&&Math.max(Math.abs(x),Math.abs(z))>ER_HALF-60;if(outMap||(n0.d>6.6&&gy-ground(oldX,oldZ)>2.2+v*d)||gy<-8){x=oldX;z=oldZ;v=0;crash=crash||1.5}else if(!hitAny&&v>0)km+=v*d/1000;
 if(crash){crash=0;startFall(d);return}
