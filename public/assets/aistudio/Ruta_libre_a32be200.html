@@ -96,7 +96,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #towAssistBtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 126px);z-index:26;padding:13px 16px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(13,18,28,.92);color:#fff;font:900 12px/1 system-ui,sans-serif;letter-spacing:.045em;box-shadow:0 5px 18px rgba(0,0,0,.42);backdrop-filter:blur(7px);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #towAssistBtn[hidden]{display:none!important}
 #towAssistBtn.on{border-color:#4ade80;color:#bbf7d0;background:rgba(10,42,29,.94)}
-@media(hover:none) and (pointer:coarse){#towAssistBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 184px);min-height:48px;min-width:144px}}
+@media(hover:none) and (pointer:coarse){#towAssistBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 246px);min-height:48px;min-width:144px}}
 .act-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(9,13,22,.82);color:#eef2f7;font:700 11px/1 system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.38);user-select:none}
 .act-btn:hover{background:rgba(200,28,26,.88);border-color:rgba(255,255,255,.35)}
 .act-btn.on{border-color:#4ade80;color:#bbf7d0}
@@ -8566,10 +8566,11 @@ function updateTowAssistButton(){
 function selectTowTarget(){
   if(!towRequestId||!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||thr<.08||crash||airborne)return'';
   const pr=MP.peers.get(towRequestId);
-  if(!towPeerBroken(pr))return'';
+  if(!towPeerBroken(pr,.9)){towRequestId='';return''}
   const t=pr.tgt,dx=t.x-x,dz=t.z-z,co=Math.cos(h),si=Math.sin(h),
     side=dx*co-dz*si,along=dx*si+dz*co,
     dist=Math.hypot(dx,dz),dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
+  if(dist>10){towRequestId='';return''}
   if(side<.75||side>1.7||Math.abs(along)>.95||dist>2.0||Math.abs(dh)>.62)return'';
   return pr.id;
 }
