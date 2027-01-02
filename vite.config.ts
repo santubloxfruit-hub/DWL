@@ -62,7 +62,7 @@ export default defineConfig(() => {
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           navigateFallback: null,
-          maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 25 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,jpg,webp,mp3,bin}'],
           runtimeCaching: [
             // El orden importa: el iframe del juego también es una petición "navigate".
