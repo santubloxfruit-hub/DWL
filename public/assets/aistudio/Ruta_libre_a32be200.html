@@ -4641,6 +4641,7 @@ const J=[],sitOf=g=>g.userData.sit||(g.userData.sit=(BIKES[bikeCache.indexOf(g)]
 const _hG=V(),_hX=V(),_hY=V(),_hZ=V(),_hTw=new T.Quaternion();
 function pose(tuck,hang){
   const PIV=bike.userData.piv||PIV0,AXIS=bike.userData.axis||AXIS0,adv=bike.userData.adv;
+  const standK=towPoseAnchor?0:clamp(wheelieTrick,0,1);// truco urbano: levantarse y apoyar ambos pies sobre el sillín
   // trail: el piloto va erguido y deja caer la moto debajo de él, sin descolgarse
   const lean0=hang;if(adv){hang*=.30;tuck=Math.min(tuck*.35,.25)}
   const ah=Math.abs(hang),k=clamp((ah-.05)/.72,0,1),ke=k*k*(3-2*k);
@@ -4651,10 +4652,11 @@ function pose(tuck,hang){
   const tuckEff=clamp(tuck*(1-ke*.45)-brk*.68,-.45,1.0);
   // postura propia de cada moto: cadera sobre su asiento e inclinación de la espalda (sit=[altura, z, ángulo])
   const [sy0,sz0,ln0]=sitOf(bike)||[1.0,.24,.45],T0=.525;
-  const hip=V(-hang*.24,sy0-ke*.085-Math.max(0,tuckEff)*.012+brk*.02,sz0+ke*.03+brk*.03+Math.max(0,tuckEff)*.05);
+  const hip=V(-hang*.24,sy0-ke*.085-Math.max(0,tuckEff)*.012+brk*.02+standK*.62,sz0+ke*.03+brk*.03+Math.max(0,tuckEff)*.05+standK*.015);
   torso.position.copy(hip);
   torso.rotation.order='YXZ';
-  torso.rotation.set(-clamp(ln0+tuckEff*(tuckEff>0?.40-ln0*.18:.22)+ke*.20*(1.2-ln0),.02,1.30),hang*.15,adv?-lean0*.24:hang*.36);
+  const ridePitch=clamp(ln0+tuckEff*(tuckEff>0?.40-ln0*.18:.22)+ke*.20*(1.2-ln0),.02,1.30);
+  torso.rotation.set(-ridePitch*(1-standK)+.035*standK,hang*.15*(1-standK),(adv?-lean0*.24:hang*.36)*(1-standK));
   // cámara del casco: conservar la inclinación natural del piloto sobre cada moto para no estirar brazos ni deformar muñecas
   const _gp=cam===2&&state==='ride'&&!paused&&!garageOpen&&!menuOpen;
   const tq=torso.quaternion,sh=V(0,T0,0).applyQuaternion(tq).add(hip);
@@ -4676,7 +4678,9 @@ function pose(tuck,hang){
     const q=leg
       ?V(...(bike.userData.peg?[s*bike.userData.peg[0],bike.userData.peg[1],bike.userData.peg[2]]:[s*.24,.4,.2])).lerp(V(s*.36,.07+Math.max(0,_rSw)*.11,.22-_rSw*.24),_rw)
       :V(...(bike.userData.grip?[s*bike.userData.grip[0],bike.userData.grip[1],bike.userData.grip[2]]:[s*.33,1.08,-.36])).sub(PIV).applyAxisAngle(AXIS,steerAng).add(PIV);
-    if(leg&&s<0&&wheelieTrick>.001)q.lerp(V(-.14,sy0+.10,sz0+.18),wheelieTrick);
+    if(leg&&standK>.001)q.lerp(V(s*.155,sy0+.035,sz0+.10),standK);
+    else if(leg&&s<0&&wheelieTrick>.001)q.lerp(V(-.14,sy0+.10,sz0+.18),wheelieTrick);
+    if(!leg&&standK>.001)q.lerp(V(s*.66,sy0+.99,sz0+.12),standK);
     if(leg&&s>0&&towPoseAnchor){
       const th=towPoseAnchor.h||0,ct=Math.cos(th),sn=Math.sin(th),
         tx=towPoseAnchor.x-.34*ct,tz=towPoseAnchor.z+.23*sn,
@@ -4695,6 +4699,7 @@ function pose(tuck,hang){
       :V(s*elbOut,_gp?(-.62-Math.max(0,tuckEff)*.14):(isIn?-.65:(-.32-Math.max(0,tuckEff)*.28)),_gp?.12:.18);
     // El brazo derecho acompaña el giro del acelerador desde el codo, no solo desde la muñeca.
     if(!leg&&s>0&&thA>.001){pole.x+=.10*thA;pole.y-=.035*thA;pole.z+=.095*thA}
+    if(standK>.001)pole.lerp(leg?V(s*.34,.16,.55):V(s*.30,.10,-.35),standK);
     if(wv)pole.lerp(V(-.25,-1,.35),wv);if(kk)pole.lerp(V(s*.2,.8,-.6),kk);
     // La muñeca queda unida al antebrazo: el puño del guante se superpone ligeramente a la manga.
     const G=leg?null:_hG.copy(q);if(G)for(let i=0;i<2;i++){_hZ.copy(ik(p,q,l1,l2,pole)).sub(G).normalize();q.copy(G).addScaledVector(_hZ,.025)}
@@ -4741,6 +4746,7 @@ function pose(tuck,hang){
       if(s>0&&towPoseAnchor)e.rotation.set(-.24,s*.08,0);
       else if(s<0&&wheelieTrick>.001)e.rotation.set(fPitch-wheelieTrick*.28,s*.08-wheelieTrick*.22,wheelieTrick*.12);
       else e.rotation.set(fPitch,s*.08,0);
+      if(standK>.001)e.rotation.set(-.045,s*.055,0);
     }
   }
 }
