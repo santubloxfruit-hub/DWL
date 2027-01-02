@@ -93,6 +93,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{box-shadow:0 0 0 2
 #onlinePanel[hidden]{display:none}
 #actionBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(94vw,680px);pointer-events:auto}
 #actionBar[hidden]{display:none}
+#towAssistBtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 126px);z-index:26;padding:13px 16px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(13,18,28,.92);color:#fff;font:900 12px/1 system-ui,sans-serif;letter-spacing:.045em;box-shadow:0 5px 18px rgba(0,0,0,.42);backdrop-filter:blur(7px);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#towAssistBtn[hidden]{display:none!important}
+#towAssistBtn.on{border-color:#4ade80;color:#bbf7d0;background:rgba(10,42,29,.94)}
+@media(hover:none) and (pointer:coarse){#towAssistBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 184px);min-height:48px;min-width:144px}}
 .act-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(9,13,22,.82);color:#eef2f7;font:700 11px/1 system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.38);user-select:none}
 .act-btn:hover{background:rgba(200,28,26,.88);border-color:rgba(255,255,255,.35)}
 .act-btn.on{border-color:#4ade80;color:#bbf7d0}
@@ -302,6 +306,7 @@ body.fp #g,body.fp #map{visibility:hidden}
 
 <button id="onlineBtn" type="button" title="Multijugador online" hidden><span id="onlineDot"></span><span id="onlineTxt">ONLINE</span></button>
 <div id="actionBar" hidden></div>
+<button id="towAssistBtn" type="button" hidden aria-label="Empujar moto averiada">EMPUJAR MOTO</button>
 <div id="fuelOverlay" class="modal-back" role="dialog" aria-label="Repostar gasolina" hidden>
   <div class="modal-card fuel-card">
     <div class="modal-head"><h2>Gasolinera · Repostar</h2><button id="fuelClose" class="x-btn" type="button">Volver</button></div>
@@ -5109,7 +5114,7 @@ let touchMode=matchMedia('(hover:none) and (pointer:coarse)').matches;
  rider.updateMatrixWorld(true);const l=[];rider.traverse(o=>{if(!dyn.has(o))l.push(o)});batchLeaves(l,o=>{let a=o.parent;while(!dyn.has(a))a=a.parent;return a},()=>'')}
 const bigShadow=o=>{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();return g.boundingSphere.radius>.055};// tornillos y dedos no aportan sombra visible
 rider.traverse(o=>{if(o.isMesh)o.castShadow=bigShadow(o)});S.traverse(o=>{if(o.isMesh&&o!==sky)o.receiveShadow=true});
-let wheelieTrick=0,towTargetId='',towPoseAnchor=null;
+let wheelieTrick=0,towTargetId='',towPoseAnchor=null,towRequestId='';
 const K={},once={},GR=[2.85,2.12,1.63,1.3,1.09,.96],
 // las dos cuentas que comparten la conducción y el banco de potencia: desarrollo total de una marcha y par del motor a unas vueltas
 totG=g=>(spec.gr||GR)[g-1]*(spec.prim||1.93)*(spec.fd||2.8)*LFS.gear(),engNm=r=>torqueAt(spec,r)*LFS.pw(r/spec.red),
@@ -5727,7 +5732,7 @@ onkeydown=e=>{
     pause(!paused);return;
   }
   if(paused||menuOpen||garageOpen)return;
-  press(k,1);if(k==='c'&&!e.repeat)nextCam();if(k==='f'&&!e.repeat)toggleMount();if(k==='p'&&!e.repeat)togglePush();if(k==='i'&&!e.repeat)toggleEngine();if(k==='n'&&!e.repeat&&state==='ride')toggleNeutral();if(k==='m'&&!e.repeat)toggleMap();if(k==='t'&&!e.repeat)LFS.toggleTele();if(k===' '||map[r])e.preventDefault()
+  press(k,1);if(k==='e'&&!e.repeat){toggleTowAssist();e.preventDefault()}if(k==='c'&&!e.repeat)nextCam();if(k==='f'&&!e.repeat)toggleMount();if(k==='p'&&!e.repeat)togglePush();if(k==='i'&&!e.repeat)toggleEngine();if(k==='n'&&!e.repeat&&state==='ride')toggleNeutral();if(k==='m'&&!e.repeat)toggleMap();if(k==='t'&&!e.repeat)LFS.toggleTele();if(k===' '||map[r])e.preventDefault()
 };
 onkeyup=e=>{const r=e.key.toLowerCase();press(map[r]||r,0)};const leave=on=>{away=on;if(mus)mus.c[on?'suspend':'resume']();if(on)unlockLook();for(const k in K)K[k]=0;pv={};if(au&&!paused)au.c[on?'suspend':'resume']()};onblur=()=>leave(true);onfocus=()=>leave(false);document.onvisibilitychange=()=>leave(document.hidden);
 // Arrastrar y rueda para inspeccionar la moto en 3D dentro de MOTOCICLETAS
@@ -7455,7 +7460,7 @@ function gauge(){
   const kmh=Math.round(Math.abs(v)*3.6);
   const rS=showRpm(),rN=clamp(rS/spec.red,0,1.02);
   const gearTxt=!engineOn?'OFF':(revWalk>.18&&v<-.1)?'R':(stall||neutral)?'N':gear;
-  drawDial(kmh,engineOn?rS:0,spec.red,gearTxt,LFS.fuel);updateActionBar();
+  drawDial(kmh,engineOn?rS:0,spec.red,gearTxt,LFS.fuel);updateActionBar();updateTowAssistButton();
   {const fh=$('fuelHud');if(fh&&!fh.hidden){const fp=Math.round(clamp(LFS.fuel,0,1)*100),low=fp<=15,fk=fp+'|'+(low?1:0);if(fk!==gauge.fk){gauge.fk=fk;$('fuelHudFill').style.width=fp+'%';$('fuelHudPct').textContent=fp+'%';fh.classList.toggle('low',low)}}}
   // HUD mínimo: velocidad, marcha y una línea fina de revoluciones; sin marco ni fondo
   const alertTxt=(performance.now()<sayEnd?sayTxt:msg)||(wh>.06?'WHEELIE '+Math.round(wh*57.3)+'°':''),gk=kmh+'|'+gearTxt+'|'+(rN*176|0)+'|'+alertTxt;if(gk===gauge.k)return;gauge.k=gk;
@@ -8259,6 +8264,7 @@ function updateActionBar(){
     }
   });
 }
+$('towAssistBtn')?.addEventListener('click',toggleTowAssist);
 try{MP.name=localStorage.getItem('rl_mp_name')||'Piloto '+Math.floor(100+Math.random()*899);MP.room=localStorage.getItem('rl_mp_room')||'LIBRE';const sv=localStorage.getItem('rl_mp_server');if(sv&&!/\.run\.app\//.test(sv))MP.custom=sv}catch{}
 const _mpNameEl=$('mpName'),_mpRoomEl=$('mpRoom'),_mpServerEl=$('mpServer'),_mpBtn=$('onlineBtn'),_mpMenuBtn=$('btnOnline'),_mpClose=$('onlineClose'),_mpPanel=$('onlinePanel'),_mpGo=$('onlineGo'),_mpStatus=$('onlineStatus'),_mpTxt=$('onlineTxt');
 if(_mpNameEl)_mpNameEl.value=MP.name;if(_mpRoomEl)_mpRoomEl.value=MP.room;if(_mpServerEl)_mpServerEl.value=MP.custom||'';
@@ -8513,21 +8519,59 @@ function peerSeen(pr){const c=pr.cur,t=pr.tgt,X=t.foot&&Number.isFinite(c.fx)?c.
   _pS.center.set(X,c.y+1,Z);_pS.radius=3;let s=sun.castShadow&&sun.shadow._frustum.intersectsSphere(_pS);
   if(!s){const m=-(5+d*.18);s=_vF.planes[0].distanceToPoint(_pS.center)>m&&_vF.planes[1].distanceToPoint(_pS.center)>m;if(!s&&_mirOn)s=d<140}
   const was=pr.see;pr.see=s?1:0;return s&&!(was&&d>80&&(frame+pr.id.length)%2)?1:0}
-function selectTowTarget(){
-  if(!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||thr<.08||crash||airborne)return'';
-  let best='',bestD=2.0;
+function towPeerBroken(pr,maxAge=.55){
+  const t=pr?.tgt||{};
+  return !!pr&&!!MP.peers.has(pr.id)&&
+    (t.rodBlown===true||(Number.isFinite(t.fuel)&&t.fuel<=.002))&&
+    !t.fall&&!t.foot&&!t.gar&&Number.isFinite(t.x)&&Number.isFinite(t.z)&&Number.isFinite(t.h)&&
+    performance.now()/1000-(pr.rt||0)<=maxAge&&Math.abs(t.v||0)<=80/3.6+.5;
+}
+function findNearbyBrokenBike(){
+  if(!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||crash||airborne)return null;
+  let best=null,bestD=6.5;
   for(const pr of MP.peers.values()){
-    const t=pr.tgt||{};
-    if(!t.rodBlown&&!(Number.isFinite(t.fuel)&&t.fuel<=.002))continue;
-    if(t.fall||t.foot||t.gar||!Number.isFinite(t.x)||!Number.isFinite(t.z)||!Number.isFinite(t.h))continue;
-    if(performance.now()/1000-(pr.rt||0)>.45)continue;
-    const dx=t.x-x,dz=t.z-z,co=Math.cos(h),si=Math.sin(h),
-      side=dx*co-dz*si,along=dx*si+dz*co,
-      dist=Math.hypot(dx,dz),dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
-    if(side<.75||side>1.7||Math.abs(along)>.95||dist>bestD||Math.abs(dh)>.62||Math.abs(t.v||0)>80/3.6+.5)continue;
-    bestD=dist;best=pr.id;
+    if(!towPeerBroken(pr))continue;
+    const t=pr.tgt,dist=Math.hypot(t.x-x,t.z-z);
+    if(dist>bestD)continue;
+    const alreadyTowed=Array.from(MP.peers.values()).some(p=>p.id!==pr.id&&(p.tgt||{}).towTo===pr.id);
+    if(alreadyTowed)continue;
+    best=pr;bestD=dist;
   }
   return best;
+}
+function toggleTowAssist(){
+  if(towRequestId){
+    towRequestId='';towTargetId='';towPoseAnchor=null;
+    say('EMPUJE CANCELADO');updateTowAssistButton();return;
+  }
+  const pr=findNearbyBrokenBike();
+  if(!pr){say('ACÉRCATE A UNA MOTO AVERIADA');updateTowAssistButton();return}
+  towRequestId=pr.id;
+  say('COLOCATE A SU IZQUIERDA Y MANTÉN W');
+  updateTowAssistButton();
+}
+function updateTowAssistButton(){
+  const btn=$('towAssistBtn');if(!btn)return;
+  if(!touchMode){btn.hidden=true;return}
+  if(towRequestId){
+    const pr=MP.peers.get(towRequestId),t=pr?.tgt||{},dist=pr?Math.hypot(t.x-x,t.z-z):Infinity;
+    if(!towPeerBroken(pr,.9)||dist>10) towRequestId='';
+  }
+  const canPlay=MP.on&&state==='ride'&&!paused&&!menuOpen&&!garageOpen;
+  const candidate=towRequestId?MP.peers.get(towRequestId):findNearbyBrokenBike();
+  btn.hidden=!(canPlay&&candidate);
+  btn.textContent=towRequestId?'SOLTAR EMPUJE':'EMPUJAR MOTO';
+  btn.classList.toggle('on',!!towRequestId);
+}
+function selectTowTarget(){
+  if(!towRequestId||!MP.on||!MP.selfId||state!=='ride'||paused||menuOpen||garageOpen||!engineOn||rodBlown||LFS.fuel<=.002||thr<.08||crash||airborne)return'';
+  const pr=MP.peers.get(towRequestId);
+  if(!towPeerBroken(pr))return'';
+  const t=pr.tgt,dx=t.x-x,dz=t.z-z,co=Math.cos(h),si=Math.sin(h),
+    side=dx*co-dz*si,along=dx*si+dz*co,
+    dist=Math.hypot(dx,dz),dh=Math.atan2(Math.sin(t.h-h),Math.cos(t.h-h));
+  if(side<.75||side>1.7||Math.abs(along)>.95||dist>2.0||Math.abs(dh)>.62)return'';
+  return pr.id;
 }
 function findTowAssist(){
   if(!MP.on||!MP.selfId||state!=='ride'||(!rodBlown&&LFS.fuel>.002))return null;
