@@ -818,7 +818,7 @@ export class ErrorOverlay extends HTMLElement {}
         const requestedTow = typeof msg.towTo === 'string' && msg.towTo.length <= 64 ? msg.towTo : '';
         const towTarget = requestedTow ? room.get(requestedTow) : undefined;
         if (towTarget && towTarget.id !== id && player.eng && player.fuel > 0.002 && !player.rodBlown && !player.fall && !player.foot && !player.gar && player.thr > 0.06 &&
-            (towTarget.rodBlown || towTarget.fuel <= 0.002) && !towTarget.fall && !towTarget.foot && !towTarget.gar && Date.now() - towTarget.updatedAt < 1000) {
+            (towTarget.rodBlown || towTarget.fuel <= 0.002) && !towTarget.fall && !towTarget.foot && !towTarget.gar && Math.abs(towTarget.v) <= 80 / 3.6 + 0.5 && Date.now() - towTarget.updatedAt < 1000) {
           const dx = towTarget.x - player.x, dz = towTarget.z - player.z;
           const side = dx * Math.cos(player.h) - dz * Math.sin(player.h);
           const along = dx * Math.sin(player.h) + dz * Math.cos(player.h);
